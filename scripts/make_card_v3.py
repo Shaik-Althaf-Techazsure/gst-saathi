@@ -200,6 +200,34 @@ next to the base model and two large models, plus the official table, in your br
 [rerun the benchmark on Kaggle GPUs](https://www.kaggle.com/code/techazsure/gst-saathi-reproduce-the-benchmark) ·
 [app and code](""" + GITHUB + """) · [dataset](https://huggingface.co/datasets/""" + DATA_REPO + """)
 """
+_qf = ROOT / "data/adaption_quality.json"
+_q = json.loads(_qf.read_text()) if _qf.exists() else {}
+_qrows = [(label, _q[k]) for label, k in (("Seed questions → Adaptive Data (v1/v2 training)", "seed_id"),
+                                          ("English test questions → WhatsApp-style test set", "messy_id"),
+                                          ("English training questions → WhatsApp-style training rows (v6)", "messy_train_id"))
+          if k in _q]
+QUALITY = ("""
+### Adaption's own grade of the data it adapted
+
+Adaption grades its Adaptive Data jobs on a sample of 100 rows, before and after (out of 10):
+
+| Job | Grade before → after | Score before → after |
+|---|---|---|
+""" + "\n".join(f"| {label} | {q['grade_before']} → {q['grade_after']} | {q['score_before']:.1f} → {q['score_after']:.1f} |" for label, q in _qrows) + """
+
+The score rates the rows as a whole, the rewritten answers included. GST Saathi keeps only the rewritten
+questions and regenerates each answer from the official entry, because a rate has to come from the notification.
+""" if _qrows else "")
+SEARCH_TRIED = ("""
+### Search changes tried and kept off
+
+21 of v5's 31 wrong answers on the 511 test questions were search misses. Two fixes were measured first
+(details in [`eval/search_probes.md`](""" + GITHUB + """/blob/main/eval/search_probes.md)):
+multilingual-e5 embedding search (alone it finds the right entry for 46% of Indian-script questions; fused with
+keyword search 86.7% against 86.0%, but lower on English and WhatsApp-style), and three English queries per
+question by beam search (right entry 86.7% against 86.0%, right rate 90.0% against 90.7%). Neither paid for
+itself, so the app keeps one query and keyword search.
+""" if (ROOT / "eval/search_probes.md").exists() else "")
 V5_NOTE = ("""   **v5:** v3's data plus the 11,999 more training questions in the 12 languages that Adaption's translate produced
    for v4 (1,000 more questions, each into all 12 languages). Each became a `rewrite` row, and 150 per language
    also a `grounded` row; Adaption's translated answer was kept when its rate, HSN and notification numbers still
@@ -281,7 +309,7 @@ HSN appear in the answer, over test items that have an HSN code. Every predictio
 
 AutoScientist win rate vs the base model on its own held-out evaluation: {VN} **{p(runs[REL]['best_win_rate'])}**
 ({"v3 " + p(runs['v3']['best_win_rate']) + ", " if REL in ("v31", "v5") else ""}v2 {p(runs['v2']['best_win_rate'])}, v1 {p(runs['v1']['best_win_rate'])}).{V31_TRIED}{V4_TRIED}{f"{chr(10)}{chr(10)}A Qwen3.5-4B run on the v3 data had a win rate of only {p(run4['best_win_rate'])} against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released." if run4 and run4.get('best_win_rate') else ""}
-{MESSY}
+{MESSY}{QUALITY}{SEARCH_TRIED}
 ## How it was built
 
 1. **Ground truth.** The goods rate schedules of Notification 9/2025 and the exemptions of Notification

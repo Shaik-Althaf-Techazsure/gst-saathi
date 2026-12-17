@@ -1,0 +1,44 @@
+{
+ "seed_id": {
+  "id": "5b8a5e5e-d5cf-4cf6-a7ea-0237a82f0bf3",
+  "grade_before": "D",
+  "grade_after": "C",
+  "score_before": 4.0,
+  "score_after": 5.3,
+  "percentile_after": 7.9,
+  "improvement_percent": 32.5,
+  "completion_gain_pct": 18.2,
+  "prompt_gain_pct": 0.2,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "messy_id": {
+  "id": "c386aedc-7744-40e9-a4bb-15499c6c20b3",
+  "grade_before": "D",
+  "grade_after": "C",
+  "score_before": 3.0,
+  "score_after": 6.2,
+  "percentile_after": 8.4,
+  "improvement_percent": 106.7,
+  "completion_gain_pct": 200,
+  "prompt_gain_pct": 8.5,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "messy_train_id": {
+  "id": "a11273a5-ccb3-4eb5-bb15-2cfb6a20706c",
+  "grade_before": "D",
+  "grade_after": "C",
+  "score_before": 3.0,
+  "score_after": 6.6,
+  "percentile_after": 8.4,
+  "improvement_percent": 120.0,
+  "completion_gain_pct": 72.8,
+  "prompt_gain_pct": 6.7,
+  "rows_scored": {
+   "input": 100
+  }
+ }
+}

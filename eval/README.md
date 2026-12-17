@@ -57,9 +57,16 @@ the table. Same search, 8-bit, greedy.
 ## Rerun on Kaggle
 
 [`kaggle/notebook`](../kaggle/notebook) reruns the base model and the released adapter on the 300 + 211
-questions from the released files on Kaggle's T4 GPUs. Its run on v3 (model version 7) gave 86.7% native /
-99.5% English for v3 (laptop: 88.7% / 99.1%; right entry found 79.0% on both) and 80.7% native for the base
-model (laptop: 81.0%).
+questions from the released files on Kaggle's T4 GPUs.
+
+| Run on Kaggle T4 | 12 Indian scripts: rate | HSN | right entry found | English/Hinglish: rate | Laptop (card) |
+|---|---|---|---|---|---|
+| v5 (model version 8, notebook version 3) | 91.0% | 82.6% | 84.3% | 98.6% | 90.7% / 98.6% |
+| v3 (model version 7, notebook version 2) | 86.7% | – | 79.0% | 99.5% | 88.7% / 99.1% |
+| Base Qwen3.5-2B, same pipeline | 80.7% | 45.2% | 69.7% | 99.1% | 81.0% / – |
+
+8-bit kernels and batching differ between GPUs, so single questions can flip; the totals agree within about
+2 points.
 
 Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english] [--csv FILE]` and
 `scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.
