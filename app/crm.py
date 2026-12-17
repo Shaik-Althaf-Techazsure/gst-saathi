@@ -55,6 +55,8 @@ CREATE TABLE IF NOT EXISTS invoice_items (id INTEGER PRIMARY KEY, invoice_id INT
   igst REAL, total REAL);
 CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, question TEXT, rate REAL,
   status TEXT, entry_id TEXT, answer TEXT, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, question TEXT NOT NULL, answer TEXT, status TEXT,
+  shown_entry_id TEXT, verdict TEXT NOT NULL, correct_entry_id TEXT, comment TEXT, created_at TEXT NOT NULL);
 """
 
 

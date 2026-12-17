@@ -72,7 +72,8 @@ class Model:
         finally:
             self.loading = False
 
-    def _chat(self, msgs: list[dict], max_new_tokens: int, stop_after_hsn: bool = False) -> str:
+    def _chat(self, msgs: list[dict], max_new_tokens: int, stop_after_hsn: bool = False, n_best: int = 0):
+        """Greedy answer (str), or with n_best > 1 the n best beams (list[str])."""
         import torch
         try:
             text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
@@ -92,18 +93,25 @@ class Model:
                                               tok.decode(input_ids[0][start:], skip_special_tokens=True), re.M))
                         return torch.full((input_ids.shape[0],), done, dtype=torch.bool, device=input_ids.device)
                 extra["stopping_criteria"] = StoppingCriteriaList([AfterHsn()])
+            if n_best > 1:
+                extra.update(num_beams=n_best, num_return_sequences=n_best)
             out = self.model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=False,
                                       pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id, **extra)
-        ans = self.tok.decode(out[0][enc.input_ids.shape[1]:], skip_special_tokens=True)
-        return re.sub(r"<think>.*?</think>", "", ans, flags=re.S).strip()
+        outs = [re.sub(r"<think>.*?</think>", "", self.tok.decode(o[enc.input_ids.shape[1]:], skip_special_tokens=True),
+                       flags=re.S).strip() for o in out]
+        return outs if n_best > 1 else outs[0]
 
-    def rewrite(self, question: str) -> str | None:
-        """English search query for a question written in an Indian script (v3), else None."""
+    def rewrite(self, question: str) -> list[str]:
+        """English search queries for a question written in an Indian script (v3), best first; [] otherwise.
+        REWRITE_BEAMS=N > 1 writes N queries by beam search and searches them together (rag.search_multi). Default 1:
+        on the 300 Indian-script test questions 3 queries found the right entry slightly more often (86.7% vs 86.0%)
+        but gave fewer right rates (90.0% vs 90.7%, eval/v3_v5b3.log) and are slower."""
         from .rag import REWRITE_V3, non_latin
         if self.pipeline != "v3" or not non_latin(question):
-            return None
-        q = self._chat([{"role": "user", "content": REWRITE_V3.format(q=question)}], 24)
-        return q.split("\n")[0].strip() or None
+            return []
+        n = max(1, int(os.getenv("REWRITE_BEAMS", "1")))
+        outs = self._chat([{"role": "user", "content": REWRITE_V3.format(q=question)}], 24, n_best=n)
+        return [q for q in dict.fromkeys(o.split("\n")[0].strip() for o in outs) if q]
 
     def generate(self, question: str, max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "200"))
                  ) -> tuple[str, float, str | None]:
@@ -111,9 +119,10 @@ class Model:
         t0 = time.time()
         query = None
         if self.grounded and self.pipeline == "v3":
-            from .rag import prompt_v3, search_v3
-            query = self.rewrite(question)
-            msgs = [{"role": "user", "content": prompt_v3(question, search_v3(question, query, 5))}]
+            from .rag import prompt_v3, search_multi
+            queries = self.rewrite(question)
+            query = queries[0] if queries else None
+            msgs = [{"role": "user", "content": prompt_v3(question, search_multi(question, queries, 5))}]
         elif self.grounded:  # give the model the closest official entries (see app/rag.py)
             from .rag import SYSTEM_RAG, user_message
             msgs = [{"role": "system", "content": SYSTEM_RAG}, {"role": "user", "content": user_message(question)}]

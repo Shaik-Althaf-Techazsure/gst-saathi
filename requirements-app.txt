@@ -1,0 +1,5 @@
+# The web app (workspace, rate table, GSTR-1, answer reports). Table-only mode needs nothing else.
+fastapi==0.168.1
+uvicorn==0.58.0
+pydantic==2.14.4
+pandas==3.1.2

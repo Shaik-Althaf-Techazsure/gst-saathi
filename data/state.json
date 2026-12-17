@@ -24,5 +24,9 @@
   "run_v5_id": "c87cf72f-e596-44b1-a96f-8a2057513ce1",
   "messy_src_id": "ea3364a7-5dc4-4b46-97ac-19dd2917e3bf",
   "messy_launched": true,
-  "messy_id": "c386aedc-7744-40e9-a4bb-15499c6c20b3"
+  "messy_id": "c386aedc-7744-40e9-a4bb-15499c6c20b3",
+  "messy_train_src_id": "71ad7375-9138-4a50-81d3-4c12038c4ffa",
+  "messy_train_id": "a11273a5-ccb3-4eb5-bb15-2cfb6a20706c",
+  "final_v6_id": "266f39b4-550e-4512-9518-d2a5e5bf7a2d",
+  "run_v6_id": "22ebe781-c92b-461d-8092-bd0163ec021a"
 }

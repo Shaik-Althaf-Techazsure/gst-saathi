@@ -1,11 +1,12 @@
 // App shell: navigation, routing, global search, sidebar status.
-import {$, $$, api, esc, icon, rateLabel, closeLayer} from './core.js';
+import {$, $$, api, esc, icon, rateLabel, closeLayer, toast} from './core.js';
 import * as dashboard from './pages/dashboard.js';
 import * as ask from './pages/ask.js';
 import * as invoices from './pages/invoices.js';
 import * as customers from './pages/customers.js';
 import * as products from './pages/products.js';
 import * as importer from './pages/import.js';
+import * as returns from './pages/returns.js';
 import * as reference from './pages/reference.js';
 import * as settings from './pages/settings.js';
 
@@ -25,7 +26,7 @@ export const ctx = {
 
 const NAV = [
   ['Workspace', [['dashboard', 'Dashboard', 'dashboard'], ['ask', 'Ask Saathi', 'chat']]],
-  ['Business', [['invoices', 'Invoices', 'invoice'], ['customers', 'Customers', 'users'], ['products', 'Products', 'box']]],
+  ['Business', [['invoices', 'Invoices', 'invoice'], ['customers', 'Customers', 'users'], ['products', 'Products', 'box'], ['returns', 'GST returns', 'file']]],
   ['GST reference', [['rates', 'Rate explorer', 'book'], ['changes', 'What changed', 'clock'], ['calculator', 'Calculator', 'calc']]],
   ['Account', [['settings', 'Settings', 'gear']]],
 ];
@@ -46,6 +47,7 @@ const ROUTES = [
   [/^customers(?:\/(\d+))?$/, () => customers.render],
   [/^products\/import$/, () => importer.render],
   [/^products(?:\/(\d+))?$/, () => products.render],
+  [/^returns$/, () => returns.render],
   [/^rates$/, () => reference.rates],
   [/^changes$/, () => reference.changes],
   [/^calculator$/, () => reference.calculator],
@@ -117,7 +119,35 @@ async function loadStatus() {
     `<div style="margin-top:4px">${m.entries.toLocaleString('en-IN')} official entries · rates in force on ${esc(m.as_of)}</div>`;
 }
 
-$('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
-window.addEventListener('hashchange', route);
-loadStatus().catch(() => { $('#sideFoot').textContent = 'Status unavailable'; });
-ctx.refresh().then(route);
+/* ---------- sign-in (only when the server has a password set) ---------- */
+function signIn() {
+  if ($('#signin')) return;
+  const el = document.createElement('div');
+  el.id = 'signin'; el.className = 'signin';
+  el.innerHTML = `<form class="card" id="signinForm"><div class="brand"><div class="logo">₹</div><div><b>GST Saathi</b><span>GST workspace</span></div></div>
+    <h1>Sign in</h1><p class="muted">This workspace is private. Enter the password set by its owner.</p>
+    <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <div class="hint bad" id="signinErr" role="alert"></div><button class="btn primary">Sign in</button></form>`;
+  document.body.append(el);
+  $('#signinForm').onsubmit = async ev => {
+    ev.preventDefault();
+    try { await api('/api/login', {method: 'POST', body: {password: ev.target.password.value}}); location.reload(); }
+    catch (e) { $('#signinErr').textContent = e.message; ev.target.password.select(); }
+  };
+}
+window.addEventListener('saathi:signin', signIn);
+window.addEventListener('offline', () => toast('You are offline. The workspace needs a connection to save or load data.'));
+
+async function start() {
+  const s = await api('/api/session').catch(() => ({signed_in: true}));
+  if (!s.signed_in) return signIn();
+  ctx.auth = s.auth_required;
+  $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
+  window.addEventListener('hashchange', route);
+  loadStatus().catch(() => { $('#sideFoot').textContent = 'Status unavailable'; });
+  ctx.refresh().then(route);
+}
+start();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}

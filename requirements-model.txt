@@ -1,0 +1,5 @@
+# Add these to requirements-app.txt to run the adapted model (CPU: install torch from the CPU index first).
+torch==2.15.0
+transformers==5.27.1
+peft==0.22.0
+accelerate==1.16.0

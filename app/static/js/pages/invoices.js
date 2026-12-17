@@ -142,7 +142,7 @@ export async function view(root, {id, ctx}) {
       ${inv.status === 'draft' ? `<a class="btn" href="#/invoices/${inv.id}/edit">Edit</a><button class="btn danger" data-act="delete">${icon('trash')}Delete</button><button class="btn primary" data-act="issued">${icon('check')}Issue</button>` : ''}
       ${inv.status === 'issued' ? `<button class="btn" data-act="cancelled">Cancel invoice</button><button class="btn primary" data-act="paid">${icon('check')}Mark as paid</button>` : ''}
       <a class="btn" target="_blank" rel="noopener" href="${waLink(share)}">${icon('share')}WhatsApp</a>
-      <button class="btn" onclick="window.print()">${icon('print')}Print / PDF</button></div></div>
+      <button class="btn" data-print>${icon('print')}Print / PDF</button></div></div>
   ${inv.flags.map(f => `<div class="banner bad no-print">${icon('alert')}<span><b>Rate audit:</b> ${esc(f.description)} was charged ${rateLabel(f.charged)}, but the rate on ${fmtDate(f.date)} was <b>${rateLabel(f.should_be)}</b> (${esc(f.rule)}, from ${esc(f.effective)}). GST difference: <b>${inr(Math.abs(f.tax_difference))}</b>. Issue a credit note to the customer.</span></div>`).join('')}
   <article class="doc">
     <div class="doc-head"><div><div style="font-size:18px;font-weight:750">${esc(b.name)}</div><div class="small">${esc(b.address || '')}</div><div class="small">GSTIN: <b>${esc(b.gstin || 'Unregistered')}</b> · State: ${esc(b.state)} (${esc(b.state_code)})</div></div>
@@ -157,6 +157,7 @@ export async function view(root, {id, ctx}) {
       <div class="totals"><div><span>Taxable value</span><b>${inr(inv.taxable)}</b></div>${inter ? `<div><span>IGST</span><b>${inr(inv.igst)}</b></div>` : `<div><span>CGST</span><b>${inr(inv.cgst)}</b></div><div><span>SGST</span><b>${inr(inv.sgst)}</b></div>`}<div class="grand"><span>Total</span><span>${inr(inv.total)}</span></div></div></div>
     <div class="foot"><div>GST rates checked by GST Saathi against the official CBIC rate notifications.<br>This is a computer-generated invoice.</div><div class="right">For ${esc(b.name)}<br><br><br>Authorised signatory</div></div>
   </article>`;
+  $('[data-print]', root).onclick = () => window.print();
   $$('[data-act]', root).forEach(btn => btn.onclick = async () => {
     const act = btn.dataset.act;
     if (act === 'delete') {

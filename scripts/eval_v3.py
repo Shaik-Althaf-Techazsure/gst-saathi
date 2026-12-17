@@ -23,7 +23,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.model import parse_hsn, parse_rate  # noqa: E402
-from app.rag import REWRITE_V3, SYSTEM_RAG, format_entries, non_latin, prompt_v3, search_v3  # noqa: E402
+from app.rag import REWRITE_V3, SYSTEM_RAG, format_entries, non_latin, prompt_v3, search_multi, search_v3  # noqa: E402
 from app.rates import table  # noqa: E402
 
 def script_ok(ans, q):
@@ -42,6 +42,7 @@ ap.add_argument("--english", action="store_true", help="also the 211 English/Hin
 ap.add_argument("--only-english", action="store_true")
 ap.add_argument("--4bit", dest="four", action="store_true")
 ap.add_argument("--batch", type=int, default=6)
+ap.add_argument("--beams", type=int, default=1, help="English search queries per Indian-script question (beam search), merged")
 ap.add_argument("--max-new-tokens", type=int, default=110)
 ap.add_argument("--data", help="folder with the released test.csv and test_multilingual.csv")
 ap.add_argument("--out", help="output folder (default eval/v3)")
@@ -99,15 +100,17 @@ def render(msgs):
         return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
 
 
-def generate(convs, max_new):
+def generate(convs, max_new, n=1):
+    """Greedy outputs, or with n > 1 a list of the n best beams per conversation."""
     out = []
     for i in range(0, len(convs), a.batch):
         enc = tok([render(m) for m in convs[i:i + a.batch]], return_tensors="pt", padding=True).to(model.device)
+        kw = dict(num_beams=n, num_return_sequences=n) if n > 1 else {}
         with torch.no_grad():
-            g = model.generate(**enc, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.pad_token_id)
-        for row in g:
-            txt = tok.decode(row[enc.input_ids.shape[1]:], skip_special_tokens=True)
-            out.append(re.sub(r"<think>.*?</think>", "", txt, flags=re.S).strip())
+            g = model.generate(**enc, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.pad_token_id, **kw)
+        txts = [re.sub(r"<think>.*?</think>", "", tok.decode(row[enc.input_ids.shape[1]:], skip_special_tokens=True),
+                       flags=re.S).strip() for row in g]
+        out += [txts[j:j + n] for j in range(0, len(txts), n)] if n > 1 else txts
     return out
 
 
@@ -116,11 +119,11 @@ qs = items.q.tolist()
 rewrites = [None] * len(qs)
 if a.setup == "v3pipe":
     idx = [i for i, x in enumerate(qs) if non_latin(x)]
-    rw = generate([[{"role": "user", "content": REWRITE_V3.format(q=qs[i])}] for i in idx], 24)
+    rw = generate([[{"role": "user", "content": REWRITE_V3.format(q=qs[i])}] for i in idx], 24, a.beams)
     for i, r in zip(idx, rw):
-        rewrites[i] = r.split("\n")[0].strip()
+        rewrites[i] = [x for x in dict.fromkeys(y.split("\n")[0].strip() for y in (r if a.beams > 1 else [r])) if x]
     print(f"rewrites done {time.time() - t0:.0f}s", flush=True)
-hits = [search_v3(x, r, 5) if a.setup == "v3pipe" else T.search(x, 5) for x, r in zip(qs, rewrites)]
+hits = [search_multi(x, r, 5) if a.setup == "v3pipe" else T.search(x, 5) for x, r in zip(qs, rewrites)]
 if a.setup == "v3pipe":
     convs = [[{"role": "user", "content": prompt_v3(x, h)}] for x, h in zip(qs, hits)]
 else:
@@ -138,7 +141,8 @@ for it, rw, h, ans in zip(items.itertuples(), rewrites, hits, answers):
     gold_hsn = re.sub(r"\D", "", str(it.hsn))[:4]
     hsn = parse_hsn(ans) or ""
     r = parse_rate(ans)
-    recs.append(dict(q=it.q, lang=it.lang, entry_id=it.entry_id, gold_rate=float(it.gst_rate), rewrite=rw,
+    recs.append(dict(q=it.q, lang=it.lang, entry_id=it.entry_id, gold_rate=float(it.gst_rate), rewrite=rw[0] if rw else None,
+                     rewrites=rw if rw and len(rw) > 1 else None,
                      retrieved=it.entry_id in [x["entry_id"] for x in h], answer=ans, rate=r,
                      rate_ok=r is not None and abs(r - float(it.gst_rate)) < 1e-9,
                      hsn_ok=(hsn[:4] == gold_hsn) if len(gold_hsn) == 4 else None,

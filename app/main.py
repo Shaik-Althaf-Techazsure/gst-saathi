@@ -10,6 +10,8 @@ Run:  MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_
 from __future__ import annotations
 
 import os
+import sqlite3
+import tempfile
 import threading
 import time
 from collections import defaultdict, deque
@@ -19,11 +21,11 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import crm
+from . import auth, crm, feedback, gstr1
 from .calc import calculate
 from .i18n import localize
 from .model import ground_answer, Model, verify
@@ -50,15 +52,35 @@ app = FastAPI(title="GST Saathi", version="1.0.0", lifespan=lifespan,
               description="GST rates on goods in force in India, answered by an adapted small model "
                           "and verified against the official notifications.")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(auth.router)
 app.include_router(crm.router)
+app.include_router(gstr1.router)
+app.include_router(feedback.router)
+
+
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+       "connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; "
+       "frame-ancestors 'self' https://huggingface.co https://*.hf.space")
 
 
 @app.middleware("http")
-async def _revalidate_static(request: Request, call_next):
-    """Browsers revalidate the UI files (cheap 304s), so a new release shows up without a hard refresh."""
+async def _guard(request: Request, call_next):
+    """Sign-in (when a password is set), security headers, and revalidated UI files (a new release shows up
+    without a hard refresh)."""
+    if not auth.allowed(request):
+        return JSONResponse(status_code=401, content={"detail": "Sign in to use this workspace"})
     resp = await call_next(request)
-    if request.url.path.startswith("/static/"):
-        resp.headers["Cache-Control"] = "no-cache"
+    path = request.url.path
+    h = resp.headers
+    h.setdefault("X-Content-Type-Options", "nosniff")
+    h.setdefault("Referrer-Policy", "same-origin")
+    h.setdefault("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
+    if not path.startswith(("/docs", "/redoc")):  # Swagger UI loads its own scripts
+        h.setdefault("Content-Security-Policy", CSP)
+    if path.startswith("/static/"):
+        h["Cache-Control"] = "no-cache"
+    elif path.startswith("/api/"):
+        h.setdefault("Cache-Control", "no-store")  # business data never sits in a shared cache
     return resp
 
 
@@ -137,6 +159,23 @@ def changes():
 @app.post("/api/calc")
 def calc(body: CalcIn):
     return calculate(body.amount, body.rate, body.inclusive, body.supply)
+
+
+@app.get("/api/backup")
+def backup():
+    """A consistent copy of the workspace database (SQLite online backup), to keep or move to another machine."""
+    with tempfile.TemporaryDirectory() as d:
+        dest = Path(d) / "saathi.db"
+        with sqlite3.connect(dest) as out:
+            crm.db().backup(out)
+        data = dest.read_bytes()
+    name = f"gst-saathi-backup-{time.strftime('%Y%m%d-%H%M')}.db"
+    return Response(data, media_type="application/vnd.sqlite3", headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@app.get("/sw.js")
+def service_worker():
+    return FileResponse(STATIC / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/")
