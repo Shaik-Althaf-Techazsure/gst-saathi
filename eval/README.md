@@ -14,3 +14,21 @@ Each run has `<tag>_summary.json` and `<tag>_predictions.jsonl` (every question,
 
 Answering alone, the 2B models mostly guess a slab (18% or Nil), and quantization changes which; only the
 grounded runs separate items reliably. Runs use `max_new_tokens=48`, enough for the GST and HSN lines.
+
+## v3: questions in 12 Indian scripts (`eval/v3/`)
+
+The 211 test questions translated into Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia,
+Punjabi, Tamil, Telugu and Urdu with Adaption's translate (`data/adaption/test_native.csv`, 2,529 questions;
+released as `test_multilingual.csv`). Each run scores the same 25 questions per language (300, `random_state=0`),
+and runs marked "+ English" also the 211 English/Hinglish questions. 8-bit, greedy, `max_new_tokens=110`.
+
+| Tag | Setup | Native rate | Native HSN | Right entry found | English rate |
+|---|---|---|---|---|---|
+| `frontier_gemma-4-31b-it` | Gemma 4 31B hosted by Adaption, closed-book | 42.7% | 61.0% | – | 50.7% |
+| `frontier_qwen3.5-397b` | Qwen 3.5 397B hosted by Adaption, closed-book | 45.0% | 77.2% | – | 51.2% |
+| `app_v2_8bit` | app before v3: v2 + search on the question as typed | 46.0% | 31.3% | 28.7% | – |
+| `base_v3pipe_8bit` | base 2B, rewrite → search → answer | 77.0% | 41.7% | 64.3% | – |
+| `v3_8bit` | GST Saathi v3, rewrite → search → answer (+ English) | 88.0% | 75.7% | 74.7% | 98.6% |
+
+Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english]` and
+`scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.

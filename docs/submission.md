@@ -25,11 +25,19 @@ on 99.5% of rates and 100% of the 2026 changes, and gives the right HSN 96.8% of
 the grounded base model, because adaptation taught it the full answer format. The app verifies every answer
 against the table and overrules the model when it disagrees.
 
+v3 opens it to the shopkeepers who don't type English. The official table is in English, so a question in
+Devanagari or Tamil script finds its entry only 29% of the time. We used Adaption's translate to build a new
+benchmark, our 211 test questions in 12 Indian languages (2,529 questions, released), and trained the 2B
+model with AutoScientist to first write the goods as an English search query, then answer from the entries
+found. On 300 of those questions, correct rates go from 46.0% (the app before v3) to 88.0%; the base model
+running the same pipeline gets 77.0%, and Gemma 4 31B and Qwen 3.5 397B (hosted by Adaption) answering alone
+get 42.7% and 45.0%. English stays at 98.6%.
+
 GST Saathi is built as a GST workspace for small traders, not just a chatbot. Products are linked to official
 entries, so when a notification changes a rate the dashboard flags the stale catalog price; GST invoices take each
 line's rate as in force on the invoice date (CGST + SGST or IGST from the customer's GSTIN state); issued
 invoices are audited, so a trader who kept charging 18% on retreaded tractor tyres after 1 Nov 2026 sees the
-overcharge and the notification that caused it. Ask Saathi (voice in 7 languages) adds items to the catalog in
+overcharge and the notification that caused it. Ask Saathi (typed or spoken in 13 languages, showing the English search it ran) adds items to the catalog in
 one click. It runs on a laptop GPU, and when the GST Council changes rates again, re-adapting takes an afternoon.
 
 ## Links

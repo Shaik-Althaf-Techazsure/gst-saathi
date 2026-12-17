@@ -139,7 +139,7 @@ first step: **write the goods as a short English search query**, then answer fro
 **in the language of the question**.
 
 ## Results: {n_test_native:,} held-out questions in 12 Indian languages (new benchmark)
-
+{chr(10) + "![Correct GST rate on 300 questions in 12 Indian scripts](results.png)" + chr(10) if (out / "results.png").exists() else ""}
 The {len(test)} held-out test questions were translated into 12 languages with Adaption's translate
 ({n_test_native:,} questions, released in the dataset). Scored on 25 per language ({v3['n']} questions, same
 sample for every setup), 8-bit, greedy. "Right entry found" = the correct entry is among the 5 the model sees.
