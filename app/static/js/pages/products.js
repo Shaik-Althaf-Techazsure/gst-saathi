@@ -5,7 +5,7 @@ let filter = 'all', search = '';
 export async function render(view, {id, ctx, params}) {
   ctx.title('Products', 'Business');
   view.innerHTML = `<div class="page-head"><div><h1>Product catalog</h1><p>Every product is linked to its entry in the official rate notifications, so its GST rate stays correct when the law changes.</p></div>
-    <div class="actions"><button class="btn primary" id="addP">${icon('plus')}Add product</button></div></div>
+    <div class="actions"><a class="btn" href="#/products/import">${icon('upload')}Import items</a><button class="btn primary" id="addP">${icon('plus')}Add product</button></div></div>
     <div class="card"><div class="toolbar"><input class="input" id="pq" placeholder="Search name, SKU or HSN" value="${esc(search)}">
       <div class="seg" id="pf">${[['all', 'All'], ['rate_changed', 'Rate changed'], ['unmapped', 'Not mapped'], ['ok', 'In sync']].map(([k, l]) => `<button data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('')}</div>
       <span class="muted small" id="pcount" style="margin-left:auto"></span></div><div id="plist">${skeleton(5)}</div></div>`;

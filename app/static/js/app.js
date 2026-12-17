@@ -5,6 +5,7 @@ import * as ask from './pages/ask.js';
 import * as invoices from './pages/invoices.js';
 import * as customers from './pages/customers.js';
 import * as products from './pages/products.js';
+import * as importer from './pages/import.js';
 import * as reference from './pages/reference.js';
 import * as settings from './pages/settings.js';
 
@@ -43,6 +44,7 @@ const ROUTES = [
   [/^invoices\/(\d+)$/, () => invoices.view],
   [/^invoices\/(\d+)\/edit$/, () => invoices.editor],
   [/^customers(?:\/(\d+))?$/, () => customers.render],
+  [/^products\/import$/, () => importer.render],
   [/^products(?:\/(\d+))?$/, () => products.render],
   [/^rates$/, () => reference.rates],
   [/^changes$/, () => reference.changes],

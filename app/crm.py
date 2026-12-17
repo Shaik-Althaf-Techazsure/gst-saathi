@@ -356,6 +356,112 @@ def delete_product(pid: int):
     ex("DELETE FROM products WHERE id = ?", (pid,))
 
 
+# ---------------------------------------------------------------- bulk import (item list from Tally, Excel, ...)
+class ImportRow(BaseModel):
+    name: str = Field(..., min_length=1, max_length=160)
+    hsn: str | None = Field(None, max_length=16)
+    rate: float | None = Field(None, ge=0, le=40)  # GST % the item carries in the trader's current software
+    price: float | None = Field(None, ge=0, le=1e9)
+    unit: str | None = Field(None, max_length=12)
+    sku: str | None = Field(None, max_length=40)
+
+
+class ImportCheckIn(BaseModel):
+    rows: list[ImportRow] = Field(..., min_length=1, max_length=500)
+
+
+def _digits(x) -> str:
+    return re.sub(r"\D", "", str(x or ""))
+
+
+TRADE_NAMES = {  # everyday names in item lists -> words the official descriptions use
+    "ac": "air conditioning machines", "kaju": "cashew nuts", "badam": "almonds", "kishmish": "raisins grapes dried",
+    "isabgol": "psyllium isobgol", "atta": "wheat flour", "maida": "wheat flour", "besan": "gram flour",
+    "chawal": "rice", "cheeni": "sugar", "namak": "salt", "sabun": "soap", "dal": "dried leguminous vegetables pulses",
+    "bulb": "lamps", "led": "lamps", "tv": "television", "fridge": "refrigerators", "mobile": "mobile telephones",
+    "cycle": "bicycles", "pen": "pens", "copy": "exercise book notebook", "chappal": "footwear", "tyre": "tyres",
+}
+
+
+def match_item(name: str, hsn: str | None = None, k: int = 4) -> tuple[list[dict], bool]:
+    """Official entries for an item name, best first. An HSN that comes with the item (4+ digits) decides the
+    heading, the name decides within it. Returns (candidates, hsn_agrees)."""
+    T = table()
+    words = [w for w in re.findall(r"[^\W_]+(?:[-.][^\W_]+)*", name.lower()) if not re.search(r"\d", w)]
+    query = " ".join(words + [TRADE_NAMES[w] for w in words if w in TRADE_NAMES])
+    sc = T.scores(query) if query else [0.0] * T.n
+    code = _digits(hsn)
+    pool = sorted(range(T.n), key=lambda i: -sc[i])[:12]
+    under = []
+    if len(code) >= 4:
+        under = list(T.t.index[T.t.hsn_digits.str.contains(code[:4], regex=False)])
+        pool = list(dict.fromkeys(pool + sorted(under, key=lambda i: -sc[i])[:12]))
+    top = max((sc[i] for i in pool), default=0) or 1.0
+    qset = set(query.split())
+
+    def excluded(i):  # every query word the entry shares appears only in an "other than ..." clause
+        d = str(T.t.description.iloc[i]).lower()
+        outside = re.sub(r"other than[^,;.)]*", " ", d)
+        shared = [w for w in qset if len(w) > 3 and w in d]
+        return bool(shared) and not any(w in outside for w in shared)
+
+    def rank(i):
+        s = sc[i] / top - (0.8 if excluded(i) else 0)
+        if len(code) >= 4:
+            hd = str(T.t.hsn_digits.iloc[i])
+            if code[:4] in hd:
+                s += 1.1 + (0.3 if len(code) >= 6 and code[:6] in hd else 0)
+        return s
+
+    best = sorted((i for i in pool if sc[i] > 0 or i in under), key=lambda i: -rank(i))[:k]
+    if not best:
+        return [], False
+    cands = [T.record(int(i), round(rank(i), 2)) for i in best]
+    agrees = len(code) >= 4 and code[:4] in _digits(cands[0]["hsn"])
+    return cands, agrees
+
+
+@router.post("/products/import/check")
+def import_check(body: ImportCheckIn):
+    existing = {r["name"].strip().lower() for r in q("SELECT name FROM products")}
+    out = []
+    for n, r in enumerate(body.rows):
+        cands, agrees = match_item(r.name, r.hsn)
+        e = cands[0] if cands else None
+        if not e:
+            status = "no_match"
+        elif r.rate is not None and abs(float(r.rate) - float(e["gst_rate"])) > 1e-9:
+            status = "rate_wrong"
+        elif _digits(r.hsn) and len(_digits(r.hsn)) >= 4 and not agrees:
+            status = "check_hsn"
+        elif not _digits(r.hsn) and r.rate is None:
+            status = "suggested"
+        else:
+            status = "ok"
+        out.append({"row": n, **r.model_dump(), "status": status, "hsn_agrees": agrees,
+                    "exists": r.name.strip().lower() in existing, "candidates": cands})
+    counts = {s: sum(1 for x in out if x["status"] == s) for s in ("ok", "suggested", "rate_wrong", "check_hsn", "no_match")}
+    return {"rows": out, "counts": counts, "as_of": dt.date.today().isoformat()}
+
+
+class ImportIn(BaseModel):
+    rows: list[ProductIn] = Field(..., min_length=1, max_length=500)
+
+
+@router.post("/products/import", status_code=201)
+def import_products(body: ImportIn):
+    existing = {r["name"].strip().lower() for r in q("SELECT name FROM products")}
+    added, skipped = [], []
+    with _lock:
+        for p in body.rows:
+            if p.name.strip().lower() in existing:
+                skipped.append(p.name)
+                continue
+            added.append(create_product(p)["id"])
+            existing.add(p.name.strip().lower())
+    return {"added": len(added), "skipped": skipped}
+
+
 # ---------------------------------------------------------------- invoices
 class ItemIn(BaseModel):
     product_id: int | None = None

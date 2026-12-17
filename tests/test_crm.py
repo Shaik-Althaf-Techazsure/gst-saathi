@@ -107,3 +107,35 @@ def test_search_and_activity(client):
     client.post("/api/ask", json={"question": "Isabgol ke beej pe GST?"})
     a = client.get("/api/activity", params={"limit": 1}).json()[0]
     assert a["question"] == "Isabgol ke beej pe GST?" and a["rate"] == 0
+
+
+@pytest.mark.parametrize("name,hsn,entry_hsn,rate", [
+    ("Retreaded tractor tyre 13.6-28", "4012", "4012", 5.0),     # 02/2026 from 1 Nov 2026
+    ("Split AC 1.5 ton", "8415", "8415", 18.0),                  # HSN decides over the word "split"
+    ("Paneer 200g", "0406", "0406", 0.0),                        # not "Cheese, other than chena or paneer"
+    ("Bicycle 26 inch", "8712", "8712", 5.0),                    # sizes are not read as HSN codes
+    ("Kaju 250g", None, "0801", 5.0),                            # trade name
+    ("Agarbati", None, "3307 41 00", 5.0),                       # misspelt
+])
+def test_import_matching(client, name, hsn, entry_hsn, rate):
+    r = client.post("/api/products/import/check", json={"rows": [{"name": name, "hsn": hsn}]}).json()["rows"][0]
+    e = r["candidates"][0]
+    assert e["hsn"] == entry_hsn and e["gst_rate"] == rate
+
+
+def test_import_check_and_commit(client):
+    rows = [{"name": "Cigarettes pack of 20", "hsn": "2402", "rate": 28, "price": 340},   # law: 40% (undercharging)
+            {"name": "Toothpaste 150g", "hsn": "3306", "rate": 18, "price": 105},         # law: 5%
+            {"name": "Basmati rice 25kg bag", "hsn": "1006", "rate": 5},                  # matches
+            {"name": "Retreaded tractor tyre 13.6-28", "hsn": "4012", "rate": 18}]        # already in the demo catalog
+    d = client.post("/api/products/import/check", json={"rows": rows}).json()
+    st = [r["status"] for r in d["rows"]]
+    assert st == ["rate_wrong", "rate_wrong", "ok", "rate_wrong"] and d["rows"][3]["exists"]
+    before = len(client.get("/api/products").json())
+    body = {"rows": [{"name": r["name"], "entry_id": r["candidates"][0]["entry_id"], "price": r["price"] or 0}
+                     for r in d["rows"]]}
+    out = client.post("/api/products/import", json=body).json()
+    assert out["added"] == 3 and out["skipped"] == ["Retreaded tractor tyre 13.6-28"]
+    assert len(client.get("/api/products").json()) == before + 3
+    cig = product(client, "Cigarettes")
+    assert cig["current_rate"] == 40.0 and cig["compliance"] == "ok"
