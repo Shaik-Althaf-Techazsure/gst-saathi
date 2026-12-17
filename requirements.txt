@@ -1,0 +1,14 @@
+adaption>=0.21
+pandas
+beautifulsoup4
+lxml
+python-dotenv
+huggingface_hub
+kagglehub
+torch
+transformers>=5.0
+peft
+accelerate
+bitsandbytes
+fastapi
+uvicorn

@@ -1,0 +1,129 @@
+"""Model loading, generation and verification of answers against the rate table.
+
+Environment:
+  MODEL_ID    base model (HF id or local dir). Unset = table-only mode.
+  ADAPTER_ID  LoRA adapter (HF id or local dir), optional.
+  LOAD_4BIT   "1" to load in 4-bit (small GPUs).
+  DEVICE      "cpu" to force CPU.
+"""
+from __future__ import annotations
+
+import os
+import re
+import threading
+import time
+
+from .rates import RateTable, fmt_rate
+
+SYSTEM = ("You answer questions about the GST rate currently in force on goods in India. "
+          "Start your answer with one line in the form 'GST: <rate>%' (or 'GST: Nil (exempt)'), "
+          "then give the HSN code and a short explanation.")
+
+
+class Model:
+    def __init__(self):
+        self.model = self.tok = None
+        self.error: str | None = None
+        self.lock = threading.Lock()
+        self.model_id = os.getenv("MODEL_ID") or None
+        self.adapter_id = os.getenv("ADAPTER_ID") or None
+
+    @property
+    def ready(self) -> bool:
+        return self.model is not None
+
+    def load(self) -> None:
+        if not self.model_id or self.model is not None:
+            return
+        try:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+            cpu = os.getenv("DEVICE") == "cpu" or not torch.cuda.is_available()
+            kw = dict(dtype=torch.bfloat16, device_map="cpu" if cpu else {"": 0})
+            if os.getenv("LOAD_4BIT") == "1" and not cpu:
+                kw["quantization_config"] = BitsAndBytesConfig(
+                    load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_quant_type="nf4")
+            elif os.getenv("LOAD_8BIT") == "1" and not cpu:
+                kw["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True)
+            self.tok = AutoTokenizer.from_pretrained(self.model_id)
+            m = AutoModelForCausalLM.from_pretrained(self.model_id, **kw)
+            if self.adapter_id:
+                from peft import PeftModel
+                m = PeftModel.from_pretrained(m, self.adapter_id)
+            self.model = m.eval()
+        except Exception as e:  # keep serving in table-only mode
+            self.error = f"{type(e).__name__}: {e}"[:300]
+
+    def generate(self, question: str, max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "200"))) -> tuple[str, float]:
+        import torch
+        msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
+        try:
+            text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
+                                                enable_thinking=False)
+        except TypeError:
+            text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        t0 = time.time()
+        with self.lock, torch.no_grad():
+            enc = self.tok(text, return_tensors="pt").to(self.model.device)
+            out = self.model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=False,
+                                      pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id)
+        ans = self.tok.decode(out[0][enc.input_ids.shape[1]:], skip_special_tokens=True)
+        return re.sub(r"<think>.*?</think>", "", ans, flags=re.S).strip(), time.time() - t0
+
+
+def parse_rate(text: str) -> float | None:
+    head = text.strip().split("\n")[0] if text.strip() else ""
+    zone = head if "GST" in head.upper() else text[:200]
+    if re.search(r"\bnil\b|exempt", zone, re.I):
+        return 0.0
+    m = re.search(r"(\d+(?:\.\d+)?)\s*%", zone)
+    return float(m.group(1)) if m else None
+
+
+def parse_hsn(text: str) -> str | None:
+    m = re.search(r"HSN[^0-9\n]{0,15}(\d{4}(?:\s?\d{2}){0,2})", text, re.I)
+    return re.sub(r"\s", "", m.group(1)) if m else None
+
+
+def verify(rates: RateTable, question: str, answer: str | None) -> dict:
+    """Check a model answer against the official table.
+
+    verified: the stated rate matches the table entry for the stated HSN, or the best text match.
+    mismatch: the table has a confident match with a different rate (show the table's rate).
+    unverified: no confident table match to compare with.
+    """
+    matches = rates.search(question, k=5)
+    rate = parse_rate(answer) if answer else None
+    hsn = parse_hsn(answer) if answer else None
+    hsn_hits = rates.by_hsn(hsn) if hsn else []
+    best = matches[0] if matches else None
+    confident = best is not None and best["score"] >= 4 and (
+        len(matches) == 1 or best["score"] >= 1.15 * matches[1]["score"] or best["gst_rate"] == matches[1]["gst_rate"])
+
+    result = {"model_rate": rate, "model_rate_label": fmt_rate(rate) if rate is not None else None,
+              "model_hsn": hsn, "matches": matches[:3], "verified_entry": None, "suggested_entry": None}
+    if answer is None:
+        result["status"] = "table_only"
+        result["suggested_entry"] = best
+        return result
+    if rate is None:
+        result.update(status="unverified", suggested_entry=best)
+        return result
+    # 1) A confident match on the product name decides: several entries can share one HSN
+    #    code at different rates (e.g. 4012: retreaded tractor tyres 5%, other retreaded tyres 18%).
+    if confident:
+        if best["gst_rate"] == rate:
+            result.update(status="verified", verified_entry=best)
+        else:
+            result.update(status="mismatch", suggested_entry=best)
+        return result
+    # 2) Otherwise trust the stated HSN only if every entry under it has the same rate.
+    hit_rates = {e["gst_rate"] for e in hsn_hits}
+    if hit_rates == {rate}:
+        result.update(status="verified", verified_entry=hsn_hits[0])
+    elif best is not None and best["gst_rate"] == rate and best["score"] >= 2 and (
+            not hsn_hits or any(e["entry_id"] == best["entry_id"] for e in hsn_hits)):
+        result.update(status="verified", verified_entry=best)
+    else:
+        result.update(status="unverified", suggested_entry=best)
+    return result

@@ -1,0 +1,123 @@
+"""GST Saathi: API + web app.
+
+The adapted model answers in plain language (English, Hinglish, Indian languages);
+every answer is checked against the official rate table before it is shown.
+
+Run:  MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_4BIT=1 \
+        uvicorn app.main:app --port 8000
+      Without MODEL_ID the app runs in table-only mode.
+"""
+from __future__ import annotations
+
+import os
+import time
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from .calc import calculate
+from .model import Model, verify
+from .rates import table
+
+STATIC = Path(__file__).parent / "static"
+MODEL = Model()
+ASK_LIMIT = int(os.getenv("ASK_LIMIT_PER_MIN", "20"))
+_hits: dict[str, deque] = defaultdict(deque)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    table()  # load + index the rate table once
+    await run_in_threadpool(MODEL.load)
+    yield
+
+
+app = FastAPI(title="GST Saathi", version="1.0.0", lifespan=lifespan,
+              description="GST rates on goods in force in India, answered by an adapted small model "
+                          "and verified against the official notifications.")
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+def _rate_limited(ip: str) -> bool:
+    now, q = time.time(), _hits[ip]
+    while q and now - q[0] > 60:
+        q.popleft()
+    if len(q) >= ASK_LIMIT:
+        return True
+    q.append(now)
+    return False
+
+
+class AskIn(BaseModel):
+    question: str = Field(..., min_length=2, max_length=500)
+
+
+class CalcIn(BaseModel):
+    amount: float = Field(..., gt=0, le=1e12)
+    rate: float = Field(..., ge=0, le=100)
+    inclusive: bool = False
+    supply: Literal["intra", "inter"] = "intra"
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "model_loaded": MODEL.ready, "model": MODEL.model_id, "adapter": MODEL.adapter_id,
+            "model_error": MODEL.error, "entries": table().n}
+
+
+@app.get("/api/meta")
+def meta():
+    return {**table().meta(), "model": {"loaded": MODEL.ready, "base": MODEL.model_id, "adapter": MODEL.adapter_id}}
+
+
+@app.post("/api/ask")
+async def ask(body: AskIn, request: Request):
+    ip = request.client.host if request.client else "anon"
+    if _rate_limited(ip):
+        raise HTTPException(429, "Too many questions in a minute. Please wait a moment.")
+    answer, secs = (None, 0.0)
+    if MODEL.ready:
+        answer, secs = await run_in_threadpool(MODEL.generate, body.question)
+    out = verify(table(), body.question, answer)
+    return {"question": body.question, "answer": answer, "seconds": round(secs, 2), **out}
+
+
+@app.get("/api/rates")
+def rates(q: str = "", rate: float | None = None, changed: bool = False,
+          limit: int = Query(25, ge=1, le=100), offset: int = Query(0, ge=0)):
+    return table().browse(q=q, rate=rate, changed=changed, limit=limit, offset=offset)
+
+
+@app.get("/api/rates/{entry_id:path}")
+def rate_entry(entry_id: str):
+    e = table().get(entry_id)
+    if not e:
+        raise HTTPException(404, "No such entry")
+    return e
+
+
+@app.get("/api/changes")
+def changes():
+    return table().changes()
+
+
+@app.post("/api/calc")
+def calc(body: CalcIn):
+    return calculate(body.amount, body.rate, body.inclusive, body.supply)
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.exception_handler(Exception)
+async def _err(_req: Request, exc: Exception):
+    return JSONResponse(status_code=500, content={"detail": "Internal error", "type": type(exc).__name__})

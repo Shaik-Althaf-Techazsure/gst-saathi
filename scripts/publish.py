@@ -1,0 +1,96 @@
+"""Stage and upload the release. Uploads are PRIVATE until `public` is run.
+
+  .venv/bin/python -I scripts/publish.py stage ADAPTER_DIR [ORIGINAL_ADAPTER_DIR]
+  .venv/bin/python -I scripts/publish.py hf          # model + dataset repos (private)
+  .venv/bin/python -I scripts/publish.py kaggle      # model + dataset (private)
+  .venv/bin/python -I scripts/publish.py space       # demo app as a Docker Space (private)
+  .venv/bin/python -I scripts/publish.py public      # flip the HF repos to public
+"""
+import os
+import shutil
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
+REL = ROOT / "release"
+CARDS = ROOT / "release_cards"
+HF_USER, KG_USER = "TechAZsure", "techazsure"
+MODEL_REPO, DATA_REPO = f"{HF_USER}/gst-saathi-qwen3.5-2b", f"{HF_USER}/gst-rates-india-2026"
+KG_MODEL = f"{KG_USER}/gst-saathi/transformers/qwen3.5-2b-lora"
+KG_DATA = f"{KG_USER}/gst-rates-india-2026"
+SPACE_REPO = f"{HF_USER}/gst-saathi"
+cmd = sys.argv[1]
+
+if cmd == "stage":
+    adapter = Path(sys.argv[2])
+    m, d = REL / "model", REL / "dataset"
+    shutil.rmtree(REL, ignore_errors=True)
+    m.mkdir(parents=True); d.mkdir(parents=True)
+    for f in adapter.iterdir():
+        if f.is_file() and not f.name.startswith(("optimizer", "scheduler", "rng_state", "training_args")):
+            shutil.copy2(f, m / f.name)
+    orig = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+    if orig:  # adapter with the original multimodal key names, for Qwen3_5ForConditionalGeneration
+        (m / "multimodal_keys").mkdir()
+        for name in ("adapter_config.json", "adapter_model.safetensors"):
+            shutil.copy2(orig / name, m / "multimodal_keys" / name)
+    shutil.copy2(CARDS / "README.md", m / "README.md")
+    (m / "eval").mkdir()
+    for f in (ROOT / "eval").glob("*_summary.json"):
+        shutil.copy2(f, m / "eval" / f.name)
+    vis = ROOT / "docs/visualize"
+    if vis.exists() and any(vis.iterdir()):
+        shutil.copytree(vis, m / "visualize")
+    shutil.copy2(ROOT / "data/processed/rate_table.csv", d / "rate_table.csv")
+    shutil.copy2(ROOT / "data/processed/final_train.csv", d / "train.csv")
+    shutil.copy2(ROOT / "data/processed/test.csv", d / "test.csv")
+    shutil.copy2(CARDS / "DATASET_README.md", d / "README.md")
+    for p in (m, d):
+        print(p, sorted(x.name for x in p.iterdir()))
+
+elif cmd == "hf":
+    from huggingface_hub import HfApi
+    api = HfApi(token=os.environ["HF_TOKEN"])
+    api.create_repo(MODEL_REPO, private=True, exist_ok=True)
+    api.upload_folder(repo_id=MODEL_REPO, folder_path=REL / "model", commit_message="GST Saathi v1")
+    api.create_repo(DATA_REPO, repo_type="dataset", private=True, exist_ok=True)
+    api.upload_folder(repo_id=DATA_REPO, repo_type="dataset", folder_path=REL / "dataset",
+                      commit_message="GST rates in force 17 Dec 2026 + training data")
+    print("HF (private):", f"https://huggingface.co/{MODEL_REPO}", f"https://huggingface.co/datasets/{DATA_REPO}")
+
+elif cmd == "kaggle":
+    import kagglehub
+    kagglehub.model_upload(KG_MODEL, str(REL / "model"), license_name="Apache 2.0",
+                           version_notes="GST Saathi v1: Qwen3.5-2B LoRA adapted with Adaption")
+    kagglehub.dataset_upload(KG_DATA, str(REL / "dataset"),
+                             version_notes="GST rates in force 17 Dec 2026 + training data")
+    print("Kaggle:", f"https://www.kaggle.com/models/{KG_USER}/gst-saathi", f"https://www.kaggle.com/datasets/{KG_DATA}")
+
+elif cmd == "space":
+    import tempfile
+    from huggingface_hub import HfApi
+    api = HfApi(token=os.environ["HF_TOKEN"])
+    api.create_repo(SPACE_REPO, repo_type="space", space_sdk="docker", private=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        shutil.copytree(ROOT / "app", t / "app", ignore=shutil.ignore_patterns("__pycache__"))
+        (t / "data/processed").mkdir(parents=True)
+        shutil.copy2(ROOT / "data/processed/rate_table.csv", t / "data/processed/rate_table.csv")
+        shutil.copy2(ROOT / "Dockerfile", t / "Dockerfile")
+        shutil.copy2(ROOT / "space/README.md", t / "README.md")
+        api.upload_folder(repo_id=SPACE_REPO, repo_type="space", folder_path=t, commit_message="GST Saathi app")
+    print("Space (private):", f"https://huggingface.co/spaces/{SPACE_REPO}")
+
+elif cmd == "public":
+    from huggingface_hub import HfApi
+    api = HfApi(token=os.environ["HF_TOKEN"])
+    api.update_repo_settings(MODEL_REPO, private=False)
+    api.update_repo_settings(DATA_REPO, repo_type="dataset", private=False)
+    try:
+        api.update_repo_settings(SPACE_REPO, repo_type="space", private=False)
+    except Exception as e:
+        print("space not made public:", e)
+    print("HF repos are now public")
