@@ -134,6 +134,13 @@ after normalising common transliteration differences. And whatever language the 
 the verified rate in the user's own language (12 languages; the numbers come from the official entry, never from
 the model).
 """ if RT != "v3_8bit" else "")
+SHOTS = ("""![A Tamil question about retreaded tractor tyres: verified 5% from Notification 02/2026, with the rate line in Tamil](screenshots/ask_tamil.png)
+
+| Invoice audit after a rate change | Compliance dashboard |
+|---|---|
+| ![Invoice audit](screenshots/invoices_6.png) | ![Dashboard](screenshots/dashboard.png) |
+
+""" if (ROOT / "docs/screenshots/ask_tamil.png").exists() else "")
 V4_NOTE = ("""   **v4:** 1,000 more training questions (for the entries v2 had not translated first) were translated into all
    12 languages with Adaption's translate: 11,999 new questions in Indian scripts. Each became a `rewrite` row, and
    100 per language also a `grounded` row; Adaption's translated answer was kept when its rate, HSN and notification
@@ -181,7 +188,7 @@ half of the current rates wrong, even at 31B or 397B parameters (below). GST Saa
 entries instead, and was adapted for that with [Adaption](https://adaptionlabs.ai)'s Adaptive Data and
 AutoScientist.
 
-## What v3 fixes
+{SHOTS}## What v3 fixes
 
 The official rate table is in English. A question typed or spoken in Devanagari, Tamil, Bengali or any other
 Indian script shares almost no words with it, so keyword search finds the right entry only

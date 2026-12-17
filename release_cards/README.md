@@ -22,6 +22,12 @@ half of the current rates wrong, even at 31B or 397B parameters (below). GST Saa
 entries instead, and was adapted for that with [Adaption](https://adaptionlabs.ai)'s Adaptive Data and
 AutoScientist.
 
+![A Tamil question about retreaded tractor tyres: verified 5% from Notification 02/2026, with the rate line in Tamil](screenshots/ask_tamil.png)
+
+| Invoice audit after a rate change | Compliance dashboard |
+|---|---|
+| ![Invoice audit](screenshots/invoices_6.png) | ![Dashboard](screenshots/dashboard.png) |
+
 ## What v3 fixes
 
 The official rate table is in English. A question typed or spoken in Devanagari, Tamil, Bengali or any other

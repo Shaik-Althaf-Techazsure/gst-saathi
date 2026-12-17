@@ -42,6 +42,8 @@ if cmd == "stage":
         for name in ("adapter_config.json", "adapter_model.safetensors"):
             shutil.copy2(orig / name, m / "multimodal_keys" / name)
     shutil.copy2(CARDS / "README.md", m / "README.md")
+    if (ROOT / "docs/screenshots").exists():
+        shutil.copytree(ROOT / "docs/screenshots", m / "screenshots")
     if (CARDS / "results.png").exists():
         shutil.copy2(CARDS / "results.png", m / "results.png")
     (m / "eval").mkdir()

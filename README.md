@@ -15,6 +15,8 @@ Hinglish or 12 Indian languages in their own scripts.
 - Data: [TechAZsure/gst-rates-india-2026](https://huggingface.co/datasets/TechAZsure/gst-rates-india-2026) ·
   [Kaggle](https://www.kaggle.com/datasets/techazsure/gst-rates-india-2026)
 
+![A Tamil question about retreaded tractor tyres: verified 5% from Notification 02/2026, with the rate line in Tamil](docs/screenshots/ask_tamil.png)
+
 ## Results
 
 211 held-out questions, phrased differently from training, covering every rate and every 2026 change
@@ -46,6 +48,12 @@ On the English questions v3 gets 99.1% of rates and 98.4% of HSN headings. Both 
 spelling-tolerant search. Details in `eval/README.md`.
 
 ## What's in the app
+
+| Invoice audit after a rate change | Compliance dashboard |
+|---|---|
+| ![Rate audit on an invoice that charged 18% after the tyre rate fell to 5%](docs/screenshots/invoices_6.png) | ![Dashboard with sales, GST collected and the compliance center](docs/screenshots/dashboard.png) |
+| **Products linked to official entries** | **What changed since GST 2.0** |
+| ![Products page with in-sync and rate-changed statuses](docs/screenshots/products.png) | ![Timeline of 2026 notifications](docs/screenshots/changes.png) |
 
 GST Saathi is a GST workspace for a small trader: the adapted model answers questions, and every rate
 in the catalog and on every invoice is tied to an entry of the official notifications. It opens on a

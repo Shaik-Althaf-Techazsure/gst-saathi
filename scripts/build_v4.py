@@ -58,6 +58,7 @@ def grounded(q: str, answer: str, eid: str, none: bool = False) -> dict:
         rng.shuffle(ctx)
     return {"prompt": prompt_v3(q, ctx), "completion": NONE if none else answer}
 
+OUTV = os.getenv("OUTV", "v4")
 GROUNDED_PER_LANG = int(os.getenv("GROUNDED_PER_LANG", "150"))
 v3 = pd.read_csv(PROC / "final_train_v3.csv")
 src = pd.read_csv(PROC / "train_native_src.csv")
@@ -101,8 +102,8 @@ for r in g.itertuples():
 print(f"grounded native rows {len(g)}: Adaption answer kept {kept} ({kept / max(len(g), 1):.0%}), table answer for the rest")
 
 final = pd.DataFrame(rows).drop_duplicates(["prompt", "completion"]).sample(frac=1, random_state=4).reset_index(drop=True)
-final.to_csv(PROC / "final_train_v4.csv", index=False)
-with (PROC / "final_upload_v4.jsonl").open("w") as f:
+final.to_csv(PROC / f"final_train_{OUTV}.csv", index=False)
+with (PROC / f"final_upload_{OUTV}.jsonl").open("w") as f:
     for r in final.itertuples():
         f.write(json.dumps({"prompt": r.prompt, "completion": r.completion}, ensure_ascii=False) + "\n")
 print("rows", len(final), "| by task:", final.task.value_counts().to_dict())
