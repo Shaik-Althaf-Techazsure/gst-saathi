@@ -44,6 +44,11 @@ def uqc(unit: str | None) -> str:
     return UQC.get(str(unit or "").strip().lower().rstrip("."), "OTH")
 
 
+def _day(iso: str) -> str:
+    d = dt.date.fromisoformat(iso[:10])
+    return f"{d.day} {d.strftime('%b %Y')}"
+
+
 def hsn_code(hsn: str | None) -> str | None:
     """The first HSN code in an entry's HSN text ("1211 90 13" -> 12119013, "1702 or 1704" -> 1702)."""
     m = re.match(r"\s*(\d[\d ]*)", str(hsn or ""))
@@ -133,7 +138,7 @@ def build(period: str) -> dict:
     for f in flags:
         warnings.append({"kind": "rate", "invoice_id": f["invoice_id"],
                          "text": f"{f['number']}: “{f['description']}” charged {f['charged']:g}% but the rate in force on "
-                                 f"{f['date']} is {f['should_be']:g}% ({f['rule']})."})
+                                 f"{_day(f['date'])} is {f['should_be']:g}% ({f['rule']})."})
     if missing_hsn:
         warnings.append({"kind": "hsn", "text": f"{len(missing_hsn)} line(s) have no usable HSN code and are left out of "
                                                 f"the HSN summary: " + "; ".join(missing_hsn[:5]) + ("…" if len(missing_hsn) > 5 else "")})

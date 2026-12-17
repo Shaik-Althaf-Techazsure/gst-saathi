@@ -1,5 +1,7 @@
 # GST Saathi
 
+[![tests](https://github.com/Shaik-Althaf-Techazsure/gst-saathi/actions/workflows/ci.yml/badge.svg)](https://github.com/Shaik-Althaf-Techazsure/gst-saathi/actions/workflows/ci.yml)
+
 **India's GST rates on goods, as in force on 17 Dec 2026, asked in your language and verified against the
 official notifications.** Built for the Adaption *Adaptive Intelligence Challenge*.
 
@@ -79,6 +81,8 @@ below 50%.
 
 ![Importing an item list: 16 items checked against the law, 12 carry the wrong rate today](docs/screenshots/import.png)
 
+![GSTR-1 for November 2026 from the demo invoices: two tyre invoices flagged for charging 18% after the rate fell to 5%](docs/screenshots/returns.png)
+
 GST Saathi is a GST workspace for a small trader: the adapted model answers questions, and every rate
 in the catalog and on every invoice is tied to an entry of the official notifications. It opens on a
 fictional demo business (Saathi Traders, Nashik) with customers, products and invoices; **Settings →
@@ -87,12 +91,39 @@ Reset** restores it, and the business profile can be replaced with your own.
 | Page | What it does |
 |---|---|
 | **Dashboard** | Sales and GST collected this month (vs last month), outstanding receivables, a 6-month GST chart, sales by GST slab, and a **compliance center**: products whose saved rate no longer matches the law (one click to update), issued invoices that charged the wrong rate for their date (with the GST over- or undercharged), unlinked products, and the 2026 notifications that touch your catalog. |
-| **Ask Saathi** | Chat in English, Hinglish or 12 Indian languages, typed or spoken. For a question in an Indian script the model first writes an English search query (shown under the answer). The search tolerates spelling variants of Indian product names (agarwati/agarbatti, nadavaram/nadaswaram), and the verified rate is also shown in the user's language (12 languages, numbers taken from the official entry). The app finds the 5 closest official entries, the model answers from them, and the app checks the rate against the matching entry: **Verified** (the source line is taken from the entry), **Corrected by the official table** or **Couldn't verify**. Add the item to your catalog, calculate, copy or share on WhatsApp. |
+| **Ask Saathi** | Chat in English, Hinglish or 12 Indian languages, typed or spoken. For a question in an Indian script the model first writes an English search query (shown under the answer). The search tolerates spelling variants of Indian product names (agarwati/agarbatti, nadavaram/nadaswaram), and the verified rate is also shown in the user's language (12 languages, numbers taken from the official entry). The app finds the 5 closest official entries, the model answers from them, and the app checks the rate against the matching entry: **Verified** (the source line is taken from the entry), **Corrected by the official table** or **Couldn't verify**. Add the item to your catalog, calculate, copy or share on WhatsApp. Mark an answer **Right**, or report it **Wrong** and pick the right official entry: those reports become training data for the next model (see *Answer reports* below). |
 | **Invoices** | GST tax invoices: the rate of each line comes from the product's official entry *as in force on the invoice date* (tyres sold on 31 Oct 2026 are 18%, on 1 Nov 5%), intra-state CGST + SGST or inter-state IGST from the customer's state, live totals, financial-year numbering, HSN summary, amount in words, print/PDF and WhatsApp. Issued invoices are audited against the law. |
 | **Customers** | GSTIN check (format and check digit) that fills in the state; billed and outstanding per customer. |
 | **Products** | Each product linked to its official entry (search by name or HSN); status *In sync*, *Rate changed* or *Not mapped*. |
 | **Import items** | Paste or upload the item list from Tally, Vyapar, Busy or Excel (CSV; columns recognised by name). Every item is linked to its official entry (the item's HSN decides the heading, the name the entry within it; sizes are ignored; entries that exclude the item, like "Cheese, other than paneer", are pushed down), and its current GST rate is compared with the law: wrong rates are flagged with the GST over- or undercharged per unit. Import the checked items in one click. |
+| **GST returns** | GSTR-1 for any month from your issued and paid invoices: 4A B2B (per buyer and invoice), 5 B2C large (inter-state sales to unregistered buyers above ₹1 lakh), 7 B2C small (by place of supply and rate), 12 HSN summary (B2B and B2C, with UQC units) and 13 documents issued (cancelled invoices counted). Download the JSON in the GST offline tool's layout, or each table as a CSV with the Excel template's columns. Before you file, invoices whose rate differs from the law on the invoice date are flagged, along with invalid GSTINs, lines without an HSN code and drafts left out. |
 | **Rate explorer, What changed, Calculator** | All 1,541 entries with filters; the timeline of every change since GST 2.0, with your catalog's items highlighted; CGST/SGST/IGST split. |
+
+## Answer reports: the model learns from its users
+
+Every answer on Ask Saathi can be marked right, or reported wrong with the right official entry picked from the
+table. **Settings → Answer reports** lists them. A report with an entry becomes training rows in the model's own
+format: the entries the app's search finds for that exact question, with the right one among them, and the answer
+generated from the official entry. A report can never put a wrong rate into training, and the free-text comment is
+never used as an answer. Reported questions in an Indian script also train the English search query.
+
+```bash
+.venv/bin/python -I scripts/feedback_to_adaption.py export   # data/processed/feedback_rows.jsonl
+.venv/bin/python -I scripts/feedback_to_adaption.py upload   # ... uploaded to Adaption as a dataset
+.venv/bin/python -I scripts/feedback_to_adaption.py adapt    # ... and Adaptive Data writes 3 more phrasings of each
+```
+
+The rows join the next build's training set, as `scripts/build_v6.py` does with the WhatsApp-style questions.
+
+## Running it for a business
+
+| | |
+|---|---|
+| **Sign-in** | Off on your own machine. For a hosted workspace set `SAATHI_PASSWORD_HASH` (print one with `python -m app.auth 'your password'`). Sessions are signed HttpOnly cookies (SameSite=Lax, Secure over HTTPS, `SESSION_DAYS`, default 14), ended for everyone when the password changes; 5 failed attempts per IP per 5 minutes. |
+| **Your data** | One SQLite file at `$DATA_DIR/saathi.db`. **Settings → Download backup** saves a consistent copy (SQLite online backup); put it back in `DATA_DIR` to restore or move. In Docker keep it on a volume: `-v saathi-data:/app/data/app`. |
+| **On a phone** | Open the app in Chrome or Safari and choose *Add to Home screen* (or *Install app*): it opens full screen with its own icon and shortcuts to Ask Saathi, New invoice and GST returns. Only the app's own files are kept on the phone; invoices, customers and answers always come from the server and are never cached. |
+| **Security** | Content-Security-Policy with scripts from the app only, `nosniff`, same-origin referrers, `no-store` on every API response, rate limits on questions (`ASK_LIMIT_PER_MIN`) and sign-in. |
+| **Checks** | GitHub Actions on every push: the tests (rates, invoices, rate audit, GSTR-1, answer reports, sign-in), the UI scripts, and the Docker build. `requirements-app.txt` pins the web app (enough for table-only mode); `requirements-model.txt` adds the model. |
 
 ## Run it
 
@@ -106,12 +137,15 @@ MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_8BIT=1
 # about 20-40 s an answer on 2 cores; the source line comes from the official entry)
 ```
 
-Docker (CPU): `docker build -t gst-saathi . && docker run -p 7860:7860 gst-saathi`
+Docker (CPU): `docker build -t gst-saathi . && docker run -p 7860:7860 -v saathi-data:/app/data/app gst-saathi`
 
 API: `POST /api/ask {"question"}`, `GET /api/rates?q=&rate=&changed=`, `GET /api/rates/{entry_id}`,
 `GET /api/changes`, `POST /api/calc {"amount","rate","inclusive","supply"}`, `GET /api/meta`, `GET /health`;
 workspace: `/api/dashboard`, `/api/business`, `/api/customers`, `/api/products` (+ `/{id}/sync`, `/import/check`, `/import`),
-`/api/invoices` (+ `/preview`), `/api/gstin/{gstin}`, `/api/search`, `/api/activity`, `/api/demo/reset`.
+`/api/invoices` (+ `/preview`), `/api/gstin/{gstin}`, `/api/search`, `/api/activity`, `/api/demo/reset`;
+returns: `GET /api/gstr1?period=YYYY-MM`, `/api/gstr1/periods`, `/api/gstr1/download?period=&fmt=json|b2b|b2cl|b2cs|hsn_b2b|hsn_b2c|docs`;
+answer reports: `POST /api/feedback`, `GET /api/feedback`, `GET /api/feedback/export`; `GET /api/backup`;
+sign-in: `GET /api/session`, `POST /api/login`, `POST /api/logout`.
 The workspace is stored in SQLite at `$DATA_DIR/saathi.db` (default `data/app/`).
 Interactive docs at `/docs`. Tests: `.venv/bin/python -m pytest tests`.
 
