@@ -31,5 +31,12 @@ and runs marked "+ English" also the 211 English/Hinglish questions. 8-bit, gree
 | `v3_8bit` | GST Saathi v3 (released), rewrite → search → answer (+ English) | 88.0% | 75.7% | 74.7% | 98.6% |
 | `v31_8bit` | v3.1 (native answers generated from templates), not released | 84.7% | 74.1% | 73.7% | 98.1% |
 
+With the app's spelling-tolerant search (`app/rates.py`, `RateTable.fuzzy`; English top-5 search unchanged at 100%):
+
+| Tag | Setup | Native rate | Native HSN | Right entry found | English rate |
+|---|---|---|---|---|---|
+| `base_v3pipe_f_8bit` | base 2B, rewrite → search → answer | 81.0% | 45.9% | 70.3% | – |
+| `v3f_8bit` | GST Saathi v3 (released, as the app runs it) | 88.7% | 77.2% | 79.0% | 99.1% |
+
 Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english]` and
 `scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.

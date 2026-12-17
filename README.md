@@ -39,10 +39,11 @@ it finds. On 300 held-out questions in 12 languages (translated with Adaption, 2
 | Gemma 4 31B (hosted by Adaption), answering alone | 42.7% | 61.0% | – |
 | Qwen 3.5 397B (hosted by Adaption), answering alone | 45.0% | 77.2% | – |
 | App before v3 (v2, search on the question as typed) | 46.0% | 31.3% | 28.7% |
-| Qwen3.5-2B base, same rewrite → search → answer pipeline | 77.0% | 41.7% | 64.3% |
-| **GST Saathi v3 (the app)** | **88.0%** | **75.7%** | **74.7%** |
+| Qwen3.5-2B base, same rewrite → search → answer pipeline | 81.0% | 45.9% | 70.3% |
+| **GST Saathi v3 (the app)** | **88.7%** | **77.2%** | **79.0%** |
 
-On the English questions v3 gets 98.6% of rates and 98.4% of HSN headings. Details in `eval/README.md`.
+On the English questions v3 gets 99.1% of rates and 98.4% of HSN headings. Both 2B rows use the app's
+spelling-tolerant search. Details in `eval/README.md`.
 
 ## What's in the app
 
@@ -54,7 +55,7 @@ Reset** restores it, and the business profile can be replaced with your own.
 | Page | What it does |
 |---|---|
 | **Dashboard** | Sales and GST collected this month (vs last month), outstanding receivables, a 6-month GST chart, sales by GST slab, and a **compliance center**: products whose saved rate no longer matches the law (one click to update), issued invoices that charged the wrong rate for their date (with the GST over- or undercharged), unlinked products, and the 2026 notifications that touch your catalog. |
-| **Ask Saathi** | Chat in English, Hinglish or 12 Indian languages, typed or spoken. For a question in an Indian script the model first writes an English search query (shown under the answer). The app finds the 5 closest official entries, the model answers from them, and the app checks the rate against the matching entry: **Verified** (the source line is taken from the entry), **Corrected by the official table** or **Couldn't verify**. Add the item to your catalog, calculate, copy or share on WhatsApp. |
+| **Ask Saathi** | Chat in English, Hinglish or 12 Indian languages, typed or spoken. For a question in an Indian script the model first writes an English search query (shown under the answer). The search tolerates spelling variants of Indian product names (agarwati/agarbatti, nadavaram/nadaswaram), and the verified rate is also shown in the user's language (12 languages, numbers taken from the official entry). The app finds the 5 closest official entries, the model answers from them, and the app checks the rate against the matching entry: **Verified** (the source line is taken from the entry), **Corrected by the official table** or **Couldn't verify**. Add the item to your catalog, calculate, copy or share on WhatsApp. |
 | **Invoices** | GST tax invoices: the rate of each line comes from the product's official entry *as in force on the invoice date* (tyres sold on 31 Oct 2026 are 18%, on 1 Nov 5%), intra-state CGST + SGST or inter-state IGST from the customer's state, live totals, financial-year numbering, HSN summary, amount in words, print/PDF and WhatsApp. Issued invoices are audited against the law. |
 | **Customers** | GSTIN check (format and check digit) that fills in the state; billed and outstanding per customer. |
 | **Products** | Each product linked to its official entry (search by name or HSN); status *In sync*, *Rate changed* or *Not mapped*. |

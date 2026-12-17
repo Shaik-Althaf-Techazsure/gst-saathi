@@ -1,6 +1,7 @@
 """The official GST goods rate table: loading, search, filters and change history."""
 from __future__ import annotations
 
+import difflib
 import math
 import os
 import re
@@ -45,6 +46,16 @@ def toks(s: str) -> list[str]:
     return out
 
 
+def translit_key(w: str) -> str:
+    """Spelling key that ignores common transliteration differences (agarwati/agarbatti, tubla/tabla)."""
+    w = w.lower()
+    for a, b in (("aa", "a"), ("ee", "i"), ("oo", "u"), ("bh", "b"), ("dh", "d"), ("th", "t"), ("kh", "k"),
+                 ("gh", "g"), ("ph", "f"), ("sh", "s"), ("ch", "c"), ("w", "v"), ("z", "j"), ("y", "i"), ("q", "k")):
+        w = w.replace(a, b)
+    w = re.sub(r"(.)\1+", r"\1", w)  # doubled letters
+    return re.sub(r"[aeiou]$", "", w)  # final vowel (dholak/dholki)
+
+
 def fmt_rate(r: float) -> str:
     return "Nil" if r == 0 else f"{r:g}%"
 
@@ -63,6 +74,24 @@ class RateTable:
         self.df = Counter(w for d in self.docs for w in set(d))
         self.n = len(self.docs)
         self.avg = sum(map(len, self.docs)) / self.n
+        self.keys: dict[str, list[str]] = {}
+        for w in self.df:
+            if w.isalpha() and len(w) >= 4:
+                self.keys.setdefault(translit_key(w), []).append(w)
+        self._fuzzy: dict[str, list[tuple[str, float]]] = {}
+
+    def fuzzy(self, w: str) -> list[tuple[str, float]]:
+        """Table words that are spelling variants of a word the table does not contain, with a weight."""
+        if w in self._fuzzy:
+            return self._fuzzy[w]
+        out: list[tuple[str, float]] = []
+        if w.isalpha() and len(w) >= 4 and w not in self.df:
+            k = translit_key(w)
+            for m in difflib.get_close_matches(k, list(self.keys), n=2, cutoff=0.8):
+                sim = difflib.SequenceMatcher(None, k, m).ratio()
+                out += [(t, 0.8 * sim) for t in self.keys[m]]
+        self._fuzzy[w] = out
+        return out
 
     # ---- records ----
     def record(self, i: int, score: float | None = None) -> dict:
@@ -83,6 +112,8 @@ class RateTable:
     # ---- search ----
     def scores(self, q: str) -> list[float]:
         qt = toks(q)
+        extra = [(t, wt) for w in qt for t, wt in self.fuzzy(w)]  # spelling variants of unknown words
+        qset = set(qt) | {t for t, _ in extra}
         digits = re.findall(r"\d{4,8}", q.replace(" ", "")) if re.search(r"\d{4}", q) else []
         out = []
         for i, d in enumerate(self.docs):
@@ -92,10 +123,14 @@ class RateTable:
                 if w in tf:
                     idf = math.log(1 + (self.n - self.df[w] + 0.5) / (self.df[w] + 0.5))
                     s += idf * tf[w] * 2.2 / (tf[w] + 1.2 * (0.25 + 0.75 * len(d) / self.avg))
+            for w, wt in extra:
+                if w in tf:
+                    idf = math.log(1 + (self.n - self.df[w] + 0.5) / (self.df[w] + 0.5))
+                    s += wt * idf * tf[w] * 2.2 / (tf[w] + 1.2 * (0.25 + 0.75 * len(d) / self.avg))
             # short, specific entries fully named by the question beat long catch-all entries
             words = {w for w in d if not w.isdigit()}
             if 0 < len(words) <= 12:
-                s += 3 * len(words & set(qt)) / len(words)
+                s += 3 * len(words & qset) / len(words)
             hd = self.t.hsn_digits.iat[i]
             for dg in digits:
                 if dg[:4] and dg[:4] in hd:

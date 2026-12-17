@@ -29,9 +29,10 @@ v3 opens it to the shopkeepers who don't type English. The official table is in 
 Devanagari or Tamil script finds its entry only 29% of the time. We used Adaption's translate to build a new
 benchmark, our 211 test questions in 12 Indian languages (2,529 questions, released), and trained the 2B
 model with AutoScientist to first write the goods as an English search query, then answer from the entries
-found. On 300 of those questions, correct rates go from 46.0% (the app before v3) to 88.0%; the base model
-running the same pipeline gets 77.0%, and Gemma 4 31B and Qwen 3.5 397B (hosted by Adaption) answering alone
-get 42.7% and 45.0%. English stays at 98.6%.
+found; the app's search also tolerates spelling variants of Indian product names. On 300 of those questions,
+correct rates go from 46.0% (the app before v3) to 88.7%; the base model running the same pipeline gets 81.0%,
+and Gemma 4 31B and Qwen 3.5 397B (hosted by Adaption) answering alone get 42.7% and 45.0%. English stays at
+99.1%. The verified rate is shown in the user's own language, with numbers taken from the official entry.
 
 GST Saathi is built as a GST workspace for small traders, not just a chatbot. Products are linked to official
 entries, so when a notification changes a rate the dashboard flags the stale catalog price; GST invoices take each

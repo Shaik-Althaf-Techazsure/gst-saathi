@@ -117,3 +117,11 @@ def test_verify_uses_search_query():
     q = "ரீட்ரெட் செய்யப்பட்ட டிராக்டர் டயர்களுக்கு இப்போது GST எவ்வளவு?"
     r = verify(table(), q, "GST: 5% (CGST 2.5% + SGST 2.5%)\nHSN: 4012", "Retreaded tractor tyres")
     assert r["status"] == "verified"
+
+
+def test_localized_rate_line():
+    from app.i18n import detect_lang, localize
+    e = table().get("02/2026/I/272A")
+    assert detect_lang("ट्रॅक्टर टायरवर किती GST आहे?") == "mr" and detect_lang("GST on tyres") is None
+    loc = localize(e, "ரீட்ரெட் டயர்களுக்கு GST எவ்வளவு?")
+    assert loc["lang"] == "ta" and loc["rate_line"].startswith("GST: 5% (") and "CGST 2.5%" in loc["rate_line"]

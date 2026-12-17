@@ -31,7 +31,7 @@ def save():
 
 fkey, rkey = ("final_v3_id" if TAG == "v3" else f"final_{TAG}_id"), f"run_{TAG}_id"  # one run per dataset at a time
 if not state.get(fkey):
-    r = c.datasets.upload_file(ROOT / f"data/processed/final_upload_{'v31' if TAG.startswith('v31') else 'v3'}.jsonl", name=f"gst-saathi-final-{TAG}",
+    r = c.datasets.upload_file(ROOT / f"data/processed/final_upload_{TAG if (ROOT / f'data/processed/final_upload_{TAG}.jsonl').exists() else 'v3'}.jsonl", name=f"gst-saathi-final-{TAG}",
                                processing_mode="raw", column_mapping={"prompt": "prompt", "completion": "completion"})
     state[fkey] = r.dataset_id
     save()

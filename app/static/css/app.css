@@ -310,3 +310,6 @@ dl.kv dd { margin: 0; }
   .content { padding: 0; max-width: none; }
   .doc { border: 0; box-shadow: none; padding: 0; }
 }
+
+.answer .loc{margin:0 16px 10px;padding:10px 12px;border-radius:10px;background:#eef3ff;border:1px solid #d6e0ff;line-height:1.55}
+.answer .loc b{font-weight:600;color:#1d2b5a}

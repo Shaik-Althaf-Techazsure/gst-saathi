@@ -16,6 +16,9 @@ LABEL = {"frontier_gemma-4-31b-it": "Gemma 4 31B, alone",
          "app_v2_8bit": "App before v3 (v2 + search as typed)",
          "base_v3pipe_8bit": "Qwen3.5-2B base + v3 pipeline",
          "v3_8bit": "GST Saathi v3 (2B)",
+         "v3f_8bit": "GST Saathi v3 (2B)",
+         "base_v3pipe_f_8bit": "Qwen3.5-2B base + v3 pipeline",
+         "v4_8bit": "GST Saathi v4 (2B)",
          "v31_8bit": "GST Saathi v3.1 (2B)",
          "v3_4b_4bit": "GST Saathi v3 on 4B (4-bit)"}
 out, tags = Path(sys.argv[1]), sys.argv[2:]

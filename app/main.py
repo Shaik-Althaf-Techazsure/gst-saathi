@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 
 from . import crm
 from .calc import calculate
+from .i18n import localize
 from .model import ground_answer, Model, verify
 from .rates import table
 
@@ -103,8 +104,10 @@ async def ask(body: AskIn, request: Request):
         crm.log_activity(body.question, out, shown)
     except Exception:  # the answer matters more than the log
         pass
+    # questions in an Indian script also get the official rate in their own language (numbers from the entry)
+    official = out.get("verified_entry") or (out.get("suggested_entry") if out.get("status") in ("mismatch", "table_only") else None)
     return {"question": body.question, "answer": shown, "model_answer": answer, "seconds": round(secs, 2),
-            "search_query": query, **out}
+            "search_query": query, "localized": localize(official, body.question), **out}
 
 
 @app.get("/api/rates")

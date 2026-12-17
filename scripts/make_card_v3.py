@@ -16,11 +16,14 @@ out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 EV = ROOT / "eval/v3"
 state = json.loads((ROOT / "data/state.json").read_text())
 runs = {v: json.loads((ROOT / f"data/run_result_{v}.json").read_text()) for v in ("v1", "v2", "v3")}
-REL = __import__("os").getenv("REL", "v3")  # v3 or v31: which adapter is released
-RT = "v31_8bit" if REL == "v31" else "v3_8bit"
-VN = "v3.1" if REL == "v31" else "v3"
-if REL == "v31":
-    runs["v31"] = json.loads((ROOT / "data/run_result_v31.json").read_text())
+_env = __import__("os").environ
+REL = _env.get("REL", "v3")            # training version of the released adapter: v3, v31 or v4
+RT = _env.get("RT", "v31_8bit" if REL == "v31" else "v3_8bit")   # its eval tag (as the app runs it)
+BT = _env.get("BT", "base_v3pipe_8bit")                           # base model, same pipeline and search
+VN = {"v31": "v3.1", "v4": "v4"}.get(REL, "v3")
+for v in ("v31", "v4"):
+    if (ROOT / f"data/run_result_{v}.json").exists():
+        runs[v] = json.loads((ROOT / f"data/run_result_{v}.json").read_text())
 run4 = json.loads((ROOT / "data/run_result_v3_4b.json").read_text()) if (ROOT / "data/run_result_v3_4b.json").exists() else None
 table = pd.read_csv(ROOT / "data/processed/rate_table.csv", dtype=str)
 train = pd.read_csv(ROOT / f"data/processed/final_train_{REL}.csv")
@@ -58,28 +61,27 @@ def p(x):
     return "–" if x is None else f"{100 * x:.1f}%"
 
 
-R = {t: load(t) for t in ("frontier_gemma-4-31b-it", "frontier_qwen3.5-397b", "app_v2_8bit", "base_v3pipe_8bit",
-                          "v3_8bit", "v31_8bit", "v3_4b_4bit")}
+R = {t: load(t) for t in dict.fromkeys(("frontier_gemma-4-31b-it", "frontier_qwen3.5-397b", "app_v2_8bit",
+                                         "base_v3pipe_8bit", BT, "v3_8bit", "v31_8bit", RT, "v3_4b_4bit"))}
 NATIVE = [("Gemma 4 31B (hosted by Adaption), alone", "frontier_gemma-4-31b-it"),
           ("Qwen 3.5 397B (hosted by Adaption), alone", "frontier_qwen3.5-397b"),
           ("App before v3: GST Saathi v2 + search on the question as typed", "app_v2_8bit"),
-          ("Qwen3.5-2B (base) + v3 pipeline (its own rewrite, search, answer)", "base_v3pipe_8bit"),
-          ("GST Saathi v3 + v3 pipeline" if REL == "v31" else "**GST Saathi v3 + v3 pipeline (the app)**", "v3_8bit")]
-if REL == "v31":
-    NATIVE.append(("**GST Saathi v3.1 + v3 pipeline (the app)**", "v31_8bit"))
-if R["v3_4b_4bit"] is not None:
-    NATIVE.append(("GST Saathi v3 on Qwen3.5-4B (4-bit) + v3 pipeline", "v3_4b_4bit"))
+          ("Qwen3.5-2B (base) + v3 pipeline (its own rewrite, search, answer)", BT)]
+if RT != "v3_8bit":
+    NATIVE.append(("GST Saathi v3, exact-word search (first v3 release)", "v3_8bit"))
+NATIVE.append((f"**GST Saathi {VN} + v3 pipeline{', spelling-tolerant search' if RT != 'v3_8bit' else ''} (the app)**", RT))
 nat = {t: sc(R[t], True) for _, t in NATIVE}
 rows_nat = "\n".join(f"| {n} | {p(nat[t]['rate'])} | {p(nat[t]['hsn'])} | {p(nat[t]['found'])} | "
                      f"{'– (fixed English format)' if t.startswith('frontier') else p(nat[t]['script'])} |"
                      for n, t in NATIVE if nat[t])
-v3, v2app, base3 = nat[RT], nat["app_v2_8bit"], nat["base_v3pipe_8bit"]
+v3, v2app, base3 = nat[RT], nat["app_v2_8bit"], nat[BT]
 
 langs = sorted({x for x in R[RT].lang.unique() if x != "en"}, key=lambda k: NAMES[k])
-COLS = ["app_v2_8bit", "v3_8bit"] + (["v31_8bit"] if REL == "v31" else [])
+COLS = ["app_v2_8bit", "v3_8bit"] + ([RT] if RT != "v3_8bit" else [])
 per_lang = "\n".join(f"| {NAMES[k]} | " + " | ".join(p(R[c][R[c].lang == k].rate_ok.mean()) for c in COLS) + " |" for k in langs)
-per_lang_head = "| Language | App before v3 | GST Saathi v3 |" + (" GST Saathi v3.1 |" if REL == "v31" else "")
-per_lang_head += "\n|---|---|---|" + ("---|" if REL == "v31" else "")
+per_lang_head = "| Language | App before v3 | GST Saathi v3 (first release) |" if RT != "v3_8bit" else "| Language | App before v3 | GST Saathi v3 |"
+per_lang_head += f" GST Saathi {VN} (the app) |" if RT != "v3_8bit" else ""
+per_lang_head += "\n|---|---|---|" + ("---|" if RT != "v3_8bit" else "")
 
 # English: the v2 release's four setups (eval/*.jsonl) + v3 + frontier
 def v2score(tag):
@@ -97,6 +99,9 @@ EN = [("Gemma 4 31B (hosted by Adaption), alone", sc(R["frontier_gemma-4-31b-it"
       (f"**GST Saathi {VN} + 5 official entries (the app)**", sc(R[RT], False))]
 rows_en = "\n".join(f"| {n} | {p(s['rate'])} | {p(s['changed'])} | {p(s['hsn'])} |" for n, s in EN if s)
 v2rag = v2score("tuned_v2_rag_8bit")
+_d = round((v2rag["rate"] - v3en_tmp["rate"]) * len(test)) if (v3en_tmp := sc(R[RT], False)) else 0
+EN_DIFF = ("the same as" if _d == 0 else f"{_d} question{'s' if _d != 1 else ''} fewer than" if _d > 0
+           else f"{-_d} question{'s' if _d != -1 else ''} more than")
 fq = sc(R["frontier_qwen3.5-397b"], False) or {}
 fg = sc(R["frontier_gemma-4-31b-it"], False) or {}
 v3en = sc(R[RT], False) or {}
@@ -122,6 +127,13 @@ Tried and not released: **v3.1** generated every native-script answer from the t
 (rate line and note in the user's script). Answers in the user's script rose from {p(v3['script'])} to {p(v31['script'])}, but
 correct rates fell to {p(v31['rate'])} (English {p(v31en['rate'])}), so v3 stays the released model (predictions in `eval/v3/v31_8bit.jsonl`).
 AutoScientist run `{state.get('run_v31_id')}`.""" if REL == "v3" and v31 else "")
+SEARCH_NOTE = ("""
+The app's search also tolerates spelling variants of Indian product names (agarwati / agarbatti, nadavaram /
+nadaswaram, shankarjang / sankarjang): a word the table does not contain is matched to the closest table words
+after normalising common transliteration differences. And whatever language the model answers in, the app shows
+the verified rate in the user's own language (12 languages; the numbers come from the official entry, never from
+the model).
+""" if RT != "v3_8bit" else "")
 V31_NOTE = ("""   **v3.1:** every answer to a question in an Indian script is generated from the table, like the English
    ones: the rate split and the closing note in the question's script (one template per language, translated
    with Gemma 4 31B hosted by Adaption and checked to be entirely in that language's Unicode block), and the HSN
@@ -160,7 +172,7 @@ Indian script shares almost no words with it, so keyword search finds the right 
 **{p(v2app['found'])}** of the time and the model is left answering from memory. v3 teaches the 2B model a
 first step: **write the goods as a short English search query**, then answer from the entries that query finds,
 **in the language of the question**.
-
+{SEARCH_NOTE}
 ## Results: {n_test_native:,} held-out questions in 12 Indian languages (new benchmark)
 {chr(10) + "![Correct GST rate on 300 questions in 12 Indian scripts](results.png)" + chr(10) if (out / "results.png").exists() else ""}
 The {len(test)} held-out test questions were translated into 12 languages with Adaption's translate
@@ -192,7 +204,7 @@ Correct rate by language (25 questions each):
 |---|---|---|---|
 {rows_en}
 
-On English and Hinglish, {VN} gets {p(v3en['rate'])} of rates right ({round((v2rag['rate'] - v3en['rate']) * len(test))} questions fewer than v2's
+On English and Hinglish, {VN} gets {p(v3en['rate'])} of rates right ({EN_DIFF} v2's
 {p(v2rag['rate'])}) and the HSN heading {p(v3en['hsn'])} of the time (v2: {p(v2rag['hsn'])}), while adding the 12 languages. HSN heading = the first 4 digits of the entry's
 HSN appear in the answer, over test items that have an HSN code. Every prediction is in `eval/`.
 
