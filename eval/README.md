@@ -37,6 +37,7 @@ With the app's spelling-tolerant search (`app/rates.py`, `RateTable.fuzzy`; Engl
 |---|---|---|---|---|---|
 | `base_v3pipe_f_8bit` | base 2B, rewrite → search → answer | 81.0% | 45.9% | 70.3% | – |
 | `v3f_8bit` | GST Saathi v3 (released, as the app runs it) | 88.7% | 77.2% | 79.0% | 99.1% |
+| `v4_8bit` | v4 (+11,999 Adaption-translated questions, fewer English rows), not released | 89.7% | 81.5% | 82.3% | 97.6% |
 
 Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english]` and
 `scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.

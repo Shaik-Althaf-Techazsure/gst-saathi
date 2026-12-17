@@ -62,7 +62,7 @@ def p(x):
 
 
 R = {t: load(t) for t in dict.fromkeys(("frontier_gemma-4-31b-it", "frontier_qwen3.5-397b", "app_v2_8bit",
-                                         "base_v3pipe_8bit", BT, "v3_8bit", "v31_8bit", RT, "v3_4b_4bit"))}
+                                         "base_v3pipe_8bit", BT, "v3_8bit", "v31_8bit", "v4_8bit", RT, "v3_4b_4bit"))}
 NATIVE = [("Gemma 4 31B (hosted by Adaption), alone", "frontier_gemma-4-31b-it"),
           ("Qwen 3.5 397B (hosted by Adaption), alone", "frontier_qwen3.5-397b"),
           ("App before v3: GST Saathi v2 + search on the question as typed", "app_v2_8bit"),
@@ -134,6 +134,22 @@ after normalising common transliteration differences. And whatever language the 
 the verified rate in the user's own language (12 languages; the numbers come from the official entry, never from
 the model).
 """ if RT != "v3_8bit" else "")
+V4_NOTE = ("""   **v4:** 1,000 more training questions (for the entries v2 had not translated first) were translated into all
+   12 languages with Adaption's translate: 11,999 new questions in Indian scripts. Each became a `rewrite` row, and
+   100 per language also a `grounded` row; Adaption's translated answer was kept when its rate, HSN and notification
+   numbers still matched the table (65%), otherwise the table's answer was used. To keep training time the same,
+   2,000 of v3's English answer rows were kept (English answering was already at 99%).
+""" if REL == "v4" else "")
+v4n = sc(R["v4_8bit"], True) if R.get("v4_8bit") is not None else None
+v4e = sc(R["v4_8bit"], False) if R.get("v4_8bit") is not None else None
+V4_TRIED = (f"""
+
+Tried and not released: **v4** added 11,999 more training questions in the 12 languages, translated with
+Adaption's translate (120 credits), and cut v3's English answer rows from 5,084 to 2,000 to keep training time.
+On the 12-language test it found the right entry {p(v4n['found'])} of the time (v3: {p(v3['found'])}), got {p(v4n['rate'])} of
+rates (v3: {p(v3['rate'])}) and {p(v4n['hsn'])} of HSN headings (v3: {p(v3['hsn'])}); on English it fell to {p(v4e['rate'])}
+(v3: {p(v3en['rate'])}). Over all 511 questions the two tie, so v3 stays released; the next run keeps every English row.
+Predictions in `eval/v3/v4_8bit.jsonl`, AutoScientist run `{state.get('run_v4_id')}`.""" if REL == "v3" and v4n else "")
 V31_NOTE = ("""   **v3.1:** every answer to a question in an Indian script is generated from the table, like the English
    ones: the rate split and the closing note in the question's script (one template per language, translated
    with Gemma 4 31B hosted by Adaption and checked to be entirely in that language's Unicode block), and the HSN
@@ -209,7 +225,7 @@ On English and Hinglish, {VN} gets {p(v3en['rate'])} of rates right ({EN_DIFF} v
 HSN appear in the answer, over test items that have an HSN code. Every prediction is in `eval/`.
 
 AutoScientist win rate vs the base model on its own held-out evaluation: {VN} **{p(runs[REL]['best_win_rate'])}**
-({"v3 " + p(runs['v3']['best_win_rate']) + ", " if REL == "v31" else ""}v2 {p(runs['v2']['best_win_rate'])}, v1 {p(runs['v1']['best_win_rate'])}).{V31_TRIED}{f"{chr(10)}{chr(10)}A Qwen3.5-4B run on the v3 data had a win rate of only {p(run4['best_win_rate'])} against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released." if run4 and run4.get('best_win_rate') else ""}
+({"v3 " + p(runs['v3']['best_win_rate']) + ", " if REL == "v31" else ""}v2 {p(runs['v2']['best_win_rate'])}, v1 {p(runs['v1']['best_win_rate'])}).{V31_TRIED}{V4_TRIED}{f"{chr(10)}{chr(10)}A Qwen3.5-4B run on the v3 data had a win rate of only {p(run4['best_win_rate'])} against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released." if run4 and run4.get('best_win_rate') else ""}
 
 ## How it was built
 
@@ -231,7 +247,7 @@ AutoScientist win rate vs the base model on its own held-out evaluation: {VN} **
    shuffled so the model reads them instead of trusting rank 1; 4% with no matching entry, where the answer
    says so) + question → the verified answer in the question's language.
    {len(train):,} rows ({", ".join(f"{k} {v:,}" for k, v in tasks.items())}; {lang_txt}).
-{V31_NOTE}{"6. **Visualize** was used to inspect the data (screenshots in `visualize/`)." + chr(10) if has_vis else ""}{7 if has_vis else 6}. **AutoScientist** trained the LoRA on Qwen/Qwen3.5-2B (instruction SFT, r=16, 2 epochs, lr 2e-4).
+{V31_NOTE}{V4_NOTE}{"6. **Visualize** was used to inspect the data (screenshots in `visualize/`)." + chr(10) if has_vis else ""}{7 if has_vis else 6}. **AutoScientist** trained the LoRA on Qwen/Qwen3.5-2B (instruction SFT, r=16, 2 epochs, lr 2e-4).
    Run id: `{state.get(f'run_{REL}_id', 'n/a')}`.
 {f"   The same data on Qwen3.5-4B: run `{state.get('run_v3_4b_id')}`." + chr(10) if run4 else ""}
 ## Use

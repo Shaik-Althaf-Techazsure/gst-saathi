@@ -104,6 +104,13 @@ Tried and not released: **v3.1** generated every native-script answer from the t
 correct rates fell to 84.7% (English 98.1%), so v3 stays the released model (predictions in `eval/v3/v31_8bit.jsonl`).
 AutoScientist run `8bb74eb5-4270-45aa-846b-610cb581c7c8`.
 
+Tried and not released: **v4** added 11,999 more training questions in the 12 languages, translated with
+Adaption's translate (120 credits), and cut v3's English answer rows from 5,084 to 2,000 to keep training time.
+On the 12-language test it found the right entry 82.3% of the time (v3: 79.0%), got 89.7% of
+rates (v3: 88.7%) and 81.5% of HSN headings (v3: 77.2%); on English it fell to 97.6%
+(v3: 99.1%). Over all 511 questions the two tie, so v3 stays released; the next run keeps every English row.
+Predictions in `eval/v3/v4_8bit.jsonl`, AutoScientist run `4abde6d0-8c84-4ecd-b16c-9d2326510b7d`.
+
 A Qwen3.5-4B run on the v3 data had a win rate of only 36.1% against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released.
 
 ## How it was built
