@@ -1,0 +1,24 @@
+{
+ "tag": "v3f_messy_8bit",
+ "setup": "v3pipe",
+ "model": "models/Qwen3.5-2B",
+ "adapter": "models/adapter_v3_text",
+ "quant": "8bit",
+ "native": null,
+ "english": null,
+ "messy": {
+  "n": 205,
+  "rate": 93.7,
+  "hsn": 94.4,
+  "retrieved": 97.1
+ },
+ "by_lang": {
+  "messy": {
+   "n": 205,
+   "rate": 93.7,
+   "hsn": 94.4,
+   "retrieved": 97.1
+  }
+ },
+ "seconds": 556
+}

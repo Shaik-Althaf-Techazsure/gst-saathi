@@ -1,0 +1,21 @@
+{
+ "tag": "frontier_qwen3.5-397b_messy",
+ "model": "qwen3.5-397b",
+ "closed_book": true,
+ "native": null,
+ "english": null,
+ "messy": {
+  "n": 205,
+  "rate": 46.8,
+  "hsn": 73.9
+ },
+ "by_lang": {
+  "messy": {
+   "n": 205,
+   "rate": 46.8,
+   "hsn": 73.9
+  }
+ },
+ "unanswered": 0,
+ "seconds": 213
+}

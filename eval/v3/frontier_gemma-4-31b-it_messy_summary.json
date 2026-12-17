@@ -1,0 +1,21 @@
+{
+ "tag": "frontier_gemma-4-31b-it_messy",
+ "model": "gemma-4-31b-it",
+ "closed_book": true,
+ "native": null,
+ "english": null,
+ "messy": {
+  "n": 205,
+  "rate": 49.8,
+  "hsn": 55.6
+ },
+ "by_lang": {
+  "messy": {
+   "n": 205,
+   "rate": 49.8,
+   "hsn": 55.6
+  }
+ },
+ "unanswered": 0,
+ "seconds": 107
+}

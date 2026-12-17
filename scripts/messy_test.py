@@ -97,8 +97,10 @@ elif sys.argv[1] == "fetch":
         p = row.get("enhanced_prompt")
         if isinstance(p, str) and p.strip():
             return p.strip()
-        m = re.match(r"\s*Question:\s*(.+?)\n", str(row.get("enhanced_completion", "")))
-        return m.group(1).strip() if m else None
+        ec = str(row.get("enhanced_completion", "") or "").strip()
+        head = re.split(r"\n\s*\n|\n(?=GST:)", ec)[0].strip()  # the rewritten question comes before the answer
+        head = re.sub(r"^\s*Question:\s*", "", head).strip()
+        return head if head and not head.startswith("GST:") and len(head) <= 400 else None
 
     test = pd.read_csv(ROOT / "data/processed/test.csv")
     df["messy"] = df.apply(messy_q, axis=1)

@@ -102,7 +102,8 @@ elif cmd == "space":
     import tempfile
     from huggingface_hub import HfApi
     api = HfApi(token=os.environ["HF_TOKEN"])
-    api.create_repo(SPACE_REPO, repo_type="space", space_sdk="docker", private=True, exist_ok=True)
+    api.create_repo(SPACE_REPO, repo_type="space", space_sdk="docker", private=os.getenv("SPACE_PUBLIC") != "1",
+                    exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         shutil.copytree(ROOT / "app", t / "app", ignore=shutil.ignore_patterns("__pycache__"))
@@ -112,6 +113,14 @@ elif cmd == "space":
         shutil.copy2(ROOT / "space/README.md", t / "README.md")
         api.upload_folder(repo_id=SPACE_REPO, repo_type="space", folder_path=t, commit_message="GST Saathi app")
     print("Space (private):", f"https://huggingface.co/spaces/{SPACE_REPO}")
+
+elif cmd == "static":  # results explorer as a free static Space (scripts/make_explorer.py builds its data)
+    from huggingface_hub import HfApi
+    api = HfApi(token=os.environ["HF_TOKEN"])
+    api.create_repo(SPACE_REPO, repo_type="space", space_sdk="static", private=False, exist_ok=True)
+    api.upload_folder(repo_id=SPACE_REPO, repo_type="space", folder_path=ROOT / "space_static",
+                      commit_message="GST Saathi results explorer")
+    print("Space:", f"https://huggingface.co/spaces/{SPACE_REPO}")
 
 elif cmd == "public":
     from huggingface_hub import HfApi

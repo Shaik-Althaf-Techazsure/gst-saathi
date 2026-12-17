@@ -10,6 +10,7 @@ Run:  MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_
 from __future__ import annotations
 
 import os
+import threading
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
@@ -38,7 +39,10 @@ _hits: dict[str, deque] = defaultdict(deque)
 async def lifespan(_app: FastAPI):
     table()  # load + index the rate table once
     crm.db()  # open the workspace database (seeds the demo business on first run)
-    await run_in_threadpool(MODEL.load)
+    if os.getenv("LOAD_IN_BACKGROUND") == "1":  # serve the workspace and table answers while the model loads
+        threading.Thread(target=MODEL.load, daemon=True).start()
+    else:
+        await run_in_threadpool(MODEL.load)
     yield
 
 
@@ -81,7 +85,8 @@ class CalcIn(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "model_loaded": MODEL.ready, "model": MODEL.model_id, "adapter": MODEL.adapter_id,
+    return {"ok": True, "model_loaded": MODEL.ready, "model_loading": MODEL.loading, "version": os.getenv("MODEL_VERSION"),
+            "model": MODEL.model_id, "adapter": MODEL.adapter_id,
             "grounded": MODEL.grounded, "pipeline": MODEL.pipeline, "model_error": MODEL.error, "entries": table().n}
 
 

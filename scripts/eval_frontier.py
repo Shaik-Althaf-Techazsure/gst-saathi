@@ -25,6 +25,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("model")
 ap.add_argument("--per-lang", type=int, default=25)
 ap.add_argument("--batch", type=int, default=8)
+ap.add_argument("--csv", help="evaluate these questions instead (columns prompt, entry_id, gst_rate, hsn); tag gets _messy")
 a = ap.parse_args()
 c = Adaption()
 EXTRA = {"reasoning_effort": "none"} if a.model.startswith(("qwen3.5", "deepseek")) else {}
@@ -43,6 +44,8 @@ nat = nat.groupby("lang").sample(n=min(a.per_lang, nat.groupby("lang").size().mi
 items = pd.concat([nat[["q", "lang", "entry_id", "gst_rate", "hsn"]],
                    test.rename(columns={"prompt": "q"}).assign(lang="en")[["q", "lang", "entry_id", "gst_rate", "hsn"]]],
                   ignore_index=True)
+if a.csv:
+    items = pd.read_csv(a.csv).rename(columns={"prompt": "q"}).assign(lang="messy")[["q", "lang", "entry_id", "gst_rate", "hsn"]]
 
 
 def ask(chunk):
@@ -77,7 +80,7 @@ for it, ans in zip(items.itertuples(), answers):
 df = pd.DataFrame(recs)
 out = ROOT / "eval/v3"
 out.mkdir(parents=True, exist_ok=True)
-tag = "frontier_" + re.sub(r"[^a-z0-9.]+", "-", a.model.lower())
+tag = "frontier_" + re.sub(r"[^a-z0-9.]+", "-", a.model.lower()) + ("_messy" if a.csv else "")
 with (out / f"{tag}.jsonl").open("w") as f:
     for r in recs:
         f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -88,8 +91,9 @@ def summ(d):
     return {"n": len(d), "rate": round(d.rate_ok.mean() * 100, 1), "hsn": round(hs.astype(bool).mean() * 100, 1)}
 
 
-summary = {"tag": tag, "model": a.model, "closed_book": True, "native": summ(df[df.lang != "en"]),
-           "english": summ(df[df.lang == "en"]), "by_lang": {k: summ(g) for k, g in df.groupby("lang")},
+sub = lambda d: summ(d) if len(d) else None  # noqa: E731
+summary = {"tag": tag, "model": a.model, "closed_book": True, "native": sub(df[~df.lang.isin(["en", "messy"])]),
+           "english": sub(df[df.lang == "en"]), "messy": sub(df[df.lang == "messy"]), "by_lang": {k: summ(g) for k, g in df.groupby("lang")},
            "unanswered": int((df.answer == "").sum()), "seconds": round(time.time() - t0)}
 (out / f"{tag}_summary.json").write_text(json.dumps(summary, indent=1))
-print(json.dumps({k: summary[k] for k in ("tag", "native", "english", "unanswered")}))
+print(json.dumps({k: summary[k] for k in ("tag", "native", "english", "messy", "unanswered")}))

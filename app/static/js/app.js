@@ -110,8 +110,9 @@ async function loadStatus() {
   const [m, h] = await Promise.all([api('/api/meta'), api('/health')]);
   ctx.meta = m; ctx.health = h;
   const vm = (h.adapter || '').match(/[_-]v(\d)(\d)?(?:[_-]|$)/i);
-  ctx.version = vm ? `v${vm[1]}${vm[2] ? '.' + vm[2] : ''}` : 'v3';
-  const model = h.model_loaded ? (h.adapter ? `GST Saathi ${ctx.version} (adapted)` : 'Base model') : 'Table-only mode';
+  ctx.version = h.version || (vm ? `v${vm[1]}${vm[2] ? '.' + vm[2] : ''}` : 'v3');
+  const model = h.model_loaded ? (h.adapter ? `GST Saathi ${ctx.version} (adapted)` : 'Base model') : h.model_loading ? 'Model loading… table answers meanwhile' : 'Table-only mode';
+  if (h.model_loading) setTimeout(() => loadStatus().catch(() => {}), 20000);
   $('#sideFoot').innerHTML = `<div><span class="dot ${h.model_loaded ? '' : 'off'}"></span><b>${esc(model)}</b></div>` +
     `<div style="margin-top:4px">${m.entries.toLocaleString('en-IN')} official entries · rates in force on ${esc(m.as_of)}</div>`;
 }

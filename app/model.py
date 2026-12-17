@@ -4,7 +4,11 @@ Environment:
   MODEL_ID    base model (HF id or local dir). Unset = table-only mode.
   ADAPTER_ID  LoRA adapter (HF id or local dir), optional.
   LOAD_4BIT   "1" to load in 4-bit (small GPUs).
-  DEVICE      "cpu" to force CPU.
+  DEVICE      "cpu" to force CPU. On CPU the model runs in float32 (DTYPE=bfloat16 to override).
+  MERGE_LORA  "1" to merge the adapter into the weights after loading (faster on CPU).
+  TORCH_THREADS  CPU threads for torch.
+  ANSWER_MODE "short": stop generating after the HSN line. The rate and HSN, the parts that are checked, come
+              out exactly as in a full answer (greedy decoding); the source line is added from the official entry.
   PIPELINE    "v3" (default): questions in Indian scripts are first rewritten by the model into an English
               search query, then answered from the entries that query finds (the v3 adapter is trained for
               this). "v2": search on the question as typed, system + user prompt (the v2 adapter's format).
@@ -27,6 +31,7 @@ class Model:
     def __init__(self):
         self.model = self.tok = None
         self.error: str | None = None
+        self.loading = False
         self.lock = threading.Lock()
         self.model_id = os.getenv("MODEL_ID") or None
         self.adapter_id = os.getenv("ADAPTER_ID") or None
@@ -40,11 +45,15 @@ class Model:
     def load(self) -> None:
         if not self.model_id or self.model is not None:
             return
+        self.loading = True
         try:
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
             cpu = os.getenv("DEVICE") == "cpu" or not torch.cuda.is_available()
-            kw = dict(dtype=torch.bfloat16, device_map="cpu" if cpu else {"": 0})
+            if os.getenv("TORCH_THREADS"):
+                torch.set_num_threads(int(os.getenv("TORCH_THREADS")))
+            dtype = getattr(torch, os.getenv("DTYPE", "float32" if cpu else "bfloat16"))
+            kw = dict(dtype=dtype, device_map="cpu" if cpu else {"": 0})
             if os.getenv("LOAD_4BIT") == "1" and not cpu:
                 kw["quantization_config"] = BitsAndBytesConfig(
                     load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_quant_type="nf4")
@@ -55,11 +64,15 @@ class Model:
             if self.adapter_id:
                 from peft import PeftModel
                 m = PeftModel.from_pretrained(m, self.adapter_id)
+                if os.getenv("MERGE_LORA") == "1":
+                    m = m.merge_and_unload()
             self.model = m.eval()
         except Exception as e:  # keep serving in table-only mode
             self.error = f"{type(e).__name__}: {e}"[:300]
+        finally:
+            self.loading = False
 
-    def _chat(self, msgs: list[dict], max_new_tokens: int) -> str:
+    def _chat(self, msgs: list[dict], max_new_tokens: int, stop_after_hsn: bool = False) -> str:
         import torch
         try:
             text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
@@ -68,8 +81,19 @@ class Model:
             text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
         with self.lock, torch.no_grad():
             enc = self.tok(text, return_tensors="pt").to(self.model.device)
+            extra = {}
+            if stop_after_hsn:
+                from transformers import StoppingCriteria, StoppingCriteriaList
+                tok, start = self.tok, enc.input_ids.shape[1]
+
+                class AfterHsn(StoppingCriteria):
+                    def __call__(self, input_ids, scores, **kw):
+                        done = bool(re.search(r"^\s*HSN[^\n]*\d[^\n]*\n",
+                                              tok.decode(input_ids[0][start:], skip_special_tokens=True), re.M))
+                        return torch.full((input_ids.shape[0],), done, dtype=torch.bool, device=input_ids.device)
+                extra["stopping_criteria"] = StoppingCriteriaList([AfterHsn()])
             out = self.model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=False,
-                                      pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id)
+                                      pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id, **extra)
         ans = self.tok.decode(out[0][enc.input_ids.shape[1]:], skip_special_tokens=True)
         return re.sub(r"<think>.*?</think>", "", ans, flags=re.S).strip()
 
@@ -95,7 +119,8 @@ class Model:
             msgs = [{"role": "system", "content": SYSTEM_RAG}, {"role": "user", "content": user_message(question)}]
         else:
             msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
-        return self._chat(msgs, max_new_tokens), time.time() - t0, query
+        short = os.getenv("ANSWER_MODE") == "short"
+        return self._chat(msgs, max_new_tokens, stop_after_hsn=short).strip(), time.time() - t0, query
 
 
 def parse_rate(text: str) -> float | None:

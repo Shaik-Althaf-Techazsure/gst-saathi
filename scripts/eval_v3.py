@@ -46,11 +46,14 @@ ap.add_argument("--max-new-tokens", type=int, default=110)
 ap.add_argument("--data", help="folder with the released test.csv and test_multilingual.csv")
 ap.add_argument("--out", help="output folder (default eval/v3)")
 ap.add_argument("--list-only", action="store_true", help="print the sampled questions and exit")
+ap.add_argument("--csv", help="evaluate these questions instead (columns prompt, entry_id, gst_rate, hsn), e.g. the messy set")
 a = ap.parse_args()
 T = table()
 
 
 def test_items() -> pd.DataFrame:
+    if a.csv:
+        return pd.read_csv(a.csv).rename(columns={"prompt": "q"}).assign(lang="messy")[["q", "lang", "entry_id", "gst_rate", "hsn"]]
     if a.data:  # the released files: same rows, same order as the join below
         test = pd.read_csv(Path(a.data) / "test.csv")
         nat = pd.read_csv(Path(a.data) / "test_multilingual.csv").rename(columns={"question": "q"})
@@ -153,9 +156,10 @@ def summ(d):
             "retrieved": round(d.retrieved.mean() * 100, 1)}
 
 
-nat = df[df.lang != "en"]
+nat = df[~df.lang.isin(["en", "messy"])]
 summary = {"tag": a.tag, "setup": a.setup, "model": a.model, "adapter": a.adapter, "quant": "4bit" if a.four else "8bit",
            "native": summ(nat) if len(nat) else None, "english": summ(df[df.lang == "en"]) if (df.lang == "en").any() else None,
+           "messy": summ(df[df.lang == "messy"]) if (df.lang == "messy").any() else None,
            "by_lang": {k: summ(g) for k, g in df.groupby("lang")}, "seconds": round(time.time() - t0)}
 (out_dir / f"{a.tag}_summary.json").write_text(json.dumps(summary, indent=1))
-print(json.dumps({k: summary[k] for k in ("tag", "native", "english")}), flush=True)
+print(json.dumps({k: summary[k] for k in ("tag", "native", "english", "messy")}), flush=True)

@@ -84,27 +84,38 @@ code("""
 OUT = Path("/kaggle/working/eval"); OUT.mkdir(exist_ok=True)
 n_gpu = len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.strip().splitlines())
 runs = {"adapted": ["v3pipe", BASE, str(ADAPTER)], "base": ["v3pipe", BASE]}
-procs, t0 = {}, time.time()
-for i, (tag, args) in enumerate(runs.items()):
+procs, tries, t0 = {}, {}, time.time()
+
+def start(i, tag):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % max(n_gpu, 1)), PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True",
                TOKENIZERS_PARALLELISM="false")
-    cmd = [sys.executable, "-I", str(REPO / "scripts/eval_v3.py"), *args, "--tag", f"kaggle_{tag}",
+    cmd = [sys.executable, "-I", str(REPO / "scripts/eval_v3.py"), *runs[tag], "--tag", f"kaggle_{tag}",
            "--english", "--data", str(DATA), "--out", str(OUT)]
-    procs[tag] = subprocess.Popen(cmd, stdout=open(OUT / f"{tag}.log", "w"), stderr=subprocess.STDOUT, env=env)
-    if n_gpu < 2:
-        procs[tag].wait()
+    tries[tag] = tries.get(tag, 0) + 1
+    procs[tag] = subprocess.Popen(cmd, stdout=open(OUT / f"{tag}.log", "a"), stderr=subprocess.STDOUT, env=env)
 
 def last_line(tag):
     lines = [l for l in (OUT / f"{tag}.log").read_text().splitlines() if l.strip() and "%|" not in l]
     return lines[-1][:150] if lines else ""
 
-while any(p.poll() is None for p in procs.values()):
+for i, tag in enumerate(runs):
+    start(i, tag)
+    if n_gpu < 2:
+        procs[tag].wait()
+    else:
+        time.sleep(90)  # let the first run load before the second starts
+while any(p.poll() is None for p in procs.values()) or any(p.returncode and tries[t] < 2 for t, p in procs.items()):
+    for i, (tag, p) in enumerate(list(procs.items())):
+        if p.poll() is not None and p.returncode and tries[tag] < 2:
+            print(f"{tag} stopped ({last_line(tag)}); starting it again", flush=True)
+            start(i, tag)
     time.sleep(120)
     print(f"{(time.time() - t0) / 60:4.0f} min |", " | ".join(f"{t}: {last_line(t)}" for t in procs), flush=True)
 for tag, p in procs.items():
     print(tag, "exit code", p.returncode)
     if p.returncode:
         print((OUT / f"{tag}.log").read_text()[-3000:])
+runs = {t: a for t, a in runs.items() if (OUT / f"kaggle_{t}_summary.json").exists()}  # report what finished
 """)
 
 md("""
@@ -141,6 +152,8 @@ NAMES = {"as": "Assamese", "bn": "Bengali", "gu": "Gujarati", "hi": "Hindi", "kn
          "mr": "Marathi", "or": "Odia", "pa": "Punjabi", "ta": "Tamil", "te": "Telugu", "ur": "Urdu", "en": "English/Hinglish"}
 by = pd.DataFrame({t: {NAMES.get(k, k): v["rate"] for k, v in got[t]["by_lang"].items()} for t in runs})
 by = by.rename(columns={"adapted": "adapted %", "base": "base %"})
+for col in ("adapted %", "base %"):
+    by[col] = by[col] if col in by else float("nan")
 by["gain"] = (by["adapted %"] - by["base %"]).round(1)
 by.sort_values("adapted %")
 """)

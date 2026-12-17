@@ -1,13 +1,16 @@
-# GST Saathi app (CPU). Works as a Hugging Face Docker Space or any container host.
+# GST Saathi app on CPU. Works as a Hugging Face Docker Space (free CPU: 2 vCPU, 16 GB) or any container host.
+# The adapted model runs in float32 with the LoRA merged; answers stop after the HSN line (the part that is
+# checked against the official table) and the source line is added from the official entry.
 FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 HF_HOME=/tmp/hf PORT=7860 \
-    MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b MAX_NEW_TOKENS=140
+    MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b MODEL_VERSION=v3 PIPELINE=v3 \
+    DEVICE=cpu MERGE_LORA=1 ANSWER_MODE=short TORCH_THREADS=2 MAX_NEW_TOKENS=100 LOAD_IN_BACKGROUND=1
 WORKDIR /app
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
- && pip install --no-cache-dir "transformers>=5.0" peft accelerate pandas fastapi uvicorn
+ && pip install --no-cache-dir "transformers==5.27.1" "peft==0.22.0" accelerate pandas fastapi uvicorn
 COPY app ./app
 COPY data/processed/rate_table.csv ./data/processed/rate_table.csv
-RUN useradd -m appuser && chown -R appuser /app
+RUN useradd -m appuser && mkdir -p /app/data/app && chown -R appuser /app
 USER appuser
 EXPOSE 7860
 HEALTHCHECK CMD python -c "import urllib.request,os;urllib.request.urlopen(f'http://localhost:{os.environ[\"PORT\"]}/health')"
