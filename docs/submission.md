@@ -27,5 +27,5 @@ table before showing it. When the GST Council changes rates again, the model is 
 - Hugging Face dataset: https://huggingface.co/datasets/TechAZsure/gst-rates-india-2026
 - Kaggle model: https://www.kaggle.com/models/techazsure/gst-saathi
 - Kaggle dataset: https://www.kaggle.com/datasets/techazsure/gst-rates-india-2026
-- GitHub (code, app, reproduction steps): {GITHUB}
-- LinkedIn post: {LINKEDIN}
+- GitHub (code, app, reproduction steps): https://github.com/Shaik-Althaf-Techazsure/gst-saathi
+- LinkedIn post (optional): {LINKEDIN}

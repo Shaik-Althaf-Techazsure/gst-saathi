@@ -12,10 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 tuned_tag = sys.argv[2]
 base_tag = sys.argv[3] if len(sys.argv) > 3 else "base_2b"
+quant_tag = sys.argv[4] if len(sys.argv) > 4 else None  # same adapter scored with a 4-bit base
 state = json.loads((ROOT / "data/state.json").read_text())
 run = json.loads((ROOT / "data/run_result.json").read_text()) if (ROOT / "data/run_result.json").exists() else {}
 B = json.loads((ROOT / f"eval/{base_tag}_summary.json").read_text())
 T = json.loads((ROOT / f"eval/{tuned_tag}_summary.json").read_text())
+Q = json.loads((ROOT / f"eval/{quant_tag}_summary.json").read_text()) if quant_tag else None
+quant_note = (f"\n\n**Load the base in bf16 or 8-bit, not 4-bit.** With a 4-bit (NF4) base the same adapter scores "
+              f"{Q['rate_accuracy']*100:.1f}% instead of {T['rate_accuracy']*100:.1f}%: quantizing the base weights undoes most of "
+              f"what the LoRA learned. 8-bit keeps it and fits a 4 GB GPU.") if Q else ""
 table = pd.read_csv(ROOT / "data/processed/rate_table.csv")
 train = pd.read_csv(ROOT / "data/processed/final_train.csv")
 HF_USER = "TechAZsure"
@@ -75,7 +80,7 @@ afternoon when the GST Council changes rates again.
 ## Results
 
 Held-out test set: 211 questions phrased differently from every training question, covering all GST rates
-and every entry changed in 2026. Greedy decoding, same system prompt for both models.
+and every entry changed in 2026. Both models in bf16, greedy decoding, same system prompt.{quant_note}
 
 | Measure | Qwen3.5-2B (base) | GST Saathi (this model) | Change |
 |---|---|---|---|
@@ -109,7 +114,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
 tok = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-2B")
-model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-2B", dtype="auto", device_map="auto")
+model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-2B", dtype="bfloat16", device_map="auto")  # not 4-bit
 model = PeftModel.from_pretrained(model, "{MODEL_REPO}")
 
 system = ("You answer questions about the GST rate currently in force on goods in India. "
@@ -121,7 +126,11 @@ print(tok.decode(model.generate(ids, max_new_tokens=200)[0][ids.shape[1]:], skip
 ```
 
 The companion app (FastAPI + web UI) answers with the model and then **verifies** the rate against the
-official table, showing "Verified against Notification ..." or "Check this". Code: see the GitHub repo.
+official table, showing **Verified**, **Official table says X%** (the model is overruled) or **Could not verify**.
+Code: https://github.com/Shaik-Althaf-Techazsure/gst-saathi
+
+The adapter at the repo root is for `AutoModelForCausalLM` (text-only Qwen3.5). `multimodal_keys/` holds
+AutoScientist's original adapter, keyed for `Qwen3_5ForConditionalGeneration`.
 
 ## Reproduce
 
@@ -129,9 +138,11 @@ official table, showing "Verified against Notification ..." or "Check this". Cod
 python scripts/build_table.py data/raw/taxguru data/processed   # official table
 python scripts/build_dataset.py data/processed                   # seed train + held-out test
 python scripts/pipeline.py upload && python scripts/adapt_job.py HH:MM 2000 0.15  # Adaptive Data
-python scripts/pipeline.py verify && python scripts/pipeline.py train Qwen/Qwen3.5-2B 2  # AutoScientist
-python scripts/evaluate.py Qwen/Qwen3.5-2B --4bit --tag base
-python scripts/evaluate.py Qwen/Qwen3.5-2B ./adapter --4bit --tag tuned
+python scripts/pipeline.py verify && python scripts/pipeline.py train Qwen/Qwen3.5-2B 2  # AutoScientist v1
+python scripts/train_v2.py HH:MM                                 # v2: more seed rows + adapted/translated rows
+python scripts/remap_adapter.py ./checkpoint ./adapter            # AutoScientist keys -> text-only model
+python scripts/evaluate.py Qwen/Qwen3.5-2B --cpu --tag base       # bf16; use --8bit on a small GPU
+python scripts/evaluate.py Qwen/Qwen3.5-2B ./adapter --cpu --tag tuned
 ```
 
 ## Limitations
