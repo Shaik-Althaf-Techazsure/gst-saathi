@@ -102,3 +102,18 @@ def test_ground_answer_replaces_wrong_source():
     ans = "GST: 5% (CGST 2.5% + SGST 2.5% within a state; IGST 5% for inter-state supply)\nHSN: 4012\nSource: Notification No. 9/2025-Central Tax (Rate), in force from 22 Sep 2025."
     out = ground_answer(ans, e)
     assert "02/2026-Central Tax (Rate)" in out and "9/2025" not in out and out.startswith("GST: 5%")
+
+
+def test_v3_native_script_search():
+    """A question in an Indian script finds nothing useful by itself; the English rewrite finds the entry."""
+    from app.rag import non_latin, search_v3
+    q = "रीट्रेडेड ट्रैक्टर टायर पर अभी कितना GST है?"
+    assert non_latin(q) and not non_latin("Retreaded tractor tyres ka GST?")
+    hits = search_v3(q, "Retreaded tractor tyres", 5)
+    assert "02/2026/I/272A" in [h["entry_id"] for h in hits]
+
+
+def test_verify_uses_search_query():
+    q = "ரீட்ரெட் செய்யப்பட்ட டிராக்டர் டயர்களுக்கு இப்போது GST எவ்வளவு?"
+    r = verify(table(), q, "GST: 5% (CGST 2.5% + SGST 2.5%)\nHSN: 4012", "Retreaded tractor tyres")
+    assert r["status"] == "verified"

@@ -107,7 +107,8 @@ async function runSearch() {
 async function loadStatus() {
   const [m, h] = await Promise.all([api('/api/meta'), api('/health')]);
   ctx.meta = m; ctx.health = h;
-  const model = h.model_loaded ? (h.adapter ? 'GST Saathi v2 (adapted)' : 'Base model') : 'Table-only mode';
+  ctx.version = /v2|v1/i.test(h.adapter || '') ? (h.adapter.match(/v\d/i) || ['v2'])[0].toLowerCase() : 'v3';
+  const model = h.model_loaded ? (h.adapter ? `GST Saathi ${ctx.version} (adapted)` : 'Base model') : 'Table-only mode';
   $('#sideFoot').innerHTML = `<div><span class="dot ${h.model_loaded ? '' : 'off'}"></span><b>${esc(model)}</b></div>` +
     `<div style="margin-top:4px">${m.entries.toLocaleString('en-IN')} official entries · rates in force on ${esc(m.as_of)}</div>`;
 }

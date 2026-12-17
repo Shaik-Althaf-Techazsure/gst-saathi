@@ -1,0 +1,274 @@
+"""Write the v3 model card (README.md) and dataset card from the eval results and run state.
+
+  .venv/bin/python -I scripts/make_card_v3.py OUT_DIR
+"""
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from app.rag import REWRITE_V3, SYSTEM_V3  # noqa: E402
+
+out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+EV = ROOT / "eval/v3"
+state = json.loads((ROOT / "data/state.json").read_text())
+runs = {v: json.loads((ROOT / f"data/run_result_{v}.json").read_text()) for v in ("v1", "v2", "v3")}
+run4 = json.loads((ROOT / "data/run_result_v3_4b.json").read_text()) if (ROOT / "data/run_result_v3_4b.json").exists() else None
+table = pd.read_csv(ROOT / "data/processed/rate_table.csv", dtype=str)
+train = pd.read_csv(ROOT / "data/processed/final_train_v3.csv")
+test = pd.read_csv(ROOT / "data/processed/test.csv", dtype={"hsn": str})
+changed = dict(zip(test.entry_id, test.changed))
+HF_USER = "TechAZsure"
+MODEL_REPO = f"{HF_USER}/gst-saathi-qwen3.5-2b"
+DATA_REPO = f"{HF_USER}/gst-rates-india-2026"
+GITHUB = "https://github.com/Shaik-Althaf-Techazsure/gst-saathi"
+NAMES = {"hi": "Hindi", "bn": "Bengali", "mr": "Marathi", "te": "Telugu", "ta": "Tamil", "gu": "Gujarati",
+         "kn": "Kannada", "ml": "Malayalam", "pa": "Punjabi", "or": "Odia", "as": "Assamese", "ur": "Urdu",
+         "en": "English/Hinglish"}
+
+
+def load(tag):
+    p = EV / f"{tag}.jsonl"
+    return pd.read_json(p, lines=True) if p.exists() else None
+
+
+def sc(df, native):
+    if df is None:
+        return None
+    d = df[df.lang != "en"] if native else df[df.lang == "en"]
+    if not len(d):
+        return None
+    hs = d.hsn_ok.dropna().astype(bool)
+    ch = d[d.entry_id.map(changed).fillna(False).astype(bool)]
+    return dict(n=len(d), rate=d.rate_ok.mean(), hsn=hs.mean() if len(hs) else None,
+                changed=ch.rate_ok.mean() if len(ch) else None,
+                found=d.retrieved.mean() if "retrieved" in d else None,
+                script=d.script_ok.dropna().astype(bool).mean() if "script_ok" in d and d.script_ok.notna().any() else None)
+
+
+def p(x):
+    return "–" if x is None else f"{100 * x:.1f}%"
+
+
+R = {t: load(t) for t in ("frontier_gemma-4-31b-it", "frontier_qwen3.5-397b", "app_v2_8bit", "base_v3pipe_8bit",
+                          "v3_8bit", "v3_4b_4bit")}
+NATIVE = [("Gemma 4 31B (hosted by Adaption), alone", "frontier_gemma-4-31b-it"),
+          ("Qwen 3.5 397B (hosted by Adaption), alone", "frontier_qwen3.5-397b"),
+          ("App before v3: GST Saathi v2 + search on the question as typed", "app_v2_8bit"),
+          ("Qwen3.5-2B (base) + v3 pipeline (its own rewrite, search, answer)", "base_v3pipe_8bit"),
+          ("**GST Saathi v3 + v3 pipeline (the app)**", "v3_8bit")]
+if R["v3_4b_4bit"] is not None:
+    NATIVE.append(("GST Saathi v3 on Qwen3.5-4B (4-bit) + v3 pipeline", "v3_4b_4bit"))
+nat = {t: sc(R[t], True) for _, t in NATIVE}
+rows_nat = "\n".join(f"| {n} | {p(nat[t]['rate'])} | {p(nat[t]['hsn'])} | {p(nat[t]['found'])} | "
+                     f"{'– (fixed English format)' if t.startswith('frontier') else p(nat[t]['script'])} |"
+                     for n, t in NATIVE if nat[t])
+v3, v2app, base3 = nat["v3_8bit"], nat["app_v2_8bit"], nat["base_v3pipe_8bit"]
+
+langs = sorted({x for x in R["v3_8bit"].lang.unique() if x != "en"}, key=lambda k: NAMES[k])
+per_lang = "\n".join(
+    f"| {NAMES[k]} | {p(R['app_v2_8bit'][R['app_v2_8bit'].lang == k].rate_ok.mean())} | "
+    f"{p(R['v3_8bit'][R['v3_8bit'].lang == k].rate_ok.mean())} |" for k in langs)
+
+# English: the v2 release's four setups (eval/*.jsonl) + v3 + frontier
+def v2score(tag):
+    pr = pd.read_json(ROOT / f"eval/{tag}_predictions.jsonl", lines=True).merge(test[["prompt", "hsn"]], on="prompt", how="left")
+    has = pr.hsn.notna() & (pr.hsn.astype(str).str.strip() != "")
+    return dict(rate=pr.correct.mean(), changed=pr[pr.changed].correct.mean(), hsn=pr[has].hsn_ok.mean())
+
+
+EN = [("Gemma 4 31B (hosted by Adaption), alone", sc(R["frontier_gemma-4-31b-it"], False)),
+      ("Qwen 3.5 397B (hosted by Adaption), alone", sc(R["frontier_qwen3.5-397b"], False)),
+      ("Qwen3.5-2B (base), alone", v2score("base_2b_8bit")),
+      ("GST Saathi v2, alone", v2score("tuned_v2_8bit")),
+      ("Qwen3.5-2B (base) + 5 official entries", v2score("base_2b_rag_8bit")),
+      ("GST Saathi v2 + 5 official entries", v2score("tuned_v2_rag_8bit")),
+      ("**GST Saathi v3 + 5 official entries (the app)**", sc(R["v3_8bit"], False))]
+rows_en = "\n".join(f"| {n} | {p(s['rate'])} | {p(s['changed'])} | {p(s['hsn'])} |" for n, s in EN if s)
+v2rag = v2score("tuned_v2_rag_8bit")
+fq = sc(R["frontier_qwen3.5-397b"], False) or {}
+fg = sc(R["frontier_gemma-4-31b-it"], False) or {}
+v3en = sc(R["v3_8bit"], False) or {}
+
+tasks = train.task.value_counts().to_dict()
+tl = train.lang.value_counts().to_dict()
+lang_txt = ", ".join(f"{NAMES.get(k, k)} {v:,}" for k, v in tl.items())
+vis = ROOT / "docs/visualize"
+has_vis = vis.exists() and any(vis.iterdir())
+n_test_native = int(pd.read_csv(ROOT / "data/adaption/test_native.csv").query("target_language_code != 'original'").shape[0])
+
+by_script = R["v3_8bit"][R["v3_8bit"].lang != "en"].groupby("lang").script_ok.mean()
+weak = [NAMES[k] for k, v in by_script.items() if v < 0.5]
+script_note = (f"- Answers come in the user's script for {', '.join(NAMES[k] for k, v in by_script.items() if v >= 0.5)}; "
+               f"for {', '.join(weak)} they come in English, because those languages' training answers were in English."
+               if weak else "")
+
+card = f"""---
+license: apache-2.0
+base_model: Qwen/Qwen3.5-2B
+library_name: peft
+language: [en, hi, bn, mr, te, ta, gu, kn, ml, pa, or, as, ur]
+tags: [gst, india, tax, finance, multilingual, indic, rag, adaption, autoscientist, lora]
+datasets: [{DATA_REPO}]
+pipeline_tag: text-generation
+---
+
+# GST Saathi v3: India's current GST rates, asked in 13 languages, on a 2B model
+
+**GST Saathi** answers "what is the GST on X?" the way Indian shopkeepers, traders and accountants ask it, in
+English, Hinglish and **12 Indian languages in their own scripts** (Hindi, Bengali, Marathi, Telugu, Tamil,
+Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu), using the rates **in force on 17 December 2026**,
+with the CGST/SGST/IGST split, HSN code and the notification it comes from.
+
+India's GST was overhauled on **22 September 2025** (Notification 9/2025-Central Tax (Rate)) and has kept
+changing: tobacco and biris on 1 Feb 2026, drinks tariff codes on 1 May 2026, retreaded tractor tyres,
+seaweed fertilisers and psyllium seeds on **1 Nov 2026**. General models answer from memory and get roughly
+half of the current rates wrong, even at 31B or 397B parameters (below). GST Saathi answers from the official
+entries instead, and was adapted for that with [Adaption](https://adaptionlabs.ai)'s Adaptive Data and
+AutoScientist.
+
+## What v3 fixes
+
+The official rate table is in English. A question typed or spoken in Devanagari, Tamil, Bengali or any other
+Indian script shares almost no words with it, so keyword search finds the right entry only
+**{p(v2app['found'])}** of the time and the model is left answering from memory. v3 teaches the 2B model a
+first step: **write the goods as a short English search query**, then answer from the entries that query finds,
+**in the language of the question**.
+
+## Results: {n_test_native:,} held-out questions in 12 Indian languages (new benchmark)
+
+The {len(test)} held-out test questions were translated into 12 languages with Adaption's translate
+({n_test_native:,} questions, released in the dataset). Scored on 25 per language ({v3['n']} questions, same
+sample for every setup), 8-bit, greedy. "Right entry found" = the correct entry is among the 5 the model sees.
+"Answer in the user's script" = the rate line and the closing note are written in the script of the question
+(the HSN code, the official entry text and the notification stay exactly as published). The two hosted models
+answer closed-book, asked for one fixed line ("GST: x% | HSN: code") per question; they cannot see the entries.
+
+| Setup | Correct GST rate | Correct HSN heading | Right entry found | Answer in the user's script |
+|---|---|---|---|---|
+{rows_nat}
+
+- **v3 vs the app before it: {p(v2app['rate'])} → {p(v3['rate'])} correct rates** on questions in Indian scripts,
+  because the right entry is now found {p(v3['found'])} of the time instead of {p(v2app['found'])}.
+- **v3 vs the base model running the same pipeline: {p(base3['rate'])} → {p(v3['rate'])}.** The base model's
+  own rewrites find the right entry {p(base3['found'])} of the time; adaptation is what makes the pipeline work.
+- Large general models answering alone stay near half: Gemma 4 31B {p(nat['frontier_gemma-4-31b-it']['rate'])},
+  Qwen 3.5 397B {p((nat.get('frontier_qwen3.5-397b') or {}).get('rate'))}.
+
+Correct rate by language (25 questions each):
+
+| Language | App before v3 | GST Saathi v3 |
+|---|---|---|
+{per_lang}
+
+## Results: {len(test)} held-out questions in English and Hinglish
+
+| Setup | Correct GST rate | Rate on items changed in 2026 | Correct HSN heading |
+|---|---|---|---|
+{rows_en}
+
+On English and Hinglish, v3 gets {p(v3en['rate'])} of rates right ({round((v2rag['rate'] - v3en['rate']) * len(test))} question(s) fewer than v2's
+{p(v2rag['rate'])}) and the HSN heading {p(v3en['hsn'])} of the time (v2: {p(v2rag['hsn'])}), while adding the 12 languages. HSN heading = the first 4 digits of the entry's
+HSN appear in the answer, over test items that have an HSN code. Every prediction is in `eval/`.
+
+AutoScientist win rate vs the base model on its own held-out evaluation: v3 **{p(runs['v3']['best_win_rate'])}**
+(v2 {p(runs['v2']['best_win_rate'])}, v1 {p(runs['v1']['best_win_rate'])}).{f" A Qwen3.5-4B run on the same data reached {p(run4['best_win_rate'])}." if run4 and run4.get('best_win_rate') else ""}
+
+## How it was built
+
+1. **Ground truth.** The goods rate schedules of Notification 9/2025 and the exemptions of Notification
+   10/2025 were parsed into a {len(table):,}-entry table and amended by Notifications 19/2025, 01/2026, 02/2026
+   and 03/2026. Every entry keeps its schedule, serial number, notification and start date.
+2. **Seed data** generated from the table (each label traces to a notification entry).
+3. **Adaptive Data (v2).** 2,000 seed rows adapted with a Blueprint (answer format, never change a rate, HSN or
+   notification; shopkeeper-style questions) and 316 rows each translated into Hindi, Tamil, Bengali, Marathi,
+   Telugu and Gujarati. Every adapted answer was checked against the table and replaced if any rate, HSN or
+   cited notification differed.
+4. **Adaptive Data (v3).** The held-out test set was translated into 12 languages with Adaption's translate
+   (the multilingual benchmark above). 1,200 more training pairs in Kannada, Malayalam, Punjabi, Odia,
+   Assamese and Urdu were translated with Gemma 4 31B hosted by Adaption; a pair was kept only if every rate,
+   the HSN and the notification numbers survived translation (all 1,200 did).
+5. **Two tasks, trained the way the app runs them.** `rewrite`: question in any language → the goods as an
+   English search query (the query is the entry's own description, which finds the right entry for 99.7% of
+   the training questions). `grounded`: the 5 entries the search finds (always including the right one,
+   shuffled so the model reads them instead of trusting rank 1; 4% with no matching entry, where the answer
+   says so) + question → the verified answer in the question's language.
+   {len(train):,} rows ({", ".join(f"{k} {v:,}" for k, v in tasks.items())}; {lang_txt}).
+{"6. **Visualize** was used to inspect the data (screenshots in `visualize/`)." + chr(10) if has_vis else ""}{7 if has_vis else 6}. **AutoScientist** trained the LoRA on Qwen/Qwen3.5-2B (instruction SFT, r=16, 2 epochs, lr 2e-4).
+   Run id: `{state.get('run_v3_id', 'n/a')}`.
+{f"   The same data on Qwen3.5-4B: run `{state.get('run_v3_4b_id')}`." + chr(10) if run4 else ""}
+## Use
+
+The app ({GITHUB}) runs the full pipeline: rewrite (for Indian scripts) → search → answer → verify against
+the table. Both prompts are in `app/rag.py`; the model expects them as a single user turn:
+
+```python
+REWRITE = {REWRITE_V3!r}
+PROMPT = {SYSTEM_V3!r} + "\\n\\n" + entries + "\\n\\nQuestion: " + question
+# entries: "Official entries:\\n[1] <description> | HSN: <hsn> | GST: <rate> | Schedule <s>, S. No. <n>,
+#          Notification No. <source>, in force from <date>\\n[2] ..."   (5 lines, see app/rag.py format_entries)
+```
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import PeftModel
+tok = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-2B")
+model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen3.5-2B", dtype=torch.bfloat16, device_map="auto"), "{MODEL_REPO}")
+msgs = [{{"role": "user", "content": REWRITE.format(q="रीट्रेडेड ट्रैक्टर टायर पर अभी कितना GST है?")}}]
+enc = tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt", return_dict=True,
+                              enable_thinking=False).to(model.device)
+out = model.generate(**enc, max_new_tokens=24, do_sample=False)
+print(tok.decode(out[0][enc["input_ids"].shape[1]:], skip_special_tokens=True))  # English search query
+```
+
+The adapter at the repo root is for `AutoModelForCausalLM` (text-only Qwen3.5); `multimodal_keys/` holds
+AutoScientist's original adapter for `Qwen3_5ForConditionalGeneration`. Runs in bf16 or 8-bit (about 3 GB of
+GPU memory). **v2** is kept on the `v2` branch of this repo.
+
+## Limitations
+
+- Use it **with the official entries** (as the app does); answering alone it is wrong more often than right.
+{script_note}
+- Goods only (not services), central notifications as of 17 Dec 2026.
+- Multilingual results are on Adaption's machine translations of the test questions, 25 per language; real
+  questions from shopkeepers will be messier.
+- Generic entries ("other goods of chapter X") are hard to match from a product name; check borderline cases
+  with a GST practitioner. Not tax advice.
+
+## Sources
+
+Notifications 9/2025, 10/2025, 19/2025-Central Tax (Rate) and 01/2026, 02/2026, 03/2026-Central Tax (Rate),
+Ministry of Finance, Government of India.
+"""
+(out / "README.md").write_text(card)
+
+data_card = f"""---
+license: cc-by-4.0
+language: [en, hi, bn, mr, te, ta, gu, kn, ml, pa, or, as, ur]
+tags: [gst, india, tax, finance, multilingual, indic, benchmark]
+size_categories: [10K<n<100K]
+---
+
+# GST rates in force in India (17 Dec 2026), a 13-language GST benchmark, and GST Saathi training data
+
+- `rate_table.csv`: {len(table):,} goods entries with GST/CGST/SGST/IGST rate, HSN, description, schedule,
+  serial number, notification, start date and 2026 change notes (Notifications 9/2025 and 10/2025 as amended
+  by 19/2025, 01/2026, 02/2026 and 03/2026).
+- `test.csv`: {len(test)} held-out questions with gold rate, HSN and entry.
+- `test_multilingual.csv`: the same questions translated into 12 Indian languages with Adaption's translate
+  ({n_test_native:,} rows): `question`, `lang`, `entry_id`, gold `gst_rate` and `hsn`, `english_question`, and
+  `answer` (Adaption's translation of the reference answer; score against the gold columns).
+- `train_v3.csv`: {len(train):,} v3 training rows (`task` = `rewrite` or `grounded`, `lang`).
+- `train.csv`: the v2 training rows (`src` = `seed` or `adaption`).
+
+Model: [{MODEL_REPO}](https://huggingface.co/{MODEL_REPO}) · Code: {GITHUB}. Not tax advice.
+"""
+(out / "DATASET_README.md").write_text(data_card)
+print("wrote", out / "README.md")
+print("native:", {t: (round(s["rate"] * 100, 1) if s else None) for t, s in nat.items()})
+print("english v3:", v3en)

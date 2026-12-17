@@ -17,7 +17,7 @@ export async function render(view, {ctx}) {
     <div class="stack"><div class="card"><div class="card-h"><h2>Assistant</h2></div><div class="card-b"><dl class="kv">
       <dt>Status</dt><dd><span class="dot ${h.model_loaded ? '' : 'off'}"></span>${h.model_loaded ? 'Model loaded' : 'Table-only mode'}</dd>
       <dt>Base model</dt><dd>${esc(h.model || '—')}</dd><dt>Adapter</dt><dd>${esc(h.adapter || '—')}</dd>
-      <dt>Grounding</dt><dd>${h.grounded ? 'Answers from the 5 closest official entries' : 'Off'}</dd><dt>Rate table</dt><dd>${h.entries.toLocaleString('en-IN')} entries</dd></dl></div></div>
+      <dt>Grounding</dt><dd>${h.grounded ? 'Answers from the 5 closest official entries' : 'Off'}</dd><dt>Languages</dt><dd>${h.pipeline === 'v3' ? 'English, Hinglish + 12 Indian scripts (English search query written by the model)' : 'English and Hinglish search'}</dd><dt>Rate table</dt><dd>${h.entries.toLocaleString('en-IN')} entries</dd></dl></div></div>
       <div class="card"><div class="card-h"><h2>Demo data</h2></div><div class="card-b"><p class="muted" style="margin-top:0">Restore the sample business, customers, products and invoices. This replaces everything in this workspace.</p><button class="btn danger" id="reset">${icon('refresh')}Reset to demo workspace</button></div></div></div></div>`;
   const f = $('#bf');
   f.gstin.oninput = async () => {

@@ -22,7 +22,7 @@ MODEL_REPO, DATA_REPO = f"{HF_USER}/gst-saathi-qwen3.5-2b", f"{HF_USER}/gst-rate
 KG_MODEL = f"{KG_USER}/gst-saathi/transformers/qwen3.5-2b-lora"
 KG_DATA = f"{KG_USER}/gst-rates-india-2026"
 SPACE_REPO = f"{HF_USER}/gst-saathi"
-VERSION = os.getenv("RELEASE_VERSION", "v2")
+VERSION = os.getenv("RELEASE_VERSION", "v3")
 TRAIN_FILE = os.getenv("TRAIN_FILE", "final_train_v2b.csv")
 EVAL_TAGS = ["base_2b_8bit", "tuned_v2_8bit", "base_2b_rag_8bit", "tuned_v2_rag_8bit",
              "base_2b_bf16", "tuned_v1_bf16"]
@@ -46,12 +46,26 @@ if cmd == "stage":
     for tag in EVAL_TAGS:  # the configurations reported in the card, with every prediction
         for suffix in ("_summary.json", "_predictions.jsonl"):
             shutil.copy2(ROOT / "eval" / f"{tag}{suffix}", m / "eval" / f"{tag}{suffix}")
+    if (ROOT / "eval/v3").exists():  # v3: 12-language benchmark, English, frontier baselines
+        shutil.copytree(ROOT / "eval/v3", m / "eval/v3")
     vis = ROOT / "docs/visualize"
     if vis.exists() and any(vis.iterdir()):
         shutil.copytree(vis, m / "visualize")
     shutil.copy2(ROOT / "data/processed/rate_table.csv", d / "rate_table.csv")
     shutil.copy2(ROOT / f"data/processed/{TRAIN_FILE}", d / "train.csv")
     shutil.copy2(ROOT / "data/processed/test.csv", d / "test.csv")
+    if (ROOT / "data/processed/final_train_v3.csv").exists():
+        import pandas as pd
+        pd.read_csv(ROOT / "data/processed/final_train_v3.csv").to_csv(d / "train_v3.csv", index=False)
+        test = pd.read_csv(ROOT / "data/processed/test.csv")
+        nat = pd.read_csv(ROOT / "data/adaption/test_native.csv")
+        orig = nat[nat.target_language_code == "original"].set_index("translation_join_id").original_prompt
+        nat = nat[nat.target_language_code != "original"].copy()
+        nat["english_question"] = nat.translation_join_id.map(orig)
+        nat = nat.merge(test[["prompt", "entry_id", "gst_rate", "hsn"]], left_on="english_question", right_on="prompt")
+        nat.rename(columns={"original_prompt": "question", "original_completion": "answer", "target_language_code": "lang"})[
+            ["question", "answer", "lang", "entry_id", "gst_rate", "hsn", "english_question"]].to_csv(
+            d / "test_multilingual.csv", index=False)
     shutil.copy2(CARDS / "DATASET_README.md", d / "README.md")
     for p in (m, d):
         print(p, sorted(x.name for x in p.iterdir()))
@@ -60,8 +74,10 @@ elif cmd == "hf":
     from huggingface_hub import HfApi
     api = HfApi(token=os.environ["HF_TOKEN"])
     api.create_repo(MODEL_REPO, private=True, exist_ok=True)
+    if VERSION == "v3" and "v2" not in [b.name for b in api.list_repo_refs(MODEL_REPO).branches]:
+        api.create_branch(MODEL_REPO, branch="v2")  # keep the v2 release reachable
     api.upload_folder(repo_id=MODEL_REPO, folder_path=REL / "model", commit_message=f"GST Saathi {VERSION}",
-                      delete_patterns=["eval/*"])
+                      delete_patterns=["eval/*", "eval/v3/*"])
     api.create_repo(DATA_REPO, repo_type="dataset", private=True, exist_ok=True)
     api.upload_folder(repo_id=DATA_REPO, repo_type="dataset", folder_path=REL / "dataset",
                       commit_message="GST rates in force 17 Dec 2026 + training data")
@@ -70,9 +86,9 @@ elif cmd == "hf":
 elif cmd == "kaggle":
     import kagglehub
     kagglehub.model_upload(KG_MODEL, str(REL / "model"), license_name="Apache 2.0",
-                           version_notes=f"GST Saathi {VERSION}: Qwen3.5-2B LoRA adapted with Adaption")
+                           version_notes=f"GST Saathi {VERSION}: Qwen3.5-2B LoRA adapted with Adaption; questions in 13 languages")
     kagglehub.dataset_upload(KG_DATA, str(REL / "dataset"),
-                             version_notes="GST rates in force 17 Dec 2026 + training data")
+                             version_notes="GST rates in force 17 Dec 2026, 13-language benchmark, training data")
     print("Kaggle:", f"https://www.kaggle.com/models/{KG_USER}/gst-saathi", f"https://www.kaggle.com/datasets/{KG_DATA}")
 
 elif cmd == "space":

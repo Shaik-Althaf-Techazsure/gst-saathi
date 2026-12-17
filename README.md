@@ -82,8 +82,24 @@ Interactive docs at `/docs`. Tests: `.venv/bin/python -m pytest tests`.
 6. `scripts/evaluate.py [--rag] [--8bit]`: base vs adapted, alone and with the entries.
 7. `scripts/make_card.py` + `scripts/publish.py`: model and dataset cards, release to Hugging Face and Kaggle.
 
+**v3: questions in 12 Indian scripts.** The official table is in English, so keyword search almost never finds
+the right entry for a question typed in Devanagari, Tamil, Bengali and so on. v3 teaches the model to write
+the goods as an English search query first, then answer from the entries found, in the user's language.
+
+8. `scripts/v3_data.py`: Adaption **translate** turns the 211 test questions into 12 languages (2,529 questions),
+   the multilingual benchmark. `scripts/v3_translate_train.py` adds 1,200 training pairs in Kannada,
+   Malayalam, Punjabi, Odia, Assamese and Urdu through Gemma 4 31B hosted by Adaption, keeping a pair only if
+   every rate, HSN and notification number survived.
+9. `scripts/build_v3.py`: two tasks in the app's exact prompt format: `rewrite` (question → English search
+   query, the entry's own description) and `grounded` (5 searched entries + question → verified answer in the
+   question's language). 11,264 rows.
+10. `scripts/train_v3.py`: **AutoScientist** LoRA on Qwen/Qwen3.5-2B. `scripts/get_checkpoint.py v3`
+    downloads, unpacks and remaps it.
+11. `scripts/eval_v3.py` (app before v3, base model and v3 on the same 300 multilingual + 211 English
+    questions) and `scripts/eval_frontier.py` (Gemma 4 31B and Qwen 3.5 397B hosted by Adaption, closed-book).
+
 ## Limits
 
-Goods only, central notifications as of 17 Dec 2026. The search matches Latin-script text, so questions typed
-in Indian scripts may get "Could not verify". The right rate depends on exact description and HSN
+Goods only, central notifications as of 17 Dec 2026. Questions in Indian scripts are searched through the
+model's English rewrite, so an unusual product name can still miss its entry ("Could not verify"). The right rate depends on exact description and HSN
 classification; check borderline cases with a GST practitioner. Not tax advice.

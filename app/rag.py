@@ -35,3 +35,26 @@ def format_entries(hits: list[dict]) -> str:
 def user_message(question: str, k: int = 5) -> str:
     ctx, _ = context(question, k)
     return f"{ctx}\n\nQuestion: {question}"
+
+
+# ---- v3: questions in any Indian language -------------------------------------------------------
+# The official entries are in English, so a question written in Devanagari, Tamil, Bengali... script finds
+# few of them by keyword search. v3 first writes the goods as an English search query, then answers from the
+# entries that query finds. Both prompts are single user turns, used verbatim in training and in the app.
+SYSTEM_V3 = SYSTEM_RAG + " Answer in the language of the question."
+REWRITE_V3 = ("Write the goods this GST question is about as a short English search query for the official "
+              "rate table: the product name only, in English.\nQuestion: {q}")
+
+
+def non_latin(text: str) -> bool:
+    letters = [ch for ch in str(text) if ch.isalpha()]
+    return bool(letters) and sum(ord(ch) > 0x24F for ch in letters) / len(letters) > 0.3
+
+
+def search_v3(question: str, rewrite: str | None, k: int = 5) -> list[dict]:
+    """Keyword search with the English rewrite added (the question keeps any HSN code or Latin words)."""
+    return table().search(f"{rewrite} {question}" if rewrite else question, k)
+
+
+def prompt_v3(question: str, hits: list[dict]) -> str:
+    return f"{SYSTEM_V3}\n\n{format_entries(hits)}\n\nQuestion: {question}"

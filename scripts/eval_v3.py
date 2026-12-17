@@ -1,0 +1,148 @@
+"""Evaluate the multilingual pipeline on held-out questions in 12 Indian languages (+ English).
+
+Setups:
+  app_v2   today's app: keyword search on the question as typed, then the model answers from those entries
+  v3pipe   rewrite non-Latin questions into an English search query with the model, search, answer
+           (run it with the base model for the baseline and with the v3 adapter)
+
+  .venv/bin/python -I scripts/eval_v3.py SETUP MODEL [ADAPTER] --tag TAG [--per-lang 25] [--english] [--4bit]
+Writes eval/v3/TAG.jsonl and eval/v3/TAG_summary.json.
+"""
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from app.model import parse_hsn, parse_rate  # noqa: E402
+from app.rag import REWRITE_V3, SYSTEM_RAG, format_entries, non_latin, prompt_v3, search_v3  # noqa: E402
+from app.rates import table  # noqa: E402
+
+def script_ok(ans, q):
+    """The parts written for the user (the rate line and the closing note) are in the question's script."""
+    lines = [x for x in str(ans).strip().split("\n") if x.strip()]
+    return bool(lines) and non_latin(lines[0] + " " + lines[-1]) == non_latin(q)
+
+
+ap = argparse.ArgumentParser()
+ap.add_argument("setup", choices=["app_v2", "v3pipe"])
+ap.add_argument("model")
+ap.add_argument("adapter", nargs="?")
+ap.add_argument("--tag", required=True)
+ap.add_argument("--per-lang", type=int, default=25)
+ap.add_argument("--english", action="store_true", help="also the 211 English/Hinglish test questions")
+ap.add_argument("--only-english", action="store_true")
+ap.add_argument("--4bit", dest="four", action="store_true")
+ap.add_argument("--batch", type=int, default=6)
+ap.add_argument("--max-new-tokens", type=int, default=110)
+a = ap.parse_args()
+T = table()
+
+
+def test_items() -> pd.DataFrame:
+    test = pd.read_csv(ROOT / "data/processed/test.csv")
+    nat = pd.read_csv(ROOT / "data/adaption/test_native.csv")
+    orig = nat[nat.target_language_code == "original"].set_index("translation_join_id").original_prompt
+    nat = nat[nat.target_language_code != "original"].copy()
+    nat["en"] = nat.translation_join_id.map(orig)
+    nat = nat.merge(test[["prompt", "entry_id", "gst_rate", "hsn"]], left_on="en", right_on="prompt", how="inner")
+    nat = nat.rename(columns={"original_prompt": "q", "target_language_code": "lang"})
+    nat = nat.groupby("lang").sample(n=min(a.per_lang, nat.groupby("lang").size().min()), random_state=0)
+    items = [] if a.only_english else [nat[["q", "lang", "entry_id", "gst_rate", "hsn"]]]
+    if a.english or a.only_english:
+        items.append(test.rename(columns={"prompt": "q"}).assign(lang="en")[["q", "lang", "entry_id", "gst_rate", "hsn"]])
+    return pd.concat(items, ignore_index=True)
+
+
+items = test_items()
+print(f"{len(items)} questions:", items.lang.value_counts().to_dict(), flush=True)
+
+import torch  # noqa: E402
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig  # noqa: E402
+
+q = (BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_quant_type="nf4")
+     if a.four else BitsAndBytesConfig(load_in_8bit=True))
+tok = AutoTokenizer.from_pretrained(a.model)
+tok.padding_side = "left"
+model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16, device_map={"": 0}, quantization_config=q)
+if a.adapter:
+    from peft import PeftModel
+    model = PeftModel.from_pretrained(model, a.adapter)
+model.eval()
+
+
+def render(msgs):
+    try:
+        return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+    except TypeError:
+        return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+
+
+def generate(convs, max_new):
+    out = []
+    for i in range(0, len(convs), a.batch):
+        enc = tok([render(m) for m in convs[i:i + a.batch]], return_tensors="pt", padding=True).to(model.device)
+        with torch.no_grad():
+            g = model.generate(**enc, max_new_tokens=max_new, do_sample=False, pad_token_id=tok.pad_token_id)
+        for row in g:
+            txt = tok.decode(row[enc.input_ids.shape[1]:], skip_special_tokens=True)
+            out.append(re.sub(r"<think>.*?</think>", "", txt, flags=re.S).strip())
+    return out
+
+
+t0 = time.time()
+qs = items.q.tolist()
+rewrites = [None] * len(qs)
+if a.setup == "v3pipe":
+    idx = [i for i, x in enumerate(qs) if non_latin(x)]
+    rw = generate([[{"role": "user", "content": REWRITE_V3.format(q=qs[i])}] for i in idx], 24)
+    for i, r in zip(idx, rw):
+        rewrites[i] = r.split("\n")[0].strip()
+    print(f"rewrites done {time.time() - t0:.0f}s", flush=True)
+hits = [search_v3(x, r, 5) if a.setup == "v3pipe" else T.search(x, 5) for x, r in zip(qs, rewrites)]
+if a.setup == "v3pipe":
+    convs = [[{"role": "user", "content": prompt_v3(x, h)}] for x, h in zip(qs, hits)]
+else:
+    convs = [[{"role": "system", "content": SYSTEM_RAG},
+              {"role": "user", "content": f"{format_entries(h)}\n\nQuestion: {x}"}] for x, h in zip(qs, hits)]
+answers = []
+for i in range(0, len(convs), 60):
+    answers += generate(convs[i:i + 60], a.max_new_tokens)
+    print(f"{len(answers)}/{len(convs)} answers {time.time() - t0:.0f}s", flush=True)
+
+out_dir = ROOT / "eval/v3"
+out_dir.mkdir(parents=True, exist_ok=True)
+recs = []
+for it, rw, h, ans in zip(items.itertuples(), rewrites, hits, answers):
+    gold_hsn = re.sub(r"\D", "", str(it.hsn))[:4]
+    hsn = parse_hsn(ans) or ""
+    r = parse_rate(ans)
+    recs.append(dict(q=it.q, lang=it.lang, entry_id=it.entry_id, gold_rate=float(it.gst_rate), rewrite=rw,
+                     retrieved=it.entry_id in [x["entry_id"] for x in h], answer=ans, rate=r,
+                     rate_ok=r is not None and abs(r - float(it.gst_rate)) < 1e-9,
+                     hsn_ok=(hsn[:4] == gold_hsn) if len(gold_hsn) == 4 else None,
+                     script_ok=script_ok(ans, it.q)
+                     if it.lang != "en" else None))
+df = pd.DataFrame(recs)
+with (out_dir / f"{a.tag}.jsonl").open("w") as f:
+    for r in recs:
+        f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def summ(d):
+    hs = d.hsn_ok.dropna()
+    return {"n": len(d), "rate": round(d.rate_ok.mean() * 100, 1), "hsn": round(hs.astype(bool).mean() * 100, 1) if len(hs) else None,
+            "retrieved": round(d.retrieved.mean() * 100, 1)}
+
+
+nat = df[df.lang != "en"]
+summary = {"tag": a.tag, "setup": a.setup, "model": a.model, "adapter": a.adapter, "quant": "4bit" if a.four else "8bit",
+           "native": summ(nat) if len(nat) else None, "english": summ(df[df.lang == "en"]) if (df.lang == "en").any() else None,
+           "by_lang": {k: summ(g) for k, g in df.groupby("lang")}, "seconds": round(time.time() - t0)}
+(out_dir / f"{a.tag}_summary.json").write_text(json.dumps(summary, indent=1))
+print(json.dumps({k: summary[k] for k in ("tag", "native", "english")}), flush=True)

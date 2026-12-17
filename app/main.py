@@ -81,7 +81,7 @@ class CalcIn(BaseModel):
 @app.get("/health")
 def health():
     return {"ok": True, "model_loaded": MODEL.ready, "model": MODEL.model_id, "adapter": MODEL.adapter_id,
-            "grounded": MODEL.grounded, "model_error": MODEL.error, "entries": table().n}
+            "grounded": MODEL.grounded, "pipeline": MODEL.pipeline, "model_error": MODEL.error, "entries": table().n}
 
 
 @app.get("/api/meta")
@@ -94,16 +94,17 @@ async def ask(body: AskIn, request: Request):
     ip = request.client.host if request.client else "anon"
     if _rate_limited(ip):
         raise HTTPException(429, "Too many questions in a minute. Please wait a moment.")
-    answer, secs = (None, 0.0)
+    answer, secs, query = (None, 0.0, None)
     if MODEL.ready:
-        answer, secs = await run_in_threadpool(MODEL.generate, body.question)
-    out = verify(table(), body.question, answer)
+        answer, secs, query = await run_in_threadpool(MODEL.generate, body.question)
+    out = verify(table(), body.question, answer, query)
     shown = ground_answer(answer, out.get("verified_entry")) if out.get("status") == "verified" else answer
     try:
         crm.log_activity(body.question, out, shown)
     except Exception:  # the answer matters more than the log
         pass
-    return {"question": body.question, "answer": shown, "model_answer": answer, "seconds": round(secs, 2), **out}
+    return {"question": body.question, "answer": shown, "model_answer": answer, "seconds": round(secs, 2),
+            "search_query": query, **out}
 
 
 @app.get("/api/rates")

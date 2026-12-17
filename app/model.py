@@ -5,6 +5,9 @@ Environment:
   ADAPTER_ID  LoRA adapter (HF id or local dir), optional.
   LOAD_4BIT   "1" to load in 4-bit (small GPUs).
   DEVICE      "cpu" to force CPU.
+  PIPELINE    "v3" (default): questions in Indian scripts are first rewritten by the model into an English
+              search query, then answered from the entries that query finds (the v3 adapter is trained for
+              this). "v2": search on the question as typed, system + user prompt (the v2 adapter's format).
 """
 from __future__ import annotations
 
@@ -28,6 +31,7 @@ class Model:
         self.model_id = os.getenv("MODEL_ID") or None
         self.adapter_id = os.getenv("ADAPTER_ID") or None
         self.grounded = os.getenv("GROUNDED", "1") != "0"
+        self.pipeline = os.getenv("PIPELINE", "v3")
 
     @property
     def ready(self) -> bool:
@@ -55,25 +59,43 @@ class Model:
         except Exception as e:  # keep serving in table-only mode
             self.error = f"{type(e).__name__}: {e}"[:300]
 
-    def generate(self, question: str, max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "200"))) -> tuple[str, float]:
+    def _chat(self, msgs: list[dict], max_new_tokens: int) -> str:
         import torch
-        if self.grounded:  # give the model the closest official entries (see app/rag.py)
-            from .rag import SYSTEM_RAG, user_message
-            msgs = [{"role": "system", "content": SYSTEM_RAG}, {"role": "user", "content": user_message(question)}]
-        else:
-            msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
         try:
             text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
                                                 enable_thinking=False)
         except TypeError:
             text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-        t0 = time.time()
         with self.lock, torch.no_grad():
             enc = self.tok(text, return_tensors="pt").to(self.model.device)
             out = self.model.generate(**enc, max_new_tokens=max_new_tokens, do_sample=False,
                                       pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id)
         ans = self.tok.decode(out[0][enc.input_ids.shape[1]:], skip_special_tokens=True)
-        return re.sub(r"<think>.*?</think>", "", ans, flags=re.S).strip(), time.time() - t0
+        return re.sub(r"<think>.*?</think>", "", ans, flags=re.S).strip()
+
+    def rewrite(self, question: str) -> str | None:
+        """English search query for a question written in an Indian script (v3), else None."""
+        from .rag import REWRITE_V3, non_latin
+        if self.pipeline != "v3" or not non_latin(question):
+            return None
+        q = self._chat([{"role": "user", "content": REWRITE_V3.format(q=question)}], 24)
+        return q.split("\n")[0].strip() or None
+
+    def generate(self, question: str, max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "200"))
+                 ) -> tuple[str, float, str | None]:
+        """Answer a question. Returns (answer, seconds, the English search query when one was written)."""
+        t0 = time.time()
+        query = None
+        if self.grounded and self.pipeline == "v3":
+            from .rag import prompt_v3, search_v3
+            query = self.rewrite(question)
+            msgs = [{"role": "user", "content": prompt_v3(question, search_v3(question, query, 5))}]
+        elif self.grounded:  # give the model the closest official entries (see app/rag.py)
+            from .rag import SYSTEM_RAG, user_message
+            msgs = [{"role": "system", "content": SYSTEM_RAG}, {"role": "user", "content": user_message(question)}]
+        else:
+            msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
+        return self._chat(msgs, max_new_tokens), time.time() - t0, query
 
 
 def parse_rate(text: str) -> float | None:
@@ -102,14 +124,14 @@ def ground_answer(answer: str | None, entry: dict | None) -> str | None:
     return "\n".join(lines)
 
 
-def verify(rates: RateTable, question: str, answer: str | None) -> dict:
+def verify(rates: RateTable, question: str, answer: str | None, query: str | None = None) -> dict:
     """Check a model answer against the official table.
 
     verified: the stated rate matches the table entry for the stated HSN, or the best text match.
     mismatch: the table has a confident match with a different rate (show the table's rate).
     unverified: no confident table match to compare with.
     """
-    matches = rates.search(question, k=5)
+    matches = rates.search(f"{query} {question}" if query else question, k=5)
     rate = parse_rate(answer) if answer else None
     hsn = parse_hsn(answer) if answer else None
     hsn_hits = rates.by_hsn(hsn) if hsn else []

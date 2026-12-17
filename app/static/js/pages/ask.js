@@ -1,18 +1,18 @@
 import {$, $$, api, esc, icon, rateLabel, rateTag, fmtDate, toast, waLink} from '../core.js';
 import {productForm} from './products.js';
 
-const EXAMPLES = ['Retreaded tractor tyres ka GST?', 'Isabgol ke beej pe GST?', 'Biris par ab kitna GST hai?', 'Amul ghee pe GST kitna hai?', 'GST on solar water heater', 'HSN 8508 GST rate'];
+const EXAMPLES = ['Retreaded tractor tyres ka GST?', 'रीट्रेडेड ट्रैक्टर टायर पर अभी कितना GST है?', 'நெய்க்கு GST எவ்வளவு?', 'সোলার ওয়াটার হিটারে GST কত?', 'Isabgol ke beej pe GST?', 'Biris par ab kitna GST hai?', 'GST on vacuum cleaners', 'HSN 8508 GST rate'];
 const thread = JSON.parse(sessionStorage.getItem('saathi-thread') || '[]');
 const persist = () => sessionStorage.setItem('saathi-thread', JSON.stringify(thread.slice(-30)));
 
 export async function render(view, {ctx, params}) {
   ctx.title('Ask Saathi', 'Workspace');
-  const model = ctx.health?.model_loaded ? (ctx.health.adapter ? 'GST Saathi v2, adapted with Adaption' : 'base model') : 'official table only';
+  const model = ctx.health?.model_loaded ? (ctx.health.adapter ? `GST Saathi ${ctx.version || 'v3'}, adapted with Adaption` : 'base model') : 'official table only';
   view.innerHTML = `<div class="chat">
     <div class="card thread"><div class="card-h"><h2>Ask Saathi</h2><span class="sub">${esc(model)} · every answer is checked against the official rate table</span><div class="actions"><button class="btn sm ghost" id="clearT">Clear</button></div></div>
       <div class="msgs" id="msgs"></div>
-      <form class="composer" id="askForm"><input class="input" id="q" placeholder="Ask in English, Hinglish or your language: “Amul ghee pe GST kitna hai?”" maxlength="500" autocomplete="off">
-        <select class="input" id="lang" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="bn-IN">বাংলা</option><option value="mr-IN">मराठी</option><option value="te-IN">తెలుగు</option><option value="gu-IN">ગુજરાતી</option></select>
+      <form class="composer" id="askForm"><input class="input" id="q" placeholder="Ask in English, Hinglish or any of 12 Indian languages: “Amul ghee pe GST kitna hai?”" maxlength="500" autocomplete="off">
+        <select class="input" id="lang" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="bn-IN">বাংলা</option><option value="mr-IN">मराठी</option><option value="te-IN">తెలుగు</option><option value="gu-IN">ગુજરાતી</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="pa-IN">ਪੰਜਾਬੀ</option><option value="or-IN">ଓଡ଼ିଆ</option><option value="as-IN">অসমীয়া</option><option value="ur-IN">اردو</option></select>
         <button type="button" class="icon-btn" id="mic" title="Speak your question" aria-label="Speak your question">${icon('mic')}</button>
         <button class="btn primary" id="send">${icon('send')}Ask</button></form></div>
     <div class="card"><div class="card-h"><h2>Recent questions</h2></div><div class="history" id="hist"></div></div></div>`;
@@ -50,7 +50,7 @@ function drawThread(ctx) {
   const box = $('#msgs');
   if (!box) return;
   if (!thread.length) {
-    box.innerHTML = `<div class="hero-ask"><div class="logo">₹</div><h2 style="font-size:18px">What GST applies to your goods?</h2><p>Ask in plain words, Hinglish or your language. Saathi reads the official rate entries, answers with the rate split, HSN and notification, and the app checks the answer before showing it.</p>
+    box.innerHTML = `<div class="hero-ask"><div class="logo">₹</div><h2 style="font-size:18px">What GST applies to your goods?</h2><p>Ask in plain words, Hinglish or any of 12 Indian languages, typed or spoken. Saathi finds the official rate entries (writing an English search for questions in Indian scripts), answers from them in your language, and the app checks the answer before showing it.</p>
       <div class="chips" style="justify-content:center">${EXAMPLES.map(x => `<button class="chip" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
     $$('[data-ex]', box).forEach(b => b.onclick = () => { $('#q').value = b.dataset.ex; $('#askForm').requestSubmit(); });
     return;
@@ -95,7 +95,7 @@ function answerCard(d, i) {
     ${d.answer ? `<pre>${esc(d.answer)}</pre>` : (e ? `<pre>${esc(e.description)}\n${esc(e.schedule_label)}, S. No. ${esc(e.sno)}, Notification ${esc(e.source)}, in force from ${esc(e.effective_label)}</pre>` : '')}
     ${matches.length ? `<details style="margin:0 16px 12px"><summary class="small muted" style="cursor:pointer">Official entries checked (${matches.length})</summary><table class="t" style="margin-top:6px"><tbody>${matches.map(m => `<tr><td>${rateTag(m.gst_rate)}</td><td><span class="clamp">${esc(m.description)}</span><div class="sub">HSN ${esc(m.hsn || '—')} · ${esc(m.schedule_label)} S. No. ${esc(m.sno)} · ${esc(m.source)}</div></td></tr>`).join('')}</tbody></table></details>` : ''}
     <div class="acts">${e ? `<button class="btn sm primary" data-add="${i}">${icon('plus')}Add to catalog</button>` : ''}<button class="btn sm" data-calc="${rate ?? 0}">${icon('calc')}Calculate</button><button class="btn sm" data-copy="${i}">${icon('copy')}Copy</button><a class="btn sm" target="_blank" rel="noopener" href="${waLink(shareText(d))}">${icon('share')}WhatsApp</a></div>
-    ${d.seconds ? `<div class="foot" style="padding-top:8px">Answered in ${d.seconds}s, then checked against the official table.</div>` : ''}</div>`;
+    ${d.seconds ? `<div class="foot" style="padding-top:8px">${d.search_query ? `Searched the official table for “${esc(d.search_query)}”. ` : ''}Answered in ${d.seconds}s, then checked against the official table.</div>` : ''}</div>`;
 }
 
 async function loadHistory() {

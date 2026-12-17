@@ -2,129 +2,158 @@
 license: apache-2.0
 base_model: Qwen/Qwen3.5-2B
 library_name: peft
-language: [en, hi, ta, bn, mr, te, gu]
-tags: [gst, india, tax, finance, multilingual, rag, adaption, autoscientist, lora]
+language: [en, hi, bn, mr, te, ta, gu, kn, ml, pa, or, as, ur]
+tags: [gst, india, tax, finance, multilingual, indic, rag, adaption, autoscientist, lora]
 datasets: [TechAZsure/gst-rates-india-2026]
 pipeline_tag: text-generation
 ---
 
-# GST Saathi: Qwen3.5-2B adapted to India's current GST rates
+# GST Saathi v3: India's current GST rates, asked in 13 languages, on a 2B model
 
-**GST Saathi** answers "what is the GST on X?" the way Indian shopkeepers, traders and accountants actually
-ask it (English, Hinglish and six Indian languages), using the rates **in force on 17 December 2026**.
+**GST Saathi** answers "what is the GST on X?" the way Indian shopkeepers, traders and accountants ask it, in
+English, Hinglish and **12 Indian languages in their own scripts** (Hindi, Bengali, Marathi, Telugu, Tamil,
+Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu), using the rates **in force on 17 December 2026**,
+with the CGST/SGST/IGST split, HSN code and the notification it comes from.
 
 India's GST was overhauled on **22 September 2025** (Notification 9/2025-Central Tax (Rate)) and has kept
-changing since: tobacco and biris were restructured on 1 Feb 2026, drinks tariff codes on 1 May 2026, and
-retreaded tractor tyres, seaweed-based fertilisers and psyllium seeds on **1 Nov 2026**. A general model
-frozen before those dates cannot know them. GST Saathi reads the closest entries of the official rate table
-and answers from them, in the shopkeeper's words, with the rate split, HSN code and notification. It was
-adapted with [Adaption](https://adaptionlabs.ai)'s Adaptive Data and AutoScientist.
+changing: tobacco and biris on 1 Feb 2026, drinks tariff codes on 1 May 2026, retreaded tractor tyres,
+seaweed fertilisers and psyllium seeds on **1 Nov 2026**. General models answer from memory and get roughly
+half of the current rates wrong, even at 31B or 397B parameters (below). GST Saathi answers from the official
+entries instead, and was adapted for that with [Adaption](https://adaptionlabs.ai)'s Adaptive Data and
+AutoScientist.
 
-## Results
+## What v3 fixes
 
-Held-out test set: 211 questions phrased differently from every training question, covering every GST
-rate and every entry changed in 2026. All four setups use the same 8-bit base weights and greedy decoding.
-"5 official entries" means the prompt contains the 5 entries the app's search (BM25 over the
-1,541-entry table, `app/rag.py`) finds for the question.
+The official rate table is in English. A question typed or spoken in Devanagari, Tamil, Bengali or any other
+Indian script shares almost no words with it, so keyword search finds the right entry only
+**28.7%** of the time and the model is left answering from memory. v3 teaches the 2B model a
+first step: **write the goods as a short English search query**, then answer from the entries that query finds,
+**in the language of the question**.
+
+## Results: 2,529 held-out questions in 12 Indian languages (new benchmark)
+
+The 211 held-out test questions were translated into 12 languages with Adaption's translate
+(2,529 questions, released in the dataset). Scored on 25 per language (300 questions, same
+sample for every setup), 8-bit, greedy. "Right entry found" = the correct entry is among the 5 the model sees.
+"Answer in the user's script" = the rate line and the closing note are written in the script of the question
+(the HSN code, the official entry text and the notification stay exactly as published). The two hosted models
+answer closed-book, asked for one fixed line ("GST: x% | HSN: code") per question; they cannot see the entries.
+
+| Setup | Correct GST rate | Correct HSN heading | Right entry found | Answer in the user's script |
+|---|---|---|---|---|
+| Gemma 4 31B (hosted by Adaption), alone | 42.7% | 61.0% | – | – (fixed English format) |
+| Qwen 3.5 397B (hosted by Adaption), alone | 45.0% | 77.2% | – | – (fixed English format) |
+| App before v3: GST Saathi v2 + search on the question as typed | 46.0% | 31.3% | 28.7% | 0.3% |
+| Qwen3.5-2B (base) + v3 pipeline (its own rewrite, search, answer) | 77.0% | 41.7% | 64.3% | 1.0% |
+| **GST Saathi v3 + v3 pipeline (the app)** | 88.0% | 75.7% | 74.7% | 33.3% |
+
+- **v3 vs the app before it: 46.0% → 88.0% correct rates** on questions in Indian scripts,
+  because the right entry is now found 74.7% of the time instead of 28.7%.
+- **v3 vs the base model running the same pipeline: 77.0% → 88.0%.** The base model's
+  own rewrites find the right entry 64.3% of the time; adaptation is what makes the pipeline work.
+- Large general models answering alone stay near half: Gemma 4 31B 42.7%,
+  Qwen 3.5 397B 45.0%.
+
+Correct rate by language (25 questions each):
+
+| Language | App before v3 | GST Saathi v3 |
+|---|---|---|
+| Assamese | 32.0% | 72.0% |
+| Bengali | 48.0% | 92.0% |
+| Gujarati | 48.0% | 88.0% |
+| Hindi | 60.0% | 100.0% |
+| Kannada | 64.0% | 84.0% |
+| Malayalam | 52.0% | 92.0% |
+| Marathi | 44.0% | 96.0% |
+| Odia | 32.0% | 76.0% |
+| Punjabi | 32.0% | 88.0% |
+| Tamil | 36.0% | 96.0% |
+| Telugu | 56.0% | 88.0% |
+| Urdu | 48.0% | 84.0% |
+
+## Results: 211 held-out questions in English and Hinglish
 
 | Setup | Correct GST rate | Rate on items changed in 2026 | Correct HSN heading |
 |---|---|---|---|
-| Qwen3.5-2B (base), answering alone | 37.0% | 20.8% | 16.8% |
-| GST Saathi, answering alone | 40.3% | 8.3% | 21.6% |
+| Gemma 4 31B (hosted by Adaption), alone | 50.7% | 25.0% | 62.2% |
+| Qwen 3.5 397B (hosted by Adaption), alone | 51.2% | 25.0% | 86.5% |
+| Qwen3.5-2B (base), alone | 37.0% | 20.8% | 16.8% |
+| GST Saathi v2, alone | 40.3% | 8.3% | 21.6% |
 | Qwen3.5-2B (base) + 5 official entries | 99.1% | 100.0% | 78.9% |
-| **GST Saathi + 5 official entries (how the app uses it)** | 99.5% | 100.0% | 96.8% |
+| GST Saathi v2 + 5 official entries | 99.5% | 100.0% | 96.8% |
+| **GST Saathi v3 + 5 official entries (the app)** | 98.6% | 100.0% | 98.4% |
 
-- **A 2B model can't memorise 1,541 rates.** Answering alone, adaptation moves rate accuracy only from
-  37.0% to 40.3%; neither model is fit to answer alone.
-- **Grounded in the official entries, it is right 99.5% of the time**, against 37.0% for the
-  base model answering alone.
-- **What adaptation adds on top of the entries:** the right HSN heading is given 96.8% of the time vs
-  78.9% for the base model, because GST Saathi always answers in the full format (rate split, HSN,
-  entry, notification) it was trained on, while the base model often leaves the HSN out.
-- AutoScientist win rate vs the base model on its own evaluation: **90.5%** (v1: 80.8%).
+On English and Hinglish, v3 gets 98.6% of rates right (2 question(s) fewer than v2's
+99.5%) and the HSN heading 98.4% of the time (v2: 96.8%), while adding the 12 languages. HSN heading = the first 4 digits of the entry's
+HSN appear in the answer, over test items that have an HSN code. Every prediction is in `eval/`.
 
-HSN heading = the first 4 digits of the entry's HSN appear in the answer, over the 190 test items whose entry has an HSN code (24 items changed in 2026). Every prediction is in `eval/`.
+AutoScientist win rate vs the base model on its own held-out evaluation: v3 **78.2%**
+(v2 90.5%, v1 80.8%).
 
 ## How it was built
 
-1. **Ground truth.** The goods rate schedules of Notification 9/2025 (Schedules I to VI) and the exemptions of
-   Notification 10/2025 were parsed into a 1,541-entry table, then amended by Notifications 19/2025,
-   01/2026, 02/2026 and 03/2026. Every entry keeps its schedule, serial number, notification and start date.
-2. **Seed data.** Every seed answer is generated from that table, not by a model, so each label traces to a
-   notification entry (9,126 rows, up to 6 phrasings per entry, English and Hinglish).
-3. **Adaptive Data.** 2,000 seed rows were adapted with a **Blueprint** (exact answer format, never change a
-   rate, HSN or notification number, shopkeeper-style questions, no tax-evasion help) and 316 rows each were
-   **translated** into Hindi, Tamil, Bengali, Marathi, Telugu and Gujarati. Every adapted answer was then checked
-   against the table: it was kept only if its rate, HSN and the notification numbers it cites all match, and
-   otherwise replaced by the table answer (most English rewrites cited the pre-2025 Notification 1/2017 and were
-   replaced; their rewritten questions were kept). 2,799 Adaption rows are in the training set.
-4. **AutoScientist** trained the LoRA adapter on Qwen/Qwen3.5-2B (instruction SFT, LoRA r=16 on all
-   attention and MLP projections, 3 epochs, lr 2e-4). Run id: `18345fba-e1a2-4dec-affa-db51ad4b405c`.
-
-Training rows: 11,925 (English/Hinglish 10,035, Gujarati 316, Marathi 316, Tamil 316, Telugu 315, Bengali 314, Hindi 313).
-
-Versions: **v1** trained on 4,008 seed rows (win rate 80.8%); **v2** (this release) on
-11,925 rows including the Adaption data (win rate 90.5%).
+1. **Ground truth.** The goods rate schedules of Notification 9/2025 and the exemptions of Notification
+   10/2025 were parsed into a 1,541-entry table and amended by Notifications 19/2025, 01/2026, 02/2026
+   and 03/2026. Every entry keeps its schedule, serial number, notification and start date.
+2. **Seed data** generated from the table (each label traces to a notification entry).
+3. **Adaptive Data (v2).** 2,000 seed rows adapted with a Blueprint (answer format, never change a rate, HSN or
+   notification; shopkeeper-style questions) and 316 rows each translated into Hindi, Tamil, Bengali, Marathi,
+   Telugu and Gujarati. Every adapted answer was checked against the table and replaced if any rate, HSN or
+   cited notification differed.
+4. **Adaptive Data (v3).** The held-out test set was translated into 12 languages with Adaption's translate
+   (the multilingual benchmark above). 1,200 more training pairs in Kannada, Malayalam, Punjabi, Odia,
+   Assamese and Urdu were translated with Gemma 4 31B hosted by Adaption; a pair was kept only if every rate,
+   the HSN and the notification numbers survived translation (all 1,200 did).
+5. **Two tasks, trained the way the app runs them.** `rewrite`: question in any language → the goods as an
+   English search query (the query is the entry's own description, which finds the right entry for 99.7% of
+   the training questions). `grounded`: the 5 entries the search finds (always including the right one,
+   shuffled so the model reads them instead of trusting rank 1; 4% with no matching entry, where the answer
+   says so) + question → the verified answer in the question's language.
+   11,264 rows (grounded 7,674, rewrite 3,590; English/Hinglish 5,084, Marathi 632, Tamil 632, Gujarati 632, Telugu 630, Bengali 628, Hindi 626, Punjabi 400, Odia 400, Kannada 400, Assamese 400, Urdu 400, Malayalam 400).
+6. **AutoScientist** trained the LoRA on Qwen/Qwen3.5-2B (instruction SFT, r=16, 2 epochs, lr 2e-4).
+   Run id: `a8670588-c856-431b-9afb-c6e7a54105e1`.
 
 ## Use
 
+The app (https://github.com/Shaik-Althaf-Techazsure/gst-saathi) runs the full pipeline: rewrite (for Indian scripts) → search → answer → verify against
+the table. Both prompts are in `app/rag.py`; the model expects them as a single user turn:
+
 ```python
-import pandas as pd, torch
-from huggingface_hub import hf_hub_download
+REWRITE = 'Write the goods this GST question is about as a short English search query for the official rate table: the product name only, in English.\nQuestion: {q}'
+PROMPT = "You answer questions about the GST rate currently in force on goods in India. You are given the closest entries from the official rate notifications. Pick the entry that matches the goods in the question and answer only from it. Start your answer with one line in the form 'GST: <rate>% (CGST <x>% + SGST <x>% within a state; IGST <rate>% for inter-state supply)' or 'GST: Nil (exempt)', then give the HSN code, the entry and its source. If none of the entries matches, say so. Answer in the language of the question." + "\n\n" + entries + "\n\nQuestion: " + question
+# entries: "Official entries:\n[1] <description> | HSN: <hsn> | GST: <rate> | Schedule <s>, S. No. <n>,
+#          Notification No. <source>, in force from <date>\n[2] ..."   (5 lines, see app/rag.py format_entries)
+```
+
+```python
+import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
-
 tok = AutoTokenizer.from_pretrained("Qwen/Qwen3.5-2B")
-model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen3.5-2B", dtype=torch.bfloat16, device_map="auto")
-model = PeftModel.from_pretrained(model, "TechAZsure/gst-saathi-qwen3.5-2b")
-
-# The app finds the 5 closest entries with BM25 (app/rag.py in the GitHub repo); here one entry by hand.
-t = pd.read_csv(hf_hub_download("TechAZsure/gst-rates-india-2026", "rate_table.csv", repo_type="dataset"), dtype=str)
-e = t[t.entry_id == "02/2026/I/272A"].iloc[0]
-entries = (f"Official entries:\n[1] {e.description} | HSN: {e.hsn} | GST: {float(e.gst_rate):g}% | "
-           f"Schedule {e.schedule}, S. No. {e.sno}, Notification No. {e.source}, in force from {e.effective_from}")
-system = "You answer questions about the GST rate currently in force on goods in India. You are given the closest entries from the official rate notifications. Pick the entry that matches the goods in the question and answer only from it. Start your answer with one line in the form 'GST: <rate>% (CGST <x>% + SGST <x>% within a state; IGST <rate>% for inter-state supply)' or 'GST: Nil (exempt)', then give the HSN code, the entry and its source. If none of the entries matches, say so."
-msgs = [{"role": "system", "content": system},
-        {"role": "user", "content": entries + "\n\nQuestion: Retreaded tractor tyres pe GST kitna hai?"}]
+model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(
+    "Qwen/Qwen3.5-2B", dtype=torch.bfloat16, device_map="auto"), "TechAZsure/gst-saathi-qwen3.5-2b")
+msgs = [{"role": "user", "content": REWRITE.format(q="रीट्रेडेड ट्रैक्टर टायर पर अभी कितना GST है?")}]
 enc = tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt", return_dict=True,
                               enable_thinking=False).to(model.device)
-out = model.generate(**enc, max_new_tokens=160, do_sample=False)
-print(tok.decode(out[0][enc["input_ids"].shape[1]:], skip_special_tokens=True))
+out = model.generate(**enc, max_new_tokens=24, do_sample=False)
+print(tok.decode(out[0][enc["input_ids"].shape[1]:], skip_special_tokens=True))  # English search query
 ```
 
-The companion app (FastAPI + web UI, voice input in 7 languages) does the search, asks the model, then
-**verifies** the answer against the table, showing **Verified**, **Official table says X%** (the model is
-overruled) or **Could not verify**. Code, Dockerfile and tests: https://github.com/Shaik-Althaf-Techazsure/gst-saathi
-
-The adapter at the repo root is for `AutoModelForCausalLM` (text-only Qwen3.5). `multimodal_keys/` holds
-AutoScientist's original adapter, keyed for `Qwen3_5ForConditionalGeneration`. It runs in bf16 or 8-bit
-(about 3 GB of GPU memory).
-
-## Reproduce
-
-```bash
-python scripts/build_table.py data/raw/taxguru data/processed   # official table
-python scripts/build_dataset.py data/processed                   # seed train + held-out test
-python scripts/pipeline.py upload && python scripts/adapt_job.py HH:MM 2000 0.15  # Adaptive Data + translation
-python scripts/train_v2.py HH:MM v2b                             # verify Adaption rows, train with AutoScientist
-python scripts/remap_adapter.py ./checkpoint ./adapter            # AutoScientist keys -> text-only model
-python scripts/evaluate.py Qwen/Qwen3.5-2B ./adapter --8bit --rag --tag tuned_rag   # drop ./adapter for base,
-python scripts/evaluate.py Qwen/Qwen3.5-2B ./adapter --8bit --tag tuned              # drop --rag for "alone"
-```
+The adapter at the repo root is for `AutoModelForCausalLM` (text-only Qwen3.5); `multimodal_keys/` holds
+AutoScientist's original adapter for `Qwen3_5ForConditionalGeneration`. Runs in bf16 or 8-bit (about 3 GB of
+GPU memory). **v2** is kept on the `v2` branch of this repo.
 
 ## Limitations
 
-- Use it **with the official entries** (as the app does). Answering alone it is wrong more often than right.
-- Covers **goods** only (not services), central notifications as of 17 Dec 2026.
-- The app's search matches Latin-script text (English, Hinglish, Hindi words like isabgol or beej). Questions
-  typed in Indian scripts get a model answer but the search may not find entries, so the app marks them
-  "Could not verify".
-- The test questions are new phrasings of items in the table, so they measure recall of the current schedule,
-  not classification of goods the table does not list. Generic entries ("other goods of chapter X") are hard
-  to match from a product name; check borderline cases with a GST practitioner.
-- Not tax advice.
+- Use it **with the official entries** (as the app does); answering alone it is wrong more often than right.
+- Answers come in the user's script for Gujarati, Hindi, Marathi, Tamil, Telugu; for Assamese, Bengali, Kannada, Malayalam, Odia, Punjabi, Urdu they come in English, because those languages' training answers were in English.
+- Goods only (not services), central notifications as of 17 Dec 2026.
+- Multilingual results are on Adaption's machine translations of the test questions, 25 per language; real
+  questions from shopkeepers will be messier.
+- Generic entries ("other goods of chapter X") are hard to match from a product name; check borderline cases
+  with a GST practitioner. Not tax advice.
 
 ## Sources
 
 Notifications 9/2025, 10/2025, 19/2025-Central Tax (Rate) and 01/2026, 02/2026, 03/2026-Central Tax (Rate),
-Ministry of Finance, Government of India (text as published).
+Ministry of Finance, Government of India.
