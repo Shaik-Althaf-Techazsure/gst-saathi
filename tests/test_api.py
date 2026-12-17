@@ -93,3 +93,12 @@ def test_shared_hsn_does_not_verify_wrong_rate():
     # HSN 4012 covers retreaded tractor tyres (5% from 1 Nov 2026) and other retreaded tyres (18%)
     r = verify(table(), "Retreaded tractor tyres ka GST?", "GST: 18%\nHSN: 4012")
     assert r["status"] == "mismatch" and r["suggested_entry"]["gst_rate"] == 5.0
+
+
+def test_ground_answer_replaces_wrong_source():
+    from app.model import ground_answer
+    from app.rates import table
+    e = table().get("02/2026/I/272A")
+    ans = "GST: 5% (CGST 2.5% + SGST 2.5% within a state; IGST 5% for inter-state supply)\nHSN: 4012\nSource: Notification No. 9/2025-Central Tax (Rate), in force from 22 Sep 2025."
+    out = ground_answer(ans, e)
+    assert "02/2026-Central Tax (Rate)" in out and "9/2025" not in out and out.startswith("GST: 5%")

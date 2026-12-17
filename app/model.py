@@ -27,6 +27,7 @@ class Model:
         self.lock = threading.Lock()
         self.model_id = os.getenv("MODEL_ID") or None
         self.adapter_id = os.getenv("ADAPTER_ID") or None
+        self.grounded = os.getenv("GROUNDED", "1") != "0"
 
     @property
     def ready(self) -> bool:
@@ -56,7 +57,11 @@ class Model:
 
     def generate(self, question: str, max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "200"))) -> tuple[str, float]:
         import torch
-        msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
+        if self.grounded:  # give the model the closest official entries (see app/rag.py)
+            from .rag import SYSTEM_RAG, user_message
+            msgs = [{"role": "system", "content": SYSTEM_RAG}, {"role": "user", "content": user_message(question)}]
+        else:
+            msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
         try:
             text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
                                                 enable_thinking=False)
@@ -83,6 +88,18 @@ def parse_rate(text: str) -> float | None:
 def parse_hsn(text: str) -> str | None:
     m = re.search(r"HSN[^0-9\n]{0,15}(\d{4}(?:\s?\d{2}){0,2})", text, re.I)
     return re.sub(r"\s", "", m.group(1)) if m else None
+
+
+def ground_answer(answer: str | None, entry: dict | None) -> str | None:
+    """State the source from the official entry: the model sometimes cites the wrong notification."""
+    if not answer or not entry:
+        return answer
+    src = (f"Source: {entry['schedule_label']}, S. No. {entry['sno']}, Notification No. {entry['source']}, "
+           f"in force from {entry['effective_label']}.")
+    lines = [src if ln.strip().lower().startswith("source:") else ln for ln in answer.splitlines()]
+    if not any(ln.startswith("Source:") for ln in lines):
+        lines.insert(min(3, len(lines)), src)
+    return "\n".join(lines)
 
 
 def verify(rates: RateTable, question: str, answer: str | None) -> dict:

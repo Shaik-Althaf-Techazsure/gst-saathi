@@ -22,6 +22,10 @@ MODEL_REPO, DATA_REPO = f"{HF_USER}/gst-saathi-qwen3.5-2b", f"{HF_USER}/gst-rate
 KG_MODEL = f"{KG_USER}/gst-saathi/transformers/qwen3.5-2b-lora"
 KG_DATA = f"{KG_USER}/gst-rates-india-2026"
 SPACE_REPO = f"{HF_USER}/gst-saathi"
+VERSION = os.getenv("RELEASE_VERSION", "v2")
+TRAIN_FILE = os.getenv("TRAIN_FILE", "final_train_v2b.csv")
+EVAL_TAGS = ["base_2b_8bit", "tuned_v2_8bit", "base_2b_rag_8bit", "tuned_v2_rag_8bit",
+             "base_2b_bf16", "tuned_v1_bf16"]
 cmd = sys.argv[1]
 
 if cmd == "stage":
@@ -39,13 +43,14 @@ if cmd == "stage":
             shutil.copy2(orig / name, m / "multimodal_keys" / name)
     shutil.copy2(CARDS / "README.md", m / "README.md")
     (m / "eval").mkdir()
-    for f in (ROOT / "eval").glob("*_summary.json"):
-        shutil.copy2(f, m / "eval" / f.name)
+    for tag in EVAL_TAGS:  # the configurations reported in the card, with every prediction
+        for suffix in ("_summary.json", "_predictions.jsonl"):
+            shutil.copy2(ROOT / "eval" / f"{tag}{suffix}", m / "eval" / f"{tag}{suffix}")
     vis = ROOT / "docs/visualize"
     if vis.exists() and any(vis.iterdir()):
         shutil.copytree(vis, m / "visualize")
     shutil.copy2(ROOT / "data/processed/rate_table.csv", d / "rate_table.csv")
-    shutil.copy2(ROOT / "data/processed/final_train.csv", d / "train.csv")
+    shutil.copy2(ROOT / f"data/processed/{TRAIN_FILE}", d / "train.csv")
     shutil.copy2(ROOT / "data/processed/test.csv", d / "test.csv")
     shutil.copy2(CARDS / "DATASET_README.md", d / "README.md")
     for p in (m, d):
@@ -55,7 +60,8 @@ elif cmd == "hf":
     from huggingface_hub import HfApi
     api = HfApi(token=os.environ["HF_TOKEN"])
     api.create_repo(MODEL_REPO, private=True, exist_ok=True)
-    api.upload_folder(repo_id=MODEL_REPO, folder_path=REL / "model", commit_message="GST Saathi v1")
+    api.upload_folder(repo_id=MODEL_REPO, folder_path=REL / "model", commit_message=f"GST Saathi {VERSION}",
+                      delete_patterns=["eval/*"])
     api.create_repo(DATA_REPO, repo_type="dataset", private=True, exist_ok=True)
     api.upload_folder(repo_id=DATA_REPO, repo_type="dataset", folder_path=REL / "dataset",
                       commit_message="GST rates in force 17 Dec 2026 + training data")
@@ -64,7 +70,7 @@ elif cmd == "hf":
 elif cmd == "kaggle":
     import kagglehub
     kagglehub.model_upload(KG_MODEL, str(REL / "model"), license_name="Apache 2.0",
-                           version_notes="GST Saathi v1: Qwen3.5-2B LoRA adapted with Adaption")
+                           version_notes=f"GST Saathi {VERSION}: Qwen3.5-2B LoRA adapted with Adaption")
     kagglehub.dataset_upload(KG_DATA, str(REL / "dataset"),
                              version_notes="GST rates in force 17 Dec 2026 + training data")
     print("Kaggle:", f"https://www.kaggle.com/models/{KG_USER}/gst-saathi", f"https://www.kaggle.com/datasets/{KG_DATA}")

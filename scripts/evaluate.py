@@ -1,6 +1,6 @@
 """Score a model on the held-out GST test set.
 
-  .venv/bin/python -I scripts/evaluate.py BASE_MODEL_ID [ADAPTER_DIR] [--4bit|--8bit] [--cpu] [--limit N] [--tag NAME]
+  .venv/bin/python -I scripts/evaluate.py BASE_MODEL_ID [ADAPTER_DIR] [--4bit|--8bit] [--cpu] [--rag] [--limit N] [--tag NAME]
 
 Metrics: rate accuracy (first line's GST rate equals the notification rate),
 accuracy on entries changed in 2026, HSN accuracy, and format compliance.
@@ -26,6 +26,7 @@ ap.add_argument("--tag", default=None)
 ap.add_argument("--batch", type=int, default=8)
 ap.add_argument("--cpu", action="store_true")
 ap.add_argument("--max-new-tokens", type=int, default=160)
+ap.add_argument("--rag", action="store_true", help="give the model the top-5 official entries")
 a = ap.parse_args()
 
 SYSTEM = ("You answer questions about the GST rate currently in force on goods in India. "
@@ -53,8 +54,15 @@ if a.adapter:
 model.eval()
 
 
+if a.rag:
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from app.rag import SYSTEM_RAG, user_message
+
+
 def chat(p):
-    msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": p}]
+    msgs = ([{"role": "system", "content": SYSTEM_RAG}, {"role": "user", "content": user_message(p)}] if a.rag
+            else [{"role": "system", "content": SYSTEM}, {"role": "user", "content": p}])
     try:
         return tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
     except TypeError:
@@ -89,7 +97,7 @@ for i in range(0, len(test), a.batch):
 
 res = pd.DataFrame(outs)
 summary = dict(
-    model=a.model, adapter=a.adapter, n=len(res),
+    model=a.model, adapter=a.adapter, rag=a.rag, n=len(res),
     rate_accuracy=round(res.correct.mean(), 4),
     rate_accuracy_changed_2026=round(res[res.changed].correct.mean(), 4) if res.changed.any() else None,
     hsn_accuracy=round(res[res.hsn_ok | res.correct].hsn_ok.mean(), 4),

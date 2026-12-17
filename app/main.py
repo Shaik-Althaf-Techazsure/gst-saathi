@@ -23,7 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .calc import calculate
-from .model import Model, verify
+from .model import ground_answer, Model, verify
 from .rates import table
 
 STATIC = Path(__file__).parent / "static"
@@ -69,12 +69,12 @@ class CalcIn(BaseModel):
 @app.get("/health")
 def health():
     return {"ok": True, "model_loaded": MODEL.ready, "model": MODEL.model_id, "adapter": MODEL.adapter_id,
-            "model_error": MODEL.error, "entries": table().n}
+            "grounded": MODEL.grounded, "model_error": MODEL.error, "entries": table().n}
 
 
 @app.get("/api/meta")
 def meta():
-    return {**table().meta(), "model": {"loaded": MODEL.ready, "base": MODEL.model_id, "adapter": MODEL.adapter_id}}
+    return {**table().meta(), "model": {"loaded": MODEL.ready, "base": MODEL.model_id, "adapter": MODEL.adapter_id, "grounded": MODEL.grounded}}
 
 
 @app.post("/api/ask")
@@ -86,7 +86,8 @@ async def ask(body: AskIn, request: Request):
     if MODEL.ready:
         answer, secs = await run_in_threadpool(MODEL.generate, body.question)
     out = verify(table(), body.question, answer)
-    return {"question": body.question, "answer": answer, "seconds": round(secs, 2), **out}
+    shown = ground_answer(answer, out.get("verified_entry")) if out.get("status") == "verified" else answer
+    return {"question": body.question, "answer": shown, "model_answer": answer, "seconds": round(secs, 2), **out}
 
 
 @app.get("/api/rates")

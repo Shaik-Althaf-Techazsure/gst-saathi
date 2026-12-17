@@ -1,0 +1,19 @@
+{
+  "model": "models/Qwen3.5-2B",
+  "adapter": "models/adapter_v2_text",
+  "n": 211,
+  "rate_accuracy": 0.4028,
+  "rate_accuracy_changed_2026": 0.0833,
+  "hsn_accuracy": 0.3761,
+  "format_compliance": 1.0,
+  "by_rate": {
+    "0.0": 1.0,
+    "0.25": 0.0,
+    "1.5": 0.0,
+    "3.0": 0.0,
+    "5.0": 0.2344,
+    "18.0": 0.3375,
+    "40.0": 0.0
+  },
+  "seconds": 177
+}

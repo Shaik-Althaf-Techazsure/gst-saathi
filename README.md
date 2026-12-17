@@ -5,15 +5,35 @@ official notifications.** Built for the Adaption *Adaptive Intelligence Challeng
 
 India overhauled GST on 22 Sep 2025 (GST 2.0) and has kept changing it: tobacco and biris on 1 Feb 2026,
 drinks tariff codes on 1 May 2026, retreaded tractor tyres, seaweed fertilisers and psyllium seeds on
-1 Nov 2026. General models frozen before those dates answer with old rates. GST Saathi is a Qwen3.5-2B
-adapted to the current schedule with Adaption's Adaptive Data and AutoScientist, wrapped in an app that
-double-checks every answer against the official table.
+1 Nov 2026. General models frozen before those dates answer with old rates. GST Saathi finds the closest
+entries in the official rate table, has a Qwen3.5-2B adapted with Adaption's Adaptive Data and AutoScientist
+answer from them, then double-checks the answer against the table.
+
+- Model: [TechAZsure/gst-saathi-qwen3.5-2b](https://huggingface.co/TechAZsure/gst-saathi-qwen3.5-2b) ·
+  [Kaggle](https://www.kaggle.com/models/techazsure/gst-saathi)
+- Data: [TechAZsure/gst-rates-india-2026](https://huggingface.co/datasets/TechAZsure/gst-rates-india-2026) ·
+  [Kaggle](https://www.kaggle.com/datasets/techazsure/gst-rates-india-2026)
+
+## Results
+
+211 held-out questions, phrased differently from training, covering every rate and every 2026 change
+(8-bit, greedy). "+ entries" = the 5 official entries the app's search finds are in the prompt.
+
+| Setup | Correct GST rate | Changed in 2026 | Correct HSN heading |
+|---|---|---|---|
+| Qwen3.5-2B, answering alone | 37.0% | 20.8% | 16.8% |
+| GST Saathi, answering alone | 40.3% | 8.3% | 21.6% |
+| Qwen3.5-2B + entries | 99.1% | 100% | 78.9% |
+| **GST Saathi + entries (the app)** | **99.5%** | **100%** | **96.8%** |
+
+A 2B model can't memorise 1,541 rates, so the app never asks it to: grounding fixes the rate, and the
+adaptation makes it answer in the full format with the right HSN (96.8% vs 78.9%). Predictions are in `eval/`.
 
 ## What's in the app
 
 | Tab | What it does |
 |---|---|
-| **Ask** | Type or speak (7 Indian languages) a question like "Amul ghee pe GST kitna hai?". The model answers; the app verifies the rate against the official entry and shows **Verified**, **Official table says X%** (the model was overruled) or **Could not verify**. Copy or share on WhatsApp. |
+| **Ask** | Type or speak (7 Indian languages) a question like "Amul ghee pe GST kitna hai?". The app finds the 5 closest official entries, the model answers from them, and the app checks the rate against the matching entry: **Verified** (the source line is taken from the entry), **Official table says X%** (the model was overruled) or **Could not verify**. Copy, share on WhatsApp, or send the rate to the calculator. |
 | **Browse rates** | Search all 1,541 official entries by product or HSN, filter by rate or "changed in 2026". |
 | **What changed** | Timeline of every rate change since GST 2.0, by notification and date. |
 | **Calculator** | Taxable value, CGST/SGST or IGST and invoice total, before or including GST. |
@@ -22,10 +42,10 @@ double-checks every answer against the official table.
 
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
-# with the adapted model on a GPU (4-bit fits in 4 GB)
-MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_4BIT=1 \
+# adapted model on a small GPU (8-bit, about 3 GB); use DEVICE=cpu for bf16 on CPU
+MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_8BIT=1 \
   .venv/bin/python -m uvicorn app.main:app --port 8000
-# table-only mode (no model): omit MODEL_ID
+# table-only mode (no model): omit MODEL_ID. GROUNDED=0 makes the model answer without the entries.
 ```
 
 Docker (CPU): `docker build -t gst-saathi . && docker run -p 7860:7860 gst-saathi`
@@ -39,17 +59,21 @@ Interactive docs at `/docs`. Tests: `.venv/bin/python -m pytest tests`.
 1. `scripts/build_table.py`: parses Notifications 9/2025 (rate schedules) and 10/2025 (exemptions) and
    applies 19/2025, 01/2026, 02/2026 and 03/2026 into `data/processed/rate_table.csv` (1,541 entries, each
    with schedule, serial number, notification and start date).
-2. `scripts/build_dataset.py`: generates every training answer from the table (so each label traces to a
+2. `scripts/build_dataset.py`: generates every seed answer from the table (so each label traces to a
    notification) and a 211-question held-out test set phrased with different templates.
-3. `scripts/pipeline.py` / `scripts/adapt_job.py`: Adaption **Adaptive Data** with a **Blueprint** (answer
-   format, never change a rate/HSN/notification, shopkeeper-style Hinglish questions, no evasion help) and
-   translation into Hindi, Tamil, Bengali, Marathi, Telugu and Gujarati; every adapted answer is re-checked
-   against the table. **Visualize** was used to explore the rate distribution.
-4. **AutoScientist** trains a LoRA on Qwen/Qwen3.5-2B (`pipeline.py train`).
-5. `scripts/evaluate.py`: base vs adapted on the held-out set (rate accuracy, 2026-change accuracy, HSN).
-6. `scripts/make_card.py` + `scripts/publish.py`: model card and release to Hugging Face and Kaggle.
+3. `scripts/pipeline.py upload` + `scripts/adapt_job.py`: Adaption **Adaptive Data** with a **Blueprint**
+   (answer format, never change a rate/HSN/notification, shopkeeper-style Hinglish questions, no evasion help)
+   and translation into Hindi, Tamil, Bengali, Marathi, Telugu and Gujarati.
+4. `scripts/train_v2.py`: keeps an adapted answer only if its rate, HSN and cited notification numbers match
+   the table (otherwise the table answer is used with Adaption's question), then trains with
+   **AutoScientist** (LoRA on Qwen/Qwen3.5-2B; 11,925 rows, 2,799 of them from Adaption; win rate 90.5%).
+5. `scripts/remap_adapter.py`: AutoScientist trains Qwen3.5 as the multimodal model; this renames the LoRA
+   keys for `AutoModelForCausalLM` (otherwise PEFT silently loads none of them).
+6. `scripts/evaluate.py [--rag] [--8bit]`: base vs adapted, alone and with the entries.
+7. `scripts/make_card.py` + `scripts/publish.py`: model and dataset cards, release to Hugging Face and Kaggle.
 
 ## Limits
 
-Goods only, central notifications as of 17 Dec 2026. The right rate depends on exact description and HSN
+Goods only, central notifications as of 17 Dec 2026. The search matches Latin-script text, so questions typed
+in Indian scripts may get "Could not verify". The right rate depends on exact description and HSN
 classification; check borderline cases with a GST practitioner. Not tax advice.
