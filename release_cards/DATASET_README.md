@@ -17,7 +17,9 @@ size_categories: [10K<n<100K]
 - `test_messy.csv`: 205 of the English test questions rewritten by Adaption's Adaptive Data the way shopkeepers
   type them on WhatsApp (romanized Hinglish, typos, shorthand): `prompt`, `original_question`, `entry_id`, gold
   `gst_rate` and `hsn`.
+- `test_messy_native.csv`: 266 of the Indian-script questions the benchmark scores, rewritten by Adaptive Data the way people type on WhatsApp in their own script: `prompt`, `original_question`, `lang`, `entry_id`, gold `gst_rate` and `hsn`.
 - `train_v5.csv`: 24,834 v5 training rows (the released model; same columns as `train_v3.csv`).
+- `train_v6.csv`: v6 training rows (v5 + WhatsApp-style questions written by Adaptive Data; tried and not released, see the model card).
 - `train_v3.csv`: 11,264 v3 training rows (`task` = `rewrite` or `grounded`, `lang`).
 - `train.csv`: the v2 training rows (`src` = `seed` or `adaption`).
 

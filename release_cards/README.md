@@ -33,6 +33,22 @@ next to the base model and two large models, plus the official table, in your br
 |---|---|
 | ![Invoice audit](screenshots/invoices_6.png) | ![Dashboard](screenshots/dashboard.png) |
 
+### What the app does with it
+
+The model runs inside a GST workspace for small traders ([code](https://github.com/Shaik-Althaf-Techazsure/gst-saathi)), on a 4 GB laptop GPU:
+
+- **Ask Saathi** in 13 languages, typed or spoken. Every rate is checked against the official entry before it
+  is shown. A **Wrong?** button lets the user pick the right entry; each report becomes training rows in this
+  model's format, ready to send back to Adaptive Data and AutoScientist (`scripts/feedback_to_adaption.py`).
+- **Item import** from Tally or Excel: each product is matched to its entry and flagged when it carries a rate
+  that is no longer in force.
+- **Invoices** taxed at the rate in force on the invoice date, with an audit that catches over- and
+  under-charging after a rate change.
+- **GSTR-1** for a month, built from the invoices: B2B, B2CL, B2CS, the HSN summary split B2B/B2C, and the
+  documents table, as GST-portal JSON and CSV, with warnings for invoices that need a credit or debit note.
+- Runs as one Docker container: optional password sign-in, one-click SQLite backup, installable on a phone,
+  security headers, tests in CI.
+
 ## What v3 fixes
 
 The official rate table is in English. A question typed or spoken in Devanagari, Tamil, Bengali or any other
@@ -126,6 +142,15 @@ rates (v3: 88.7%) and 81.5% of HSN headings (v3: 77.2%); on English it fell to 9
 (v3: 99.1%). Over all 511 questions the two tied, so v3 stayed released; v5 then kept every English row.
 Predictions in `eval/v3/v4_8bit.jsonl`, AutoScientist run `4abde6d0-8c84-4ecd-b16c-9d2326510b7d`.
 
+Tried and not released: **v6** added 1,973 WhatsApp-style training rows: Adaptive Data rewrote 2,000
+English training questions (goods outside the test set) with the same Blueprint as the WhatsApp-style test, and each
+rewrite was answered from its official entry (AutoScientist run `22ebe781-c92b-461d-8092-bd0163ec021a`, win rate
+76.5%). On the held-out sets it got 12 Indian scripts 91.3% (v5 90.7%), English
+99.5% (v5 98.6%), WhatsApp-style in Hinglish 97.1% (v5 94.6%) and WhatsApp-style in Indian scripts
+87.2% (v5 88.7%). Over all 982 questions v6 fixes 23 of v5's answers and breaks 18 (sign test
+p = 0.53): no clear difference, and weaker on the Indian-script WhatsApp-style questions, so v5 stays released.
+Predictions in `eval/v3/v6_*.jsonl`, data in `train_v6.csv`.
+
 A Qwen3.5-4B run on the v3 data had a win rate of only 36.1% against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released.
 
 ## Results: 205 WhatsApp-style questions written with Adaptive Data
@@ -138,14 +163,51 @@ kept the product and became a third test set; the correct answer still comes fro
 
 | Setup | Correct GST rate | Correct HSN heading | Right entry found |
 |---|---|---|---|
-| Gemma 4 31B (hosted by Adaption), alone | 49.8% | 55.6% | – |
-| Qwen 3.5 397B (hosted by Adaption), alone | 46.8% | 73.9% | – |
-| Qwen3.5-2B base, same pipeline | 94.1% | 66.7% | 97.1% |
-| **GST Saathi v5** | **94.1%** | **93.3%** | 97.1% |
+| Gemma 4 31B (hosted by Adaption), alone | 48.8% | 55.6% | – |
+| Qwen 3.5 397B (hosted by Adaption), alone | 45.9% | 75.0% | – |
+| Qwen3.5-2B base, same pipeline | 94.1% | 67.2% | 97.1% |
+| **GST Saathi v5** | **94.6%** | **93.9%** | 97.1% |
 
 The spelling-tolerant search finds the right entry for nearly all of them, so the base model reading the same
-entries gets the rate too; adaptation adds the HSN code (66.7% → 93.3%). The large models,
+entries gets the rate too; adaptation adds the HSN code (67.2% → 93.9%). The large models,
 answering from memory, stay below half.
+
+### WhatsApp-style in Indian scripts: 266 questions
+
+The same Blueprint, written for the 12 languages ("keep the language and the script, write it like a real
+message"), rewrote the 300 Indian-script questions scored above. A rewrite was dropped when it was no longer in an
+Indian script, or when it added any number the original did not have or kept only some of its rate options
+(Adaptive Data sometimes answered the question instead of rewriting it). 266 remain, 19–24 per language
+(`test_messy_native.csv` in the dataset).
+
+| Setup | Correct GST rate | Correct HSN heading | Right entry found |
+|---|---|---|---|
+| Gemma 4 31B (hosted by Adaption), alone | 44.4% | 51.8% | – |
+| Qwen 3.5 397B (hosted by Adaption), alone | 47.7% | 68.4% | – |
+| Qwen3.5-2B base, same pipeline | 80.1% | 45.6% | 67.3% |
+| **GST Saathi v5** | **88.7%** | **76.3%** | 78.2% |
+
+### Adaption's own grade of the data it adapted
+
+Adaption grades its Adaptive Data jobs on a sample of 100 rows, before and after (out of 10):
+
+| Job | Grade before → after | Score before → after |
+|---|---|---|
+| Seed questions → Adaptive Data (v1/v2 training) | D → C | 4.0 → 5.3 |
+| English test questions → WhatsApp-style test set | D → C | 3.0 → 6.2 |
+| English training questions → WhatsApp-style training rows (v6) | D → C | 3.0 → 6.6 |
+
+The score rates the rows as a whole, the rewritten answers included. GST Saathi keeps only the rewritten
+questions and regenerates each answer from the official entry, because a rate has to come from the notification.
+
+### Search changes tried and kept off
+
+21 of v5's 31 wrong answers on the 511 test questions were search misses. Two fixes were measured first
+(details in [`eval/search_probes.md`](https://github.com/Shaik-Althaf-Techazsure/gst-saathi/blob/main/eval/search_probes.md)):
+multilingual-e5 embedding search (alone it finds the right entry for 46% of Indian-script questions; fused with
+keyword search 86.7% against 86.0%, but lower on English and WhatsApp-style), and three English queries per
+question by beam search (right entry 86.7% against 86.0%, right rate 90.0% against 90.7%). Neither paid for
+itself, so the app keeps one query and keyword search.
 
 ## How it was built
 
@@ -210,8 +272,9 @@ GPU memory). Earlier releases: **v3** on the `v3` branch and **v2** on the `v2` 
 - Use it **with the official entries** (as the app does); answering alone it is wrong more often than right.
 - v5: answers come in the user's script for Gujarati, Hindi, Marathi, Tamil, Telugu; for Assamese, Bengali, Kannada, Malayalam, Odia, Punjabi, Urdu they come in English, because those languages' training answers were in English.
 - Goods only (not services), central notifications as of 17 Dec 2026.
-- Multilingual results are on Adaption's machine translations of the test questions, 25 per language. The
-  WhatsApp-style set is romanized Hinglish; messy typing in Indian scripts is not measured yet.
+- Multilingual results are on Adaption's machine translations of the test questions, 25 per language, and the
+  WhatsApp-style Indian-script set on Adaptive Data's rewrites of those, about 22 per language: per-language
+  numbers are rough.
 - Generic entries ("other goods of chapter X") are hard to match from a product name; check borderline cases
   with a GST practitioner. Not tax advice.
 

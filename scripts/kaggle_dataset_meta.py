@@ -28,19 +28,23 @@ QA = {"prompt": "Question (training/test) or the model's full prompt (train_v3/v
       "changed": "True if the entry was amended in 2026", "split": "train or test", "src": "seed (generated from the table) or adaption (rewritten by Adaptive Data)",
       "lang": "Language code (en, hi, ta, ... or messy)", "task": "rewrite (Indian-script question -> English search query) or grounded (answer from 5 retrieved entries)",
       "question": "Question in an Indian script, translated by Adaption", "answer": "Reference answer (from the official entry)",
-      "english_question": "The English test question it was translated from", "original_question": "The English test question Adaptive Data rewrote"}
+      "english_question": "The English test question it was translated from",
+      "original_question": "The test question Adaptive Data rewrote (English in test_messy, Indian script in test_messy_native)"}
 FILES = {
     "rate_table.csv": ("The 1,541 goods entries in force on 17 Dec 2026: Notifications 9/2025 and 10/2025-Central Tax (Rate) as amended up to "
-                       "Notification 02/2026 (1 Nov 2026). One row per entry with its GST, CGST, SGST and IGST rates, HSN, source and 2026 changes.", RATE),
+                       "Notification 03/2026 (1 Nov 2026). One row per entry with its GST, CGST, SGST and IGST rates, HSN, source and 2026 changes.", RATE),
     "test.csv": ("211 held-out English/Hinglish questions (different templates from training) with the correct rate, HSN and entry.", QA),
     "test_multilingual.csv": ("2,529 held-out questions in 12 Indian scripts (as, bn, gu, hi, kn, ml, mr, or, pa, ta, te, ur), translated from test.csv "
                               "with Adaption; every translated answer was checked against the official entry.", QA),
     "test_messy.csv": ("205 WhatsApp-style questions (Hinglish, abbreviations, typos) that Adaption's Adaptive Data wrote from test.csv; the product "
                        "stays the same, answers come from the official entry.", QA),
+    "test_messy_native.csv": ("266 of the test_multilingual.csv questions scored by the benchmark, rewritten by Adaption's Adaptive Data the way "
+                              "people type on WhatsApp in their own language and script; rewrites that added a number or dropped rate "
+                              "options were removed. Answers come from the official entry.", QA),
     "train.csv": ("Seed and Adaptive Data training questions in English and Hinglish (v1/v2), each tied to an official entry.", QA),
     "train_v3.csv": ("Training rows of GST Saathi v3 in the model's own format: rewrite rows and grounded rows.", QA),
     "train_v5.csv": ("Training rows of GST Saathi v5 (v3 + v4's translations + all English rows).", QA),
-    "train_v6.csv": ("Training rows of GST Saathi v6: v5 + 1,973 WhatsApp-style questions written by Adaptive Data for goods outside the test set.", QA),
+    "train_v6.csv": ("Training rows of GST Saathi v6 (tried, not released: no clear gain over v5): v5 + 1,973 WhatsApp-style questions written by Adaptive Data for goods outside the test set.", QA),
 }
 
 
@@ -75,7 +79,7 @@ meta = {"id": SLUG, "title": "GST rates in India (goods), in force 17 Dec 2026",
         "keywords": ["india", "finance", "nlp", "multilingual", "government"],
         "expectedUpdateFrequency": "never",
         "userSpecifiedSources": "Central Board of Indirect Taxes and Customs (cbic-gst.gov.in): Notifications 9/2025 and 10/2025-Central Tax (Rate) "
-                                "and their 2026 amendments up to 02/2026. Questions translated and rewritten with Adaption (adaptionlabs.ai).",
+                                "and their amendments up to 03/2026. Questions translated and rewritten with Adaption (adaptionlabs.ai).",
         "data": data, "image": "dataset-cover.png"}
 cover(OUT / "dataset-cover.png")
 (OUT / "dataset-metadata.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))

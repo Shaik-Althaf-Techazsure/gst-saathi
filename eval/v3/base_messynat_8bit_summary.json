@@ -1,0 +1,90 @@
+{
+ "tag": "base_messynat_8bit",
+ "setup": "v3pipe",
+ "model": "models/Qwen3.5-2B",
+ "adapter": null,
+ "quant": "8bit",
+ "native": {
+  "n": 266,
+  "rate": 80.1,
+  "hsn": 45.6,
+  "retrieved": 67.3
+ },
+ "english": null,
+ "messy": null,
+ "by_lang": {
+  "as": {
+   "n": 22,
+   "rate": 72.7,
+   "hsn": 21.1,
+   "retrieved": 50.0
+  },
+  "bn": {
+   "n": 23,
+   "rate": 87.0,
+   "hsn": 66.7,
+   "retrieved": 69.6
+  },
+  "gu": {
+   "n": 22,
+   "rate": 81.8,
+   "hsn": 55.6,
+   "retrieved": 72.7
+  },
+  "hi": {
+   "n": 24,
+   "rate": 83.3,
+   "hsn": 66.7,
+   "retrieved": 79.2
+  },
+  "kn": {
+   "n": 22,
+   "rate": 81.8,
+   "hsn": 60.0,
+   "retrieved": 63.6
+  },
+  "ml": {
+   "n": 21,
+   "rate": 71.4,
+   "hsn": 35.3,
+   "retrieved": 66.7
+  },
+  "mr": {
+   "n": 21,
+   "rate": 81.0,
+   "hsn": 56.2,
+   "retrieved": 61.9
+  },
+  "or": {
+   "n": 23,
+   "rate": 87.0,
+   "hsn": 18.2,
+   "retrieved": 73.9
+  },
+  "pa": {
+   "n": 22,
+   "rate": 77.3,
+   "hsn": 38.1,
+   "retrieved": 68.2
+  },
+  "ta": {
+   "n": 24,
+   "rate": 62.5,
+   "hsn": 40.9,
+   "retrieved": 50.0
+  },
+  "te": {
+   "n": 23,
+   "rate": 87.0,
+   "hsn": 47.6,
+   "retrieved": 73.9
+  },
+  "ur": {
+   "n": 19,
+   "rate": 89.5,
+   "hsn": 50.0,
+   "retrieved": 78.9
+  }
+ },
+ "seconds": 891
+}

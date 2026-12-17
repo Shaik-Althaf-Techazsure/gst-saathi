@@ -1,0 +1,76 @@
+{
+ "tag": "frontier_gemma-4-31b-it_messynat",
+ "model": "gemma-4-31b-it",
+ "closed_book": true,
+ "native": {
+  "n": 266,
+  "rate": 44.4,
+  "hsn": 51.8
+ },
+ "english": null,
+ "messy": null,
+ "by_lang": {
+  "as": {
+   "n": 22,
+   "rate": 45.5,
+   "hsn": 36.8
+  },
+  "bn": {
+   "n": 23,
+   "rate": 43.5,
+   "hsn": 66.7
+  },
+  "gu": {
+   "n": 22,
+   "rate": 31.8,
+   "hsn": 55.6
+  },
+  "hi": {
+   "n": 24,
+   "rate": 20.8,
+   "hsn": 44.4
+  },
+  "kn": {
+   "n": 22,
+   "rate": 50.0,
+   "hsn": 45.0
+  },
+  "ml": {
+   "n": 21,
+   "rate": 42.9,
+   "hsn": 58.8
+  },
+  "mr": {
+   "n": 21,
+   "rate": 52.4,
+   "hsn": 56.2
+  },
+  "or": {
+   "n": 23,
+   "rate": 47.8,
+   "hsn": 68.2
+  },
+  "pa": {
+   "n": 22,
+   "rate": 68.2,
+   "hsn": 33.3
+  },
+  "ta": {
+   "n": 24,
+   "rate": 54.2,
+   "hsn": 54.5
+  },
+  "te": {
+   "n": 23,
+   "rate": 30.4,
+   "hsn": 57.1
+  },
+  "ur": {
+   "n": 19,
+   "rate": 47.4,
+   "hsn": 43.8
+  }
+ },
+ "unanswered": 0,
+ "seconds": 217
+}

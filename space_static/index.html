@@ -152,17 +152,19 @@ function pct(setKey, sys) { const s = B.sets.find(x => x.set === setKey); return
 
 function tiles() {
   const t = (v, l, f) => `<div class="card tile"><div class="v">${v}</div><div class="l">${l}</div><div class="f">${f}</div></div>`;
-  const en = pct('en', 'saathi'), na = pct('native', 'saathi'), me = pct('messy', 'saathi');
+  const en = pct('en', 'saathi'), na = pct('native', 'saathi'), me = pct('messy', 'saathi'), mn = pct('messynat', 'saathi');
   const big = ['gemma', 'qwen'].map(k => pct('native', k)).filter(Boolean).map(x => x.pct.toFixed(1) + '%').join(' / ');
   $('#tiles').innerHTML = t(en ? en.pct.toFixed(1) + '%' : '—', 'English / Hinglish', `${en ? en.n : ''} held-out questions`) +
     t(na ? na.pct.toFixed(1) + '%' : '—', '12 Indian scripts', `Gemma 4 31B / Qwen 3.5 397B alone: ${big}`) +
-    t(me ? me.pct.toFixed(1) + '%' : '—', 'WhatsApp-style questions', `${me ? me.n : ''} questions written with Adaptive Data`) +
+    t(me ? me.pct.toFixed(1) + '%' : '—', 'WhatsApp-style questions', mn
+      ? `${me ? me.n : ''} in Hinglish · ${mn.pct.toFixed(1)}% on ${mn.n} in Indian scripts, written with Adaptive Data`
+      : `${me ? me.n : ''} questions written with Adaptive Data`) +
     t(E.length.toLocaleString('en-IN'), 'official entries', 'every answer is checked against them');
 }
 
 function chart() {
   const sys = B.systems, sets = B.sets;
-  const W = 1040, left = 190, right = 60, barH = 14, gap = 2, groupGap = 26, top = 8;
+  const W = 1040, left = 222, right = 60, barH = 14, gap = 2, groupGap = 26, top = 8;
   const groupH = sys.length * (barH + gap) - gap;
   const H = top + sets.length * groupH + (sets.length - 1) * groupGap + 34;
   const x = v => left + (W - left - right) * v / 100;

@@ -102,6 +102,22 @@ def source() -> pd.DataFrame:
     return pd.concat([first, rest]).head(TRAIN_ROWS)[["prompt", "completion", "entry_id"]]
 
 
+def _nums(text, pct=False):
+    """Numbers in a text, with Indian-script digits read as digits; pct=True: only those followed by %."""
+    import unicodedata
+    t = "".join(str(unicodedata.digit(ch)) if ch.isdigit() else ch for ch in str(text))
+    return set(re.findall(r"(\d+(?:\.\d+)?)\s*%" if pct else r"\d+(?:\.\d+)?", t))
+
+
+def leaks(question, original):
+    """True when the rewrite added a number (a rate, HSN or notification the user never typed) or kept only some
+    of the original's rate options ("5% or 18%?" -> "GST is 5%")."""
+    if _nums(question) - _nums(original):
+        return True
+    p = _nums(question, True)
+    return bool(p) and p != _nums(original, True)
+
+
 def messy_q(row):
     """The rewritten question from Adaption's output: it sits before the answer in enhanced_completion."""
     p = row.get("enhanced_prompt")
@@ -115,6 +131,8 @@ def messy_q(row):
     if SPLIT == "native":
         from app.rag import non_latin
         if not non_latin(head):  # romanized or translated to English: not this set
+            return None
+        if "\n" in head or leaks(head, row.get("prompt", "")):
             return None
     return head
 
@@ -170,7 +188,8 @@ if CMD == "fetch":
 
 if CMD in ("fetch", "parse"):
     df = pd.read_csv(CFG["raw"])
-    src = pd.read_csv(CFG["src"]) if CFG["src"].exists() else source()
+    df = df.drop(columns=[c for c in ("lang", "gst_rate", "hsn", "english_question") if c in df])  # gold comes from src
+    src = source() if SPLIT == "native" or not CFG["src"].exists() else pd.read_csv(CFG["src"])
     df["messy"] = df.apply(messy_q, axis=1)
     df = df.dropna(subset=["messy"]).merge(src[["prompt", "completion", "entry_id"]].rename(columns={"completion": "answer"}),
                                           on=["prompt", "entry_id"])

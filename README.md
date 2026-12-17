@@ -18,7 +18,8 @@ Hinglish or 12 Indian languages in their own scripts.
   [Kaggle](https://www.kaggle.com/datasets/techazsure/gst-rates-india-2026)
 - Every benchmark answer, next to the base model and two large models: [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi)
   (Hugging Face Space, runs in the browser)
-- Rerun the benchmark on Kaggle's GPUs from the released files: [Kaggle notebook](https://www.kaggle.com/code/techazsure/gst-saathi-reproduce-the-benchmark)
+- Rerun the benchmark on Kaggle's GPUs from the released files: [Kaggle notebook](https://www.kaggle.com/code/techazsure/gst-saathi-reproduce-the-benchmark),
+  or all 3,211 test questions: [full benchmark](https://www.kaggle.com/code/techazsure/gst-saathi-full-benchmark-every-question)
 
 ![A Tamil question about retreaded tractor tyres: verified 5% from Notification 02/2026, with the rate line in Tamil](docs/screenshots/ask_tamil.png)
 
@@ -61,15 +62,32 @@ mechanical n chemical mix karke banta h uspe gst kitna lagega? bill me kya rate 
 
 | Setup | Correct GST rate | Correct HSN heading | Right entry found |
 |---|---|---|---|
-| Gemma 4 31B, answering alone | 49.8% | 55.6% | – |
-| Qwen 3.5 397B, answering alone | 46.8% | 73.9% | – |
-| Qwen3.5-2B base, same pipeline | 94.1% | 66.7% | 97.1% |
-| GST Saathi v3 | 93.7% | 94.4% | 97.1% |
-| **GST Saathi v5** | **94.1%** | **93.3%** | **97.1%** |
+| Gemma 4 31B, answering alone | 48.8% | 55.6% | – |
+| Qwen 3.5 397B, answering alone | 45.9% | 75.0% | – |
+| Qwen3.5-2B base, same pipeline | 94.1% | 67.2% | 97.1% |
+| GST Saathi v3 | 94.1% | 95.0% | 97.1% |
+| **GST Saathi v5** | **94.6%** | **93.9%** | **97.1%** |
 
 The spelling-tolerant search finds the right entry for 97% of these, so the base model reading the entries gets
-the rate too; the adaptation adds the HSN code (93.3% vs 66.7%). The large models, answering from memory, stay
+the rate too; the adaptation adds the HSN code (93.9% vs 67.2%). The large models, answering from memory, stay
 below 50%.
+
+**WhatsApp-style, in Indian scripts.** The same Blueprint, told to keep each question's language and script,
+rewrote the 300 Indian-script questions above. Rewrites that left the script, added a number the original did not
+have, or kept only some of its rate options were dropped (Adaptive Data sometimes answered instead of rewriting);
+266 remain, 19–24 per language (`data/processed/test_messy_native.csv`):
+
+| Setup | Correct GST rate | Correct HSN heading | Right entry found |
+|---|---|---|---|
+| Gemma 4 31B, answering alone | 44.4% | 51.8% | – |
+| Qwen 3.5 397B, answering alone | 47.7% | 68.4% | – |
+| Qwen3.5-2B base, same pipeline | 80.1% | 45.6% | 67.3% |
+| **GST Saathi v5** | **88.7%** | **76.3%** | **78.2%** |
+
+**Tried: v6.** v6 added 1,973 WhatsApp-style training rows written by Adaptive Data for goods outside the test
+set. Against v5 it got 91.3% vs 90.7% (12 Indian scripts), 99.5% vs 98.6% (English), 97.1% vs
+94.6% (WhatsApp-style Hinglish) and 87.2% vs 88.7% (WhatsApp-style in Indian scripts): over all four sets it fixes
+23 of v5's answers and breaks 18 (sign test p = 0.53), so v5 stays released.
 
 ## What's in the app
 
@@ -188,7 +206,11 @@ the goods as an English search query first, then answer from the entries found, 
     `c87cf72f-e596-44b1-a96f-8a2057513ce1`.
 13. `scripts/messy_test.py`: Adaptive Data rewrites the English test questions WhatsApp-style (the third test
     set). `scripts/make_explorer.py` builds the [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi);
-    `kaggle/make_notebook.py` the Kaggle notebook that reruns the benchmark.
+    `kaggle/make_notebook.py` the Kaggle notebook that reruns the benchmark. `scripts/messy_test.py launch native`
+    does the same for the Indian-script questions (the fourth set).
+14. Tried, not released: **v6**. `scripts/messy_test.py launch train` has Adaptive Data rewrite 2,000 English
+    training questions (goods outside the test set) WhatsApp-style; `scripts/build_v6.py` adds each as a `grounded`
+    row answered from the official entry (26,807 rows). AutoScientist run `22ebe781-c92b-461d-8092-bd0163ec021a`.
 
 ## Limits
 

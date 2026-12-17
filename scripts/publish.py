@@ -58,14 +58,15 @@ if cmd == "stage":
     shutil.copy2(ROOT / "data/processed/rate_table.csv", d / "rate_table.csv")
     shutil.copy2(ROOT / f"data/processed/{TRAIN_FILE}", d / "train.csv")
     shutil.copy2(ROOT / "data/processed/test.csv", d / "test.csv")
-    if (ROOT / "data/processed/test_messy.csv").exists():
-        shutil.copy2(ROOT / "data/processed/test_messy.csv", d / "test_messy.csv")
+    for f in ("test_messy.csv", "test_messy_native.csv"):
+        if (ROOT / "data/processed" / f).exists():
+            shutil.copy2(ROOT / "data/processed" / f, d / f)
     rel = os.getenv("REL", "v3")
     if (ROOT / f"data/processed/final_train_{rel}.csv").exists():
         import pandas as pd
         pd.read_csv(ROOT / f"data/processed/final_train_{rel}.csv").to_csv(d / f"train_{rel}.csv", index=False)
-        for older in ("v3", "v5"):  # earlier released training sets stay in the dataset
-            if rel != older and older < rel and (ROOT / f"data/processed/final_train_{older}.csv").exists():
+        for older in ("v3", "v5", "v6"):  # earlier releases' and tried runs' training sets stay in the dataset
+            if rel != older and (ROOT / f"data/processed/final_train_{older}.csv").exists():
                 pd.read_csv(ROOT / f"data/processed/final_train_{older}.csv").to_csv(d / f"train_{older}.csv", index=False)
         if rel == "v31":
             shutil.copy2(ROOT / "data/processed/answer_templates.json", d / "answer_templates.json")
@@ -97,14 +98,16 @@ elif cmd == "hf":
     api.create_repo(DATA_REPO, repo_type="dataset", private=True, exist_ok=True)
     api.upload_folder(repo_id=DATA_REPO, repo_type="dataset", folder_path=REL / "dataset",
                       commit_message="GST rates in force 17 Dec 2026 + training data")
-    print("HF (private):", f"https://huggingface.co/{MODEL_REPO}", f"https://huggingface.co/datasets/{DATA_REPO}")
+    print("HF:", f"https://huggingface.co/{MODEL_REPO}", f"https://huggingface.co/datasets/{DATA_REPO}")
 
 elif cmd == "kaggle":
     import kagglehub
     kagglehub.model_upload(KG_MODEL, str(REL / "model"), license_name="Apache 2.0",
-                           version_notes=f"GST Saathi {VERSION}: Qwen3.5-2B LoRA adapted with Adaption; questions in 13 languages")
+                           version_notes=os.getenv("KG_NOTES") or
+                           f"GST Saathi {VERSION}: Qwen3.5-2B LoRA adapted with Adaption; questions in 13 languages")
     kagglehub.dataset_upload(KG_DATA, str(REL / "dataset"),
-                             version_notes="GST rates in force 17 Dec 2026, 13-language benchmark, training data")
+                             version_notes=os.getenv("KG_DATA_NOTES") or
+                             "GST rates in force 17 Dec 2026, 13-language benchmark, training data")
     print("Kaggle:", f"https://www.kaggle.com/models/{KG_USER}/gst-saathi", f"https://www.kaggle.com/datasets/{KG_DATA}")
 
 elif cmd == "space":

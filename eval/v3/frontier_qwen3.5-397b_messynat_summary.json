@@ -1,0 +1,76 @@
+{
+ "tag": "frontier_qwen3.5-397b_messynat",
+ "model": "qwen3.5-397b",
+ "closed_book": true,
+ "native": {
+  "n": 266,
+  "rate": 47.7,
+  "hsn": 68.4
+ },
+ "english": null,
+ "messy": null,
+ "by_lang": {
+  "as": {
+   "n": 22,
+   "rate": 45.5,
+   "hsn": 68.4
+  },
+  "bn": {
+   "n": 23,
+   "rate": 47.8,
+   "hsn": 72.2
+  },
+  "gu": {
+   "n": 22,
+   "rate": 40.9,
+   "hsn": 77.8
+  },
+  "hi": {
+   "n": 24,
+   "rate": 33.3,
+   "hsn": 61.1
+  },
+  "kn": {
+   "n": 22,
+   "rate": 45.5,
+   "hsn": 50.0
+  },
+  "ml": {
+   "n": 21,
+   "rate": 38.1,
+   "hsn": 52.9
+  },
+  "mr": {
+   "n": 21,
+   "rate": 57.1,
+   "hsn": 75.0
+  },
+  "or": {
+   "n": 23,
+   "rate": 52.2,
+   "hsn": 77.3
+  },
+  "pa": {
+   "n": 22,
+   "rate": 63.6,
+   "hsn": 66.7
+  },
+  "ta": {
+   "n": 24,
+   "rate": 54.2,
+   "hsn": 77.3
+  },
+  "te": {
+   "n": 23,
+   "rate": 47.8,
+   "hsn": 57.1
+  },
+  "ur": {
+   "n": 19,
+   "rate": 47.4,
+   "hsn": 87.5
+  }
+ },
+ "unanswered": 0,
+ "seconds": 218
+}

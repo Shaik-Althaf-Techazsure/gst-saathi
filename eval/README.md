@@ -39,25 +39,49 @@ With the app's spelling-tolerant search (`app/rates.py`, `RateTable.fuzzy`; Engl
 | `v3f_8bit` | GST Saathi v3 (previous release; `v3` branch of the model repo) | 88.7% | 77.2% | 79.0% | 99.1% |
 | `v4_8bit` | v4 (+11,999 Adaption-translated questions, fewer English rows), not released | 89.7% | 81.5% | 82.3% | 97.6% |
 | `v5_8bit` | **GST Saathi v5 (released, as the app runs it)**: v4's translations + every English row | **90.7%** | **83.4%** | **86.0%** | 98.6% |
+| `v6_8bit` | v6 (v5 + 1,973 WhatsApp-style rows by Adaptive Data), not released | 91.3% | 84.6% | 87.0% | 99.5% |
 
 ## WhatsApp-style questions (`data/processed/test_messy.csv`)
 
 The 211 English test questions rewritten by Adaption's Adaptive Data the way shopkeepers type on WhatsApp
 (romanized Hinglish, typos, shorthand; `scripts/messy_test.py`); 205 kept the product. Gold answers come from
-the table. Same search, 8-bit, greedy.
+the table. Same search, 8-bit, greedy. On 18 Dec one rewrite was found to contain its own answer ("Q: … | A: GST:
+28% …"); the parser now drops anything after the question, that question was replaced by its clean rewrite, and
+every system was re-run (the earlier numbers were up to 1 point higher for the two large models).
 
 | Tag | Setup | Rate | HSN | Right entry found |
 |---|---|---|---|---|
-| `frontier_gemma-4-31b-it_messy` | Gemma 4 31B hosted by Adaption, closed-book | 49.8% | 55.6% | – |
-| `frontier_qwen3.5-397b_messy` | Qwen 3.5 397B hosted by Adaption, closed-book | 46.8% | 73.9% | – |
-| `base_messy_8bit` | base 2B, rewrite → search → answer | 94.1% | 66.7% | 97.1% |
-| `v3f_messy_8bit` | GST Saathi v3 | 93.7% | 94.4% | 97.1% |
-| `v5_messy_8bit` | **GST Saathi v5 (released)** | **94.1%** | 93.3% | 97.1% |
+| `frontier_gemma-4-31b-it_messy` | Gemma 4 31B hosted by Adaption, closed-book | 48.8% | 55.6% | – |
+| `frontier_qwen3.5-397b_messy` | Qwen 3.5 397B hosted by Adaption, closed-book | 45.9% | 75.0% | – |
+| `base_messy_8bit` | base 2B, rewrite → search → answer | 94.1% | 67.2% | 97.1% |
+| `v3f_messy_8bit` | GST Saathi v3 | 94.1% | 95.0% | 97.1% |
+| `v5_messy_8bit` | **GST Saathi v5 (released)** | **94.6%** | 93.9% | 97.1% |
+| `v6_messy_8bit` | v6, not released | 97.1% | 96.7% | 97.1% |
+
+## WhatsApp-style questions in Indian scripts (`data/processed/test_messy_native.csv`)
+
+The 300 Indian-script questions above, rewritten by Adaptive Data with a Blueprint that keeps each question's
+language and script (`scripts/messy_test.py launch native`). A rewrite was dropped when it was no longer in an
+Indian script, added any number the original did not have (digits in Indian scripts included), or kept only some
+of the original's rate options: Adaptive Data sometimes answered the question ("… GST 5% आहे.") instead of
+rewriting it. 266 of 300 remain, 19–24 per language.
+
+| Tag | Setup | Rate | HSN | Right entry found |
+|---|---|---|---|---|
+| `frontier_gemma-4-31b-it_messynat` | Gemma 4 31B hosted by Adaption, closed-book | 44.4% | 51.8% | – |
+| `frontier_qwen3.5-397b_messynat` | Qwen 3.5 397B hosted by Adaption, closed-book | 47.7% | 68.4% | – |
+| `base_messynat_8bit` | base 2B, rewrite → search → answer | 80.1% | 45.6% | 67.3% |
+| `v5_messynat_8bit` | **GST Saathi v5 (released)** | **88.7%** | **76.3%** | 78.2% |
+| `v6_messynat_8bit` | v6, not released | 87.2% | 75.4% | 76.7% |
+
+v6 vs v5 over the four sets (982 questions): v6 fixes 23 answers and breaks 18 (exact sign test p = 0.53).
 
 ## Rerun on Kaggle
 
 [`kaggle/notebook`](../kaggle/notebook) reruns the base model and the released adapter on the 300 + 211
-questions from the released files on Kaggle's T4 GPUs.
+questions from the released files on Kaggle's T4 GPUs. [`kaggle/notebook_full`](../kaggle/notebook_full)
+([on Kaggle](https://www.kaggle.com/code/techazsure/gst-saathi-full-benchmark-every-question)) runs every test
+question: all 2,529 in Indian scripts, the 211 English ones and both WhatsApp-style sets (3,211).
 
 | Run on Kaggle T4 | 12 Indian scripts: rate | HSN | right entry found | English/Hinglish: rate | Laptop (card) |
 |---|---|---|---|---|---|

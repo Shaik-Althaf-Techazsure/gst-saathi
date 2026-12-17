@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "7"
 TAG = sys.argv[2] if len(sys.argv) > 2 else "v3f_8bit"   # eval tag of the released adapter in its eval/v3
 FULL = len(sys.argv) > 3 and sys.argv[3] == "full"
-SLUG = "gst-saathi-full-benchmark" if FULL else "gst-saathi-reproduce-the-benchmark"
+SLUG = "gst-saathi-full-benchmark-every-question" if FULL else "gst-saathi-reproduce-the-benchmark"
 OUT = HERE / ("notebook_full" if FULL else "notebook")
 REPO = "https://github.com/Shaik-Althaf-Techazsure/gst-saathi"
 HF_MODEL = "https://huggingface.co/TechAZsure/gst-saathi-qwen3.5-2b"
@@ -31,12 +31,13 @@ def code(text):
 
 
 QSET = ("all 2,529 held-out questions in 12 Indian scripts (translated with Adaption), the 211 English/Hinglish ones, "
-        "and 205 WhatsApp-style questions written by Adaption's Adaptive Data" if FULL else
+        "and the WhatsApp-style questions written by Adaption's Adaptive Data (205 in Hinglish, 266 in Indian scripts)" if FULL else
         "300 held-out questions in 12 Indian scripts (25 per language, translated with Adaption) and 211 in English/Hinglish")
-RUNS_TEXT = ("""Four runs share the two T4 GPUs:
+RUNS_TEXT = ("""Six runs share the two T4 GPUs:
 
 * **Adapted** and **Base** on the 2,740 questions in 12 Indian scripts and English/Hinglish.
-* **Adapted** and **Base** on the 205 WhatsApp-style questions.
+* **Adapted** and **Base** on the 205 WhatsApp-style questions in Hinglish.
+* **Adapted** and **Base** on the 266 WhatsApp-style questions in Indian scripts.
 
 Base is the same Qwen3.5-2B with the same search pipeline, without the adapter.""" if FULL else """Two runs go side by side, one per T4 GPU:
 
@@ -90,7 +91,7 @@ print("code:   ", subprocess.run(["git", "-C", str(REPO), "log", "--oneline", "-
 md(f"""
 ## Run the evaluations
 
-Each run writes every prediction (`kaggle_adapted.jsonl`, `kaggle_base.jsonl`{", `kaggle_adapted_messy.jsonl`, `kaggle_base_messy.jsonl`" if FULL else ""}) and a summary to `/kaggle/working/eval`.
+Each run writes every prediction (`kaggle_adapted.jsonl`, `kaggle_base.jsonl`{", and `_messy` / `_messynat` for the WhatsApp-style sets" if FULL else ""}) and a summary to `/kaggle/working/eval`.
 This takes about {"three hours" if FULL else "half an hour"}.
 """)
 
@@ -99,15 +100,19 @@ OUT = Path("/kaggle/working/eval"); OUT.mkdir(exist_ok=True)
 n_gpu = len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.strip().splitlines())
 runs = {"adapted": ["v3pipe", BASE, str(ADAPTER)], "base": ["v3pipe", BASE]}
 FULL = __FULL__
-MESSY = next(iter(glob.glob("/kaggle/input/**/test_messy.csv", recursive=True)), None)
-if FULL and MESSY:
-    runs.update({"adapted_messy": runs["adapted"], "base_messy": runs["base"]})
+# WhatsApp-style sets in the dataset: suffix -> (file, the summary part its scores land in)
+EXTRA = {sfx: (f, part) for sfx, name, part in (("_messy", "test_messy.csv", "messy"), ("_messynat", "test_messy_native.csv", "native"))
+         if (f := next(iter(glob.glob(f"/kaggle/input/**/{name}", recursive=True)), None))}
+extra_of = lambda tag: next((x for x in EXTRA if tag.endswith(x)), None)
+if FULL:
+    for sfx in EXTRA:
+        runs.update({f"adapted{sfx}": runs["adapted"], f"base{sfx}": runs["base"]})
 procs, tries, t0 = {}, {}, time.time()
 
 def start(i, tag):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % max(n_gpu, 1)), PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True",
                TOKENIZERS_PARALLELISM="false")
-    which = ["--csv", MESSY] if tag.endswith("_messy") else ["--english", "--data", str(DATA)] + (["--per-lang", "0"] if FULL else [])
+    which = ["--csv", EXTRA[extra_of(tag)][0]] if extra_of(tag) else ["--english", "--data", str(DATA)] + (["--per-lang", "0"] if FULL else [])
     cmd = [sys.executable, "-I", str(REPO / "scripts/eval_v3.py"), *runs[tag], "--tag", f"kaggle_{tag}", *which, "--out", str(OUT)]
     tries[tag] = tries.get(tag, 0) + 1
     procs[tag] = subprocess.Popen(cmd, stdout=open(OUT / f"{tag}.log", "a"), stderr=subprocess.STDOUT, env=env)
@@ -134,8 +139,8 @@ for tag, p in procs.items():
     if p.returncode:
         print((OUT / f"{tag}.log").read_text()[-3000:])
 runs = {t: a for t, a in runs.items() if (OUT / f"kaggle_{t}_summary.json").exists()}  # report what finished
-messy = {t[:-6]: json.loads((OUT / f"kaggle_{t}_summary.json").read_text()) for t in runs if t.endswith("_messy")}
-runs = {t: a for t, a in runs.items() if not t.endswith("_messy")}
+extra = {(t[:-len(extra_of(t))], extra_of(t)): json.loads((OUT / f"kaggle_{t}_summary.json").read_text()) for t in runs if extra_of(t)}
+runs = {t: a for t, a in runs.items() if not extra_of(t)}
 """)
 
 md("""
@@ -164,8 +169,10 @@ for t in runs:
                  "right entry found %": pick(got[t], "native", "retrieved"),
                  "English/Hinglish: rate %": pick(got[t], "english", "rate"),
                  "(card) ": pick(card[t], "english", "rate"),
-                 **({"WhatsApp-style: rate %": pick(messy[t], "messy", "rate"), "WhatsApp-style: HSN %": pick(messy[t], "messy", "hsn")}
-                    if t in messy else {}),
+                 **({"WhatsApp-style: rate %": pick(extra[t, "_messy"], "messy", "rate"),
+                     "WhatsApp-style: HSN %": pick(extra[t, "_messy"], "messy", "hsn")} if (t, "_messy") in extra else {}),
+                 **({"WhatsApp-style, Indian scripts: rate %": pick(extra[t, "_messynat"], "native", "rate")}
+                    if (t, "_messynat") in extra else {}),
                  "minutes": round(got[t]["seconds"] / 60)})
 pd.DataFrame(rows).set_index("model").fillna("–")
 """)

@@ -1,5 +1,5 @@
 {
- "id": "techazsure/gst-saathi-full-benchmark",
+ "id": "techazsure/gst-saathi-full-benchmark-every-question",
  "title": "GST Saathi - full benchmark, every question",
  "code_file": "gst-saathi-reproduce.ipynb",
  "language": "python",
@@ -14,6 +14,6 @@
  "competition_sources": [],
  "kernel_sources": [],
  "model_sources": [
-  "techazsure/gst-saathi/transformers/qwen3.5-2b-lora/8"
+  "techazsure/gst-saathi/transformers/qwen3.5-2b-lora/9"
  ]
 }
