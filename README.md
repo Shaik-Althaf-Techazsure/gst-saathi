@@ -31,12 +31,19 @@ adaptation makes it answer in the full format with the right HSN (96.8% vs 78.9%
 
 ## What's in the app
 
-| Tab | What it does |
+GST Saathi is a GST workspace for a small trader: the adapted model answers questions, and every rate
+in the catalog and on every invoice is tied to an entry of the official notifications. It opens on a
+fictional demo business (Saathi Traders, Nashik) with customers, products and invoices; **Settings →
+Reset** restores it, and the business profile can be replaced with your own.
+
+| Page | What it does |
 |---|---|
-| **Ask** | Type or speak (7 Indian languages) a question like "Amul ghee pe GST kitna hai?". The app finds the 5 closest official entries, the model answers from them, and the app checks the rate against the matching entry: **Verified** (the source line is taken from the entry), **Official table says X%** (the model was overruled) or **Could not verify**. Copy, share on WhatsApp, or send the rate to the calculator. |
-| **Browse rates** | Search all 1,541 official entries by product or HSN, filter by rate or "changed in 2026". |
-| **What changed** | Timeline of every rate change since GST 2.0, by notification and date. |
-| **Calculator** | Taxable value, CGST/SGST or IGST and invoice total, before or including GST. |
+| **Dashboard** | Sales and GST collected this month (vs last month), outstanding receivables, a 6-month GST chart, sales by GST slab, and a **compliance center**: products whose saved rate no longer matches the law (one click to update), issued invoices that charged the wrong rate for their date (with the GST over- or undercharged), unlinked products, and the 2026 notifications that touch your catalog. |
+| **Ask Saathi** | Chat in English, Hinglish or by voice in 7 Indian languages. The app finds the 5 closest official entries, the model answers from them, and the app checks the rate against the matching entry: **Verified** (the source line is taken from the entry), **Corrected by the official table** or **Couldn't verify**. Add the item to your catalog, calculate, copy or share on WhatsApp. |
+| **Invoices** | GST tax invoices: the rate of each line comes from the product's official entry *as in force on the invoice date* (tyres sold on 31 Oct 2026 are 18%, on 1 Nov 5%), intra-state CGST + SGST or inter-state IGST from the customer's state, live totals, financial-year numbering, HSN summary, amount in words, print/PDF and WhatsApp. Issued invoices are audited against the law. |
+| **Customers** | GSTIN check (format and check digit) that fills in the state; billed and outstanding per customer. |
+| **Products** | Each product linked to its official entry (search by name or HSN); status *In sync*, *Rate changed* or *Not mapped*. |
+| **Rate explorer, What changed, Calculator** | All 1,541 entries with filters; the timeline of every change since GST 2.0, with your catalog's items highlighted; CGST/SGST/IGST split. |
 
 ## Run it
 
@@ -51,7 +58,10 @@ MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_8BIT=1
 Docker (CPU): `docker build -t gst-saathi . && docker run -p 7860:7860 gst-saathi`
 
 API: `POST /api/ask {"question"}`, `GET /api/rates?q=&rate=&changed=`, `GET /api/rates/{entry_id}`,
-`GET /api/changes`, `POST /api/calc {"amount","rate","inclusive","supply"}`, `GET /api/meta`, `GET /health`.
+`GET /api/changes`, `POST /api/calc {"amount","rate","inclusive","supply"}`, `GET /api/meta`, `GET /health`;
+workspace: `/api/dashboard`, `/api/business`, `/api/customers`, `/api/products` (+ `/{id}/sync`),
+`/api/invoices` (+ `/preview`), `/api/gstin/{gstin}`, `/api/search`, `/api/activity`, `/api/demo/reset`.
+The workspace is stored in SQLite at `$DATA_DIR/saathi.db` (default `data/app/`).
 Interactive docs at `/docs`. Tests: `.venv/bin/python -m pytest tests`.
 
 ## How the model was built

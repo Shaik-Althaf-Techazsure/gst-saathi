@@ -1,89 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="GST rates on goods in force in India, answered in your language and checked against the official notifications.">
-<title>GST Saathi</title>
-<link rel="stylesheet" href="/static/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GST Saathi · GST workspace</title>
+  <meta name="description" content="GST workspace for Indian businesses: verified GST rates, product catalog compliance, GST invoices and an AI assistant adapted to the rates in force.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f54eb'/%3E%3Ctext x='16' y='23' font-size='19' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="brand"><span class="logo" aria-hidden="true">₹</span><div><h1>GST Saathi</h1><p id="asof">GST rates on goods, as in force today</p></div></div>
-    <nav role="tablist" aria-label="Sections">
-      <button role="tab" aria-selected="true" data-tab="ask">Ask</button>
-      <button role="tab" aria-selected="false" data-tab="browse">Browse rates</button>
-      <button role="tab" aria-selected="false" data-tab="changes">What changed</button>
-      <button role="tab" aria-selected="false" data-tab="calc">Calculator</button>
-    </nav>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand"><div class="logo">₹</div><div><b>GST Saathi</b><span>GST workspace</span></div></div>
+    <div class="biz" id="bizCard"><span class="muted">Business</span><b id="bizName">…</b><span id="bizGstin" class="muted"></span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="sideFoot">Loading…</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="title"><div class="crumb" id="crumb">GST Saathi</div><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="search" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="globalSearch" type="search" placeholder="Search products, customers, invoices, GST entries…" autocomplete="off" aria-label="Search">
+        <kbd>/</kbd>
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+      <a class="btn" href="#/ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg><span>Ask Saathi</span></a>
+      <a class="btn primary" href="#/invoices/new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg><span>New invoice</span></a>
+    </header>
+    <main class="content" id="view" tabindex="-1"></main>
   </div>
-</header>
-
-<main class="wrap">
-  <!-- ASK -->
-  <section id="ask" role="tabpanel">
-    <form id="askForm" class="ask">
-      <label class="sr" for="q">Your question</label>
-      <input id="q" placeholder="e.g. Amul ghee pe GST kitna hai?" autocomplete="off" maxlength="500" required>
-      <select id="lang" aria-label="Voice language" title="Voice input language">
-        <option value="en-IN">English</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option>
-        <option value="bn-IN">বাংলা</option><option value="mr-IN">मराठी</option><option value="te-IN">తెలుగు</option>
-        <option value="gu-IN">ગુજરાતી</option>
-      </select>
-      <button type="button" id="mic" class="icon" aria-label="Speak your question" title="Speak">🎤</button>
-      <button id="askBtn" class="primary">Ask</button>
-    </form>
-    <div class="chips" id="examples">
-      <button class="chip">Retreaded tractor tyres ka GST?</button>
-      <button class="chip">GST on vacuum cleaners</button>
-      <button class="chip">Biris par ab kitna GST hai?</button>
-      <button class="chip">Isabgol ke beej pe GST?</button>
-      <button class="chip">பால் பவுடருக்கு GST எவ்வளவு?</button>
-      <button class="chip">HSN 8508 GST rate</button>
-    </div>
-    <div id="answer" aria-live="polite"></div>
-  </section>
-
-  <!-- BROWSE -->
-  <section id="browse" role="tabpanel" hidden>
-    <div class="filters">
-      <input id="bq" placeholder="Search product or HSN" autocomplete="off">
-      <div class="seg" id="rateSeg" role="group" aria-label="Filter by rate"></div>
-      <label class="toggle"><input type="checkbox" id="bchanged"> Changed in 2026</label>
-    </div>
-    <p class="muted" id="bcount"></p>
-    <div class="tablewrap"><table class="rates"><thead><tr><th>GST</th><th>HSN</th><th>Description</th><th>Source</th><th></th></tr></thead><tbody id="brows"></tbody></table></div>
-    <div class="pager"><button id="prev">Previous</button><button id="next">Next</button></div>
-  </section>
-
-  <!-- CHANGES -->
-  <section id="changes" role="tabpanel" hidden>
-    <p class="lede">General AI models trained before these dates still quote old rates. GST Saathi is adapted to all of them.</p>
-    <ol class="timeline" id="timeline"></ol>
-  </section>
-
-  <!-- CALCULATOR -->
-  <section id="calc" role="tabpanel" hidden>
-    <form id="calcForm" class="card calc">
-      <label>Amount (₹)<input id="camount" type="number" min="0.01" step="0.01" value="1000" required></label>
-      <label>GST rate
-        <select id="crate"><option>0</option><option>0.25</option><option>1.5</option><option>3</option><option selected>5</option><option>18</option><option>40</option></select>
-      </label>
-      <fieldset><legend>Amount is</legend>
-        <label><input type="radio" name="inc" value="0" checked> before GST</label>
-        <label><input type="radio" name="inc" value="1"> including GST</label></fieldset>
-      <fieldset><legend>Supply</legend>
-        <label><input type="radio" name="sup" value="intra" checked> Within state (CGST + SGST)</label>
-        <label><input type="radio" name="sup" value="inter"> Other state (IGST)</label></fieldset>
-      <button class="primary">Calculate</button>
-    </form>
-    <div id="calcOut"></div>
-  </section>
-
-  <p class="foot">Not tax advice. The rate depends on the exact description and HSN classification of your goods; check borderline cases with a GST practitioner.
-  Sources: Notifications 9/2025, 10/2025, 19/2025, 01/2026, 02/2026 and 03/2026-Central Tax (Rate). Built with <a href="https://adaptionlabs.ai" target="_blank" rel="noopener">Adaption</a> Adaptive Data and AutoScientist.</p>
-</main>
-<script src="/static/app.js"></script>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

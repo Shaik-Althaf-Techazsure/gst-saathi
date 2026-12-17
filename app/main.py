@@ -22,6 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import crm
 from .calc import calculate
 from .model import ground_answer, Model, verify
 from .rates import table
@@ -35,6 +36,7 @@ _hits: dict[str, deque] = defaultdict(deque)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     table()  # load + index the rate table once
+    crm.db()  # open the workspace database (seeds the demo business on first run)
     await run_in_threadpool(MODEL.load)
     yield
 
@@ -43,6 +45,16 @@ app = FastAPI(title="GST Saathi", version="1.0.0", lifespan=lifespan,
               description="GST rates on goods in force in India, answered by an adapted small model "
                           "and verified against the official notifications.")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(crm.router)
+
+
+@app.middleware("http")
+async def _revalidate_static(request: Request, call_next):
+    """Browsers revalidate the UI files (cheap 304s), so a new release shows up without a hard refresh."""
+    resp = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 
 def _rate_limited(ip: str) -> bool:
@@ -87,6 +99,10 @@ async def ask(body: AskIn, request: Request):
         answer, secs = await run_in_threadpool(MODEL.generate, body.question)
     out = verify(table(), body.question, answer)
     shown = ground_answer(answer, out.get("verified_entry")) if out.get("status") == "verified" else answer
+    try:
+        crm.log_activity(body.question, out, shown)
+    except Exception:  # the answer matters more than the log
+        pass
     return {"question": body.question, "answer": shown, "model_answer": answer, "seconds": round(secs, 2), **out}
 
 
@@ -116,7 +132,7 @@ def calc(body: CalcIn):
 
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.exception_handler(Exception)
