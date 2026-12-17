@@ -22,10 +22,15 @@ Adaption), with a 90.5% win rate over the base model. [VISUALIZE: one line on wh
 We measured honestly. A 2B model can't memorise 1,541 rates: answering alone, adaptation lifts accuracy only
 from 37.0% to 40.3%. So the app gives the model the 5 closest official entries. Grounded, GST Saathi is right
 on 99.5% of rates and 100% of the 2026 changes, and gives the right HSN 96.8% of the time against 78.9% for
-the grounded base model, because adaptation taught it the full answer format. The app (voice input in 7
-languages, browse, what-changed timeline, GST calculator) then verifies every answer against the table and
-overrules the model when it disagrees. It runs on a laptop GPU, and when the GST Council changes rates again,
-re-adapting takes an afternoon.
+the grounded base model, because adaptation taught it the full answer format. The app verifies every answer
+against the table and overrules the model when it disagrees.
+
+GST Saathi is built as a GST workspace for small traders, not just a chatbot. Products are linked to official
+entries, so when a notification changes a rate the dashboard flags the stale catalog price; GST invoices take each
+line's rate as in force on the invoice date (CGST + SGST or IGST from the customer's GSTIN state); issued
+invoices are audited, so a trader who kept charging 18% on retreaded tractor tyres after 1 Nov 2026 sees the
+overcharge and the notification that caused it. Ask Saathi (voice in 7 languages) adds items to the catalog in
+one click. It runs on a laptop GPU, and when the GST Council changes rates again, re-adapting takes an afternoon.
 
 ## Links
 - Hugging Face model: https://huggingface.co/TechAZsure/gst-saathi-qwen3.5-2b
