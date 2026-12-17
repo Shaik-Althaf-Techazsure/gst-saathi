@@ -28,7 +28,8 @@ and runs marked "+ English" also the 211 English/Hinglish questions. 8-bit, gree
 | `frontier_qwen3.5-397b` | Qwen 3.5 397B hosted by Adaption, closed-book | 45.0% | 77.2% | – | 51.2% |
 | `app_v2_8bit` | app before v3: v2 + search on the question as typed | 46.0% | 31.3% | 28.7% | – |
 | `base_v3pipe_8bit` | base 2B, rewrite → search → answer | 77.0% | 41.7% | 64.3% | – |
-| `v3_8bit` | GST Saathi v3, rewrite → search → answer (+ English) | 88.0% | 75.7% | 74.7% | 98.6% |
+| `v3_8bit` | GST Saathi v3 (released), rewrite → search → answer (+ English) | 88.0% | 75.7% | 74.7% | 98.6% |
+| `v31_8bit` | v3.1 (native answers generated from templates), not released | 84.7% | 74.1% | 73.7% | 98.1% |
 
 Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english]` and
 `scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.

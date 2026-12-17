@@ -32,6 +32,8 @@ first step: **write the goods as a short English search query**, then answer fro
 
 ## Results: 2,529 held-out questions in 12 Indian languages (new benchmark)
 
+![Correct GST rate on 300 questions in 12 Indian scripts](results.png)
+
 The 211 held-out test questions were translated into 12 languages with Adaption's translate
 (2,529 questions, released in the dataset). Scored on 25 per language (300 questions, same
 sample for every setup), 8-bit, greedy. "Right entry found" = the correct entry is among the 5 the model sees.
@@ -83,12 +85,19 @@ Correct rate by language (25 questions each):
 | GST Saathi v2 + 5 official entries | 99.5% | 100.0% | 96.8% |
 | **GST Saathi v3 + 5 official entries (the app)** | 98.6% | 100.0% | 98.4% |
 
-On English and Hinglish, v3 gets 98.6% of rates right (2 question(s) fewer than v2's
+On English and Hinglish, v3 gets 98.6% of rates right (2 questions fewer than v2's
 99.5%) and the HSN heading 98.4% of the time (v2: 96.8%), while adding the 12 languages. HSN heading = the first 4 digits of the entry's
 HSN appear in the answer, over test items that have an HSN code. Every prediction is in `eval/`.
 
 AutoScientist win rate vs the base model on its own held-out evaluation: v3 **78.2%**
 (v2 90.5%, v1 80.8%).
+
+Tried and not released: **v3.1** generated every native-script answer from the table with per-language templates
+(rate line and note in the user's script). Answers in the user's script rose from 33.3% to 43.0%, but
+correct rates fell to 84.7% (English 98.1%), so v3 stays the released model (predictions in `eval/v3/v31_8bit.jsonl`).
+AutoScientist run `8bb74eb5-4270-45aa-846b-610cb581c7c8`.
+
+A Qwen3.5-4B run on the v3 data had a win rate of only 36.1% against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released.
 
 ## How it was built
 
@@ -112,6 +121,7 @@ AutoScientist win rate vs the base model on its own held-out evaluation: v3 **78
    11,264 rows (grounded 7,674, rewrite 3,590; English/Hinglish 5,084, Marathi 632, Tamil 632, Gujarati 632, Telugu 630, Bengali 628, Hindi 626, Punjabi 400, Odia 400, Kannada 400, Assamese 400, Urdu 400, Malayalam 400).
 6. **AutoScientist** trained the LoRA on Qwen/Qwen3.5-2B (instruction SFT, r=16, 2 epochs, lr 2e-4).
    Run id: `a8670588-c856-431b-9afb-c6e7a54105e1`.
+   The same data on Qwen3.5-4B: run `1e6aa440-aeda-487e-8276-02df1157abf0`.
 
 ## Use
 
@@ -146,7 +156,7 @@ GPU memory). **v2** is kept on the `v2` branch of this repo.
 ## Limitations
 
 - Use it **with the official entries** (as the app does); answering alone it is wrong more often than right.
-- Answers come in the user's script for Gujarati, Hindi, Marathi, Tamil, Telugu; for Assamese, Bengali, Kannada, Malayalam, Odia, Punjabi, Urdu they come in English, because those languages' training answers were in English.
+- v3: answers come in the user's script for Gujarati, Hindi, Marathi, Tamil, Telugu; for Assamese, Bengali, Kannada, Malayalam, Odia, Punjabi, Urdu they come in English, because those languages' training answers were in English.
 - Goods only (not services), central notifications as of 17 Dec 2026.
 - Multilingual results are on Adaption's machine translations of the test questions, 25 per language; real
   questions from shopkeepers will be messier.

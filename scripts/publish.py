@@ -56,9 +56,12 @@ if cmd == "stage":
     shutil.copy2(ROOT / "data/processed/rate_table.csv", d / "rate_table.csv")
     shutil.copy2(ROOT / f"data/processed/{TRAIN_FILE}", d / "train.csv")
     shutil.copy2(ROOT / "data/processed/test.csv", d / "test.csv")
-    if (ROOT / "data/processed/final_train_v3.csv").exists():
+    rel = os.getenv("REL", "v3")
+    if (ROOT / f"data/processed/final_train_{rel}.csv").exists():
         import pandas as pd
-        pd.read_csv(ROOT / "data/processed/final_train_v3.csv").to_csv(d / "train_v3.csv", index=False)
+        pd.read_csv(ROOT / f"data/processed/final_train_{rel}.csv").to_csv(d / "train_v3.csv", index=False)
+        if rel == "v31":
+            shutil.copy2(ROOT / "data/processed/answer_templates.json", d / "answer_templates.json")
         test = pd.read_csv(ROOT / "data/processed/test.csv")
         nat = pd.read_csv(ROOT / "data/adaption/test_native.csv")
         orig = nat[nat.target_language_code == "original"].set_index("translation_join_id").original_prompt
