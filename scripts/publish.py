@@ -58,10 +58,14 @@ if cmd == "stage":
     shutil.copy2(ROOT / "data/processed/rate_table.csv", d / "rate_table.csv")
     shutil.copy2(ROOT / f"data/processed/{TRAIN_FILE}", d / "train.csv")
     shutil.copy2(ROOT / "data/processed/test.csv", d / "test.csv")
+    if (ROOT / "data/processed/test_messy.csv").exists():
+        shutil.copy2(ROOT / "data/processed/test_messy.csv", d / "test_messy.csv")
     rel = os.getenv("REL", "v3")
     if (ROOT / f"data/processed/final_train_{rel}.csv").exists():
         import pandas as pd
-        pd.read_csv(ROOT / f"data/processed/final_train_{rel}.csv").to_csv(d / "train_v3.csv", index=False)
+        pd.read_csv(ROOT / f"data/processed/final_train_{rel}.csv").to_csv(d / f"train_{rel}.csv", index=False)
+        if rel != "v3":
+            pd.read_csv(ROOT / "data/processed/final_train_v3.csv").to_csv(d / "train_v3.csv", index=False)
         if rel == "v31":
             shutil.copy2(ROOT / "data/processed/answer_templates.json", d / "answer_templates.json")
         test = pd.read_csv(ROOT / "data/processed/test.csv")
@@ -83,6 +87,8 @@ elif cmd == "hf":
     api.create_repo(MODEL_REPO, private=True, exist_ok=True)
     if VERSION == "v3" and "v2" not in [b.name for b in api.list_repo_refs(MODEL_REPO).branches]:
         api.create_branch(MODEL_REPO, branch="v2")  # keep the v2 release reachable
+    if VERSION == "v5" and "v3" not in [b.name for b in api.list_repo_refs(MODEL_REPO).branches]:
+        api.create_branch(MODEL_REPO, branch="v3")  # keep the v3 release reachable
     api.upload_folder(repo_id=MODEL_REPO, folder_path=REL / "model", commit_message=f"GST Saathi {VERSION}",
                       delete_patterns=["eval/*", "eval/v3/*"])
     api.create_repo(DATA_REPO, repo_type="dataset", private=True, exist_ok=True)

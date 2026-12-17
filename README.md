@@ -14,6 +14,9 @@ Hinglish or 12 Indian languages in their own scripts.
   [Kaggle](https://www.kaggle.com/models/techazsure/gst-saathi)
 - Data: [TechAZsure/gst-rates-india-2026](https://huggingface.co/datasets/TechAZsure/gst-rates-india-2026) ·
   [Kaggle](https://www.kaggle.com/datasets/techazsure/gst-rates-india-2026)
+- Every benchmark answer, next to the base model and two large models: [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi)
+  (Hugging Face Space, runs in the browser)
+- Rerun the benchmark on Kaggle's GPUs from the released files: [Kaggle notebook](https://www.kaggle.com/code/techazsure/gst-saathi-reproduce-the-benchmark)
 
 ![A Tamil question about retreaded tractor tyres: verified 5% from Notification 02/2026, with the rate line in Tamil](docs/screenshots/ask_tamil.png)
 
@@ -32,9 +35,10 @@ Hinglish or 12 Indian languages in their own scripts.
 A 2B model can't memorise 1,541 rates, so the app never asks it to: grounding fixes the rate, and the
 adaptation makes it answer in the full format with the right HSN (96.8% vs 78.9%). Predictions are in `eval/`.
 
-**v3, questions in Indian scripts.** The table is in English, so a question typed in Devanagari, Tamil, Bengali
-and so on finds its entry only 29% of the time. v3 writes an English search query first, then answers from what
-it finds. On 300 held-out questions in 12 languages (translated with Adaption, 25 per language):
+**Questions in Indian scripts (v3, v5).** The table is in English, so a question typed in Devanagari, Tamil,
+Bengali and so on finds its entry only 29% of the time. Since v3 the model writes an English search query first,
+then answers from what it finds; v5 adds 11,999 more training questions translated into the 12 languages with
+Adaption. On 300 held-out questions in 12 languages (translated with Adaption, 25 per language):
 
 | Setup | Correct GST rate | Correct HSN heading | Right entry found |
 |---|---|---|---|
@@ -42,10 +46,28 @@ it finds. On 300 held-out questions in 12 languages (translated with Adaption, 2
 | Qwen 3.5 397B (hosted by Adaption), answering alone | 45.0% | 77.2% | – |
 | App before v3 (v2, search on the question as typed) | 46.0% | 31.3% | 28.7% |
 | Qwen3.5-2B base, same rewrite → search → answer pipeline | 81.0% | 45.9% | 70.3% |
-| **GST Saathi v3 (the app)** | **88.7%** | **77.2%** | **79.0%** |
+| GST Saathi v3 (previous release) | 88.7% | 77.2% | 79.0% |
+| **GST Saathi v5 (the app)** | **90.7%** | **83.4%** | **86.0%** |
 
-On the English questions v3 gets 99.1% of rates and 98.4% of HSN headings. Both 2B rows use the app's
+On the English questions v5 gets 98.6% of rates (v3: 99.1%, one question more) and 98.4% of HSN headings. Both 2B rows use the app's
 spelling-tolerant search. Details in `eval/README.md`.
+
+**WhatsApp-style questions.** Adaption's Adaptive Data rewrote the 211 held-out English questions the way
+shopkeepers type them, under a Blueprint: romanized Hinglish, typos, shorthand ("bhai wood pulp jo
+mechanical n chemical mix karke banta h uspe gst kitna lagega? bill me kya rate dalu pls batao"). 205 rewrites kept the product; the official answer is unchanged
+(`data/processed/test_messy.csv`, `scripts/messy_test.py`):
+
+| Setup | Correct GST rate | Correct HSN heading | Right entry found |
+|---|---|---|---|
+| Gemma 4 31B, answering alone | 49.8% | 55.6% | – |
+| Qwen 3.5 397B, answering alone | 46.8% | 73.9% | – |
+| Qwen3.5-2B base, same pipeline | 94.1% | 66.7% | 97.1% |
+| GST Saathi v3 | 93.7% | 94.4% | 97.1% |
+| **GST Saathi v5** | **94.1%** | **93.3%** | **97.1%** |
+
+The spelling-tolerant search finds the right entry for 97% of these, so the base model reading the entries gets
+the rate too; the adaptation adds the HSN code (93.3% vs 66.7%). The large models, answering from memory, stay
+below 50%.
 
 ## What's in the app
 
@@ -54,6 +76,8 @@ spelling-tolerant search. Details in `eval/README.md`.
 | ![Rate audit on an invoice that charged 18% after the tyre rate fell to 5%](docs/screenshots/invoices_6.png) | ![Dashboard with sales, GST collected and the compliance center](docs/screenshots/dashboard.png) |
 | **Products linked to official entries** | **What changed since GST 2.0** |
 | ![Products page with in-sync and rate-changed statuses](docs/screenshots/products.png) | ![Timeline of 2026 notifications](docs/screenshots/changes.png) |
+
+![Importing an item list: 16 items checked against the law, 12 carry the wrong rate today](docs/screenshots/import.png)
 
 GST Saathi is a GST workspace for a small trader: the adapted model answers questions, and every rate
 in the catalog and on every invoice is tied to an entry of the official notifications. It opens on a
@@ -67,23 +91,26 @@ Reset** restores it, and the business profile can be replaced with your own.
 | **Invoices** | GST tax invoices: the rate of each line comes from the product's official entry *as in force on the invoice date* (tyres sold on 31 Oct 2026 are 18%, on 1 Nov 5%), intra-state CGST + SGST or inter-state IGST from the customer's state, live totals, financial-year numbering, HSN summary, amount in words, print/PDF and WhatsApp. Issued invoices are audited against the law. |
 | **Customers** | GSTIN check (format and check digit) that fills in the state; billed and outstanding per customer. |
 | **Products** | Each product linked to its official entry (search by name or HSN); status *In sync*, *Rate changed* or *Not mapped*. |
+| **Import items** | Paste or upload the item list from Tally, Vyapar, Busy or Excel (CSV; columns recognised by name). Every item is linked to its official entry (the item's HSN decides the heading, the name the entry within it; sizes are ignored; entries that exclude the item, like "Cheese, other than paneer", are pushed down), and its current GST rate is compared with the law: wrong rates are flagged with the GST over- or undercharged per unit. Import the checked items in one click. |
 | **Rate explorer, What changed, Calculator** | All 1,541 entries with filters; the timeline of every change since GST 2.0, with your catalog's items highlighted; CGST/SGST/IGST split. |
 
 ## Run it
 
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
-# adapted model on a small GPU (8-bit, about 3 GB); use DEVICE=cpu for bf16 on CPU
+# adapted model on a small GPU (8-bit, about 3 GB)
 MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_8BIT=1 \
   .venv/bin/python -m uvicorn app.main:app --port 8000
 # table-only mode (no model): omit MODEL_ID. GROUNDED=0 makes the model answer without the entries.
+# CPU: DEVICE=cpu MERGE_LORA=1 ANSWER_MODE=short (float32, adapter merged, generation stops after the HSN line;
+# about 20-40 s an answer on 2 cores; the source line comes from the official entry)
 ```
 
 Docker (CPU): `docker build -t gst-saathi . && docker run -p 7860:7860 gst-saathi`
 
 API: `POST /api/ask {"question"}`, `GET /api/rates?q=&rate=&changed=`, `GET /api/rates/{entry_id}`,
 `GET /api/changes`, `POST /api/calc {"amount","rate","inclusive","supply"}`, `GET /api/meta`, `GET /health`;
-workspace: `/api/dashboard`, `/api/business`, `/api/customers`, `/api/products` (+ `/{id}/sync`),
+workspace: `/api/dashboard`, `/api/business`, `/api/customers`, `/api/products` (+ `/{id}/sync`, `/import/check`, `/import`),
 `/api/invoices` (+ `/preview`), `/api/gstin/{gstin}`, `/api/search`, `/api/activity`, `/api/demo/reset`.
 The workspace is stored in SQLite at `$DATA_DIR/saathi.db` (default `data/app/`).
 Interactive docs at `/docs`. Tests: `.venv/bin/python -m pytest tests`.
@@ -121,6 +148,13 @@ the goods as an English search query first, then answer from the entries found, 
     downloads, unpacks and remaps it.
 11. `scripts/eval_v3.py` (app before v3, base model and v3 on the same 300 multilingual + 211 English
     questions) and `scripts/eval_frontier.py` (Gemma 4 31B and Qwen 3.5 397B hosted by Adaption, closed-book).
+12. **v5**: Adaption **translate** turned 1,000 more training questions into all 12 languages (11,999
+    questions, 120 credits); `scripts/build_v4.py` (`OUTV=v5`) adds them to v3's data as `rewrite` rows and 150
+    per language as `grounded` rows, keeping every English row (24,834 rows). AutoScientist run
+    `c87cf72f-e596-44b1-a96f-8a2057513ce1`.
+13. `scripts/messy_test.py`: Adaptive Data rewrites the English test questions WhatsApp-style (the third test
+    set). `scripts/make_explorer.py` builds the [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi);
+    `kaggle/make_notebook.py` the Kaggle notebook that reruns the benchmark.
 
 ## Limits
 

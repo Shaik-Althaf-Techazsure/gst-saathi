@@ -17,11 +17,11 @@ from app.rates import table  # noqa: E402
 EV = ROOT / "eval/v3"
 OUT = ROOT / "space_static/data"
 OUT.mkdir(parents=True, exist_ok=True)
-REL = __import__("os").getenv("REL_TAG", "v3f")  # released adapter's eval tag
+REL = __import__("os").getenv("REL_TAG", "v5")  # released adapter's eval tag
 
 SYSTEMS = [  # key, label, files for the main benchmark and the messy set
-    ("saathi", "GST Saathi (adapted with Adaption)", [f"{REL}_8bit", f"{REL}_messy_8bit"]),
-    ("base", "Base Qwen3.5-2B, same pipeline", ["base_v3pipe_f_8bit", "base_messy_8bit", "kaggle_base"]),
+    ("saathi", f"GST Saathi {'v3' if REL == 'v3f' else REL} (adapted with Adaption)", [f"{REL}_8bit", f"{REL}_messy_8bit"]),
+    ("base", "Base Qwen3.5-2B, same pipeline", ["base_v3pipe_f_8bit", "base_messy_8bit"]),
     ("gemma", "Gemma 4 31B, answering alone", ["frontier_gemma-4-31b-it", "frontier_gemma-4-31b-it_messy"]),
     ("qwen", "Qwen 3.5 397B, answering alone", ["frontier_qwen3.5-397b", "frontier_qwen3.5-397b_messy"]),
 ]

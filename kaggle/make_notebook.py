@@ -11,6 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "notebook"
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "7"
+TAG = sys.argv[2] if len(sys.argv) > 2 else "v3f_8bit"   # eval tag of the released adapter in its eval/v3
 REPO = "https://github.com/Shaik-Althaf-Techazsure/gst-saathi"
 HF_MODEL = "https://huggingface.co/TechAZsure/gst-saathi-qwen3.5-2b"
 HF_DATA = "https://huggingface.co/datasets/TechAZsure/gst-rates-india-2026"
@@ -19,11 +20,11 @@ cells = []
 
 
 def md(text):
-    cells.append({"cell_type": "markdown", "metadata": {}, "source": text.strip("\n")})
+    cells.append({"cell_type": "markdown", "metadata": {}, "source": text.strip("\n").replace("__TAG__", TAG)})
 
 
 def code(text):
-    cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": text.strip("\n")})
+    cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": text.strip("\n").replace("__TAG__", TAG)})
 
 
 md(f"""
@@ -127,7 +128,7 @@ The card's numbers were measured on a 4 GB laptop GPU. Small differences between
 
 code("""
 import pandas as pd
-card = {"adapted": json.loads((ADAPTER / "eval/v3/v3f_8bit_summary.json").read_text()),
+card = {"adapted": json.loads((ADAPTER / "eval/v3/__TAG___summary.json").read_text()),
         "base": json.loads((ADAPTER / "eval/v3/base_v3pipe_f_8bit_summary.json").read_text())}
 got = {t: json.loads((OUT / f"kaggle_{t}_summary.json").read_text()) for t in runs}
 

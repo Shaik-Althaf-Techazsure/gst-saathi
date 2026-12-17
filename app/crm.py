@@ -702,7 +702,8 @@ def dashboard():
         "unmapped": [{"id": p["id"], "name": p["name"]} for p in products if p["compliance"] == "unmapped"],
         "law_updates": law, "catalog_entries": sorted(entry_ids),
         "recent_invoices": list_invoices(limit=6),
-        "recent_activity": q("SELECT * FROM activity ORDER BY id DESC LIMIT 6"),
+        "recent_activity": q("SELECT * FROM activity WHERE id IN (SELECT MAX(id) FROM activity "
+                             "GROUP BY lower(trim(question))) ORDER BY id DESC LIMIT 6"),
     }
 
 

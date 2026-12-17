@@ -76,7 +76,7 @@ function impact(r, e) {
   return `<div class="small" style="color:${over ? 'var(--bad)' : 'var(--warn)'}">${over ? 'Overcharging customers' : 'Undercharging: GST due from you'}${per ? ` · ${inr(Math.abs(per))} per ${esc(r.unit || 'unit')}` : ''}</div>`;
 }
 
-export async function render(view, {ctx}) {
+export async function render(view, {ctx, params}) {
   ctx.title('Import items', 'Products');
   view.innerHTML = `<div class="page-head"><div><h1>Import your item list</h1><p>Paste or upload the item list from Tally, Vyapar, Busy or Excel. GST Saathi links every item to its entry in the official rate notifications and shows which items carry the wrong GST rate today.</p></div>
     <div class="actions"><a class="btn" href="#/products">Back to products</a></div></div>
@@ -100,6 +100,7 @@ export async function render(view, {ctx}) {
     catch (e) { toast(e.message, 'bad'); }
     finally { $('#check').disabled = false; }
   };
+  if (params?.get('sample')) { ta.value = SAMPLE; showParsed(); $('#check').click(); }
 }
 
 function showResult(res, ctx) {

@@ -20,6 +20,7 @@ LABEL = {"frontier_gemma-4-31b-it": "Gemma 4 31B, alone",
          "base_v3pipe_f_8bit": "Qwen3.5-2B base + v3 pipeline",
          "v4_8bit": "GST Saathi v4 (2B)",
          "v31_8bit": "GST Saathi v3.1 (2B)",
+         "v5_8bit": "GST Saathi v5 (2B)",
          "v3_4b_4bit": "GST Saathi v3 on 4B (4-bit)"}
 out, tags = Path(sys.argv[1]), sys.argv[2:]
 vals = [json.loads((ROOT / f"eval/v3/{t}_summary.json").read_text())["native"]["rate"] for t in tags]

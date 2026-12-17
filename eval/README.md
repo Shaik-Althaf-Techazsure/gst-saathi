@@ -36,8 +36,30 @@ With the app's spelling-tolerant search (`app/rates.py`, `RateTable.fuzzy`; Engl
 | Tag | Setup | Native rate | Native HSN | Right entry found | English rate |
 |---|---|---|---|---|---|
 | `base_v3pipe_f_8bit` | base 2B, rewrite → search → answer | 81.0% | 45.9% | 70.3% | – |
-| `v3f_8bit` | GST Saathi v3 (released, as the app runs it) | 88.7% | 77.2% | 79.0% | 99.1% |
+| `v3f_8bit` | GST Saathi v3 (previous release; `v3` branch of the model repo) | 88.7% | 77.2% | 79.0% | 99.1% |
 | `v4_8bit` | v4 (+11,999 Adaption-translated questions, fewer English rows), not released | 89.7% | 81.5% | 82.3% | 97.6% |
+| `v5_8bit` | **GST Saathi v5 (released, as the app runs it)**: v4's translations + every English row | **90.7%** | **83.4%** | **86.0%** | 98.6% |
 
-Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english]` and
+## WhatsApp-style questions (`data/processed/test_messy.csv`)
+
+The 211 English test questions rewritten by Adaption's Adaptive Data the way shopkeepers type on WhatsApp
+(romanized Hinglish, typos, shorthand; `scripts/messy_test.py`); 205 kept the product. Gold answers come from
+the table. Same search, 8-bit, greedy.
+
+| Tag | Setup | Rate | HSN | Right entry found |
+|---|---|---|---|---|
+| `frontier_gemma-4-31b-it_messy` | Gemma 4 31B hosted by Adaption, closed-book | 49.8% | 55.6% | – |
+| `frontier_qwen3.5-397b_messy` | Qwen 3.5 397B hosted by Adaption, closed-book | 46.8% | 73.9% | – |
+| `base_messy_8bit` | base 2B, rewrite → search → answer | 94.1% | 66.7% | 97.1% |
+| `v3f_messy_8bit` | GST Saathi v3 | 93.7% | 94.4% | 97.1% |
+| `v5_messy_8bit` | **GST Saathi v5 (released)** | **94.1%** | 93.3% | 97.1% |
+
+## Rerun on Kaggle
+
+[`kaggle/notebook`](../kaggle/notebook) reruns the base model and the released adapter on the 300 + 211
+questions from the released files on Kaggle's T4 GPUs. Its run on v3 (model version 7) gave 86.7% native /
+99.5% English for v3 (laptop: 88.7% / 99.1%; right entry found 79.0% on both) and 80.7% native for the base
+model (laptop: 81.0%).
+
+Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english] [--csv FILE]` and
 `scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.

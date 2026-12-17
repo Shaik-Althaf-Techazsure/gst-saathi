@@ -3,7 +3,7 @@
 # checked against the official table) and the source line is added from the official entry.
 FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 HF_HOME=/tmp/hf PORT=7860 \
-    MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b MODEL_VERSION=v3 PIPELINE=v3 \
+    MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b MODEL_VERSION=v5 PIPELINE=v3 \
     DEVICE=cpu MERGE_LORA=1 ANSWER_MODE=short TORCH_THREADS=2 MAX_NEW_TOKENS=100 LOAD_IN_BACKGROUND=1
 WORKDIR /app
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \

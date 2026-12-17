@@ -14,7 +14,11 @@ size_categories: [10K<n<100K]
 - `test_multilingual.csv`: the same questions translated into 12 Indian languages with Adaption's translate
   (2,529 rows): `question`, `lang`, `entry_id`, gold `gst_rate` and `hsn`, `english_question`, and
   `answer` (Adaption's translation of the reference answer; score against the gold columns).
+- `test_messy.csv`: 205 of the English test questions rewritten by Adaption's Adaptive Data the way shopkeepers
+  type them on WhatsApp (romanized Hinglish, typos, shorthand): `prompt`, `original_question`, `entry_id`, gold
+  `gst_rate` and `hsn`.
+- `train_v5.csv`: 24,834 v5 training rows (the released model; same columns as `train_v3.csv`).
 - `train_v3.csv`: 11,264 v3 training rows (`task` = `rewrite` or `grounded`, `lang`).
 - `train.csv`: the v2 training rows (`src` = `seed` or `adaption`).
 
-Model: [TechAZsure/gst-saathi-qwen3.5-2b](https://huggingface.co/TechAZsure/gst-saathi-qwen3.5-2b) · Code: https://github.com/Shaik-Althaf-Techazsure/gst-saathi. Not tax advice.
+Model: [TechAZsure/gst-saathi-qwen3.5-2b](https://huggingface.co/TechAZsure/gst-saathi-qwen3.5-2b) · Every benchmark answer: [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi) · Code: https://github.com/Shaik-Althaf-Techazsure/gst-saathi. Not tax advice.

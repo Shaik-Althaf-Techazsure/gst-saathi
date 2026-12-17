@@ -100,7 +100,11 @@ function answerCard(d, i) {
 }
 
 async function loadHistory() {
-  const rows = await api('/api/activity?limit=20').catch(() => []);
+  const seen = new Set();  // newest first; a question asked again is listed once
+  const rows = (await api('/api/activity?limit=40').catch(() => [])).filter(a => {
+    const k = (a.question || '').trim().toLowerCase();
+    return !seen.has(k) && seen.add(k);
+  }).slice(0, 20);
   const h = $('#hist');
   if (!h) return;
   h.innerHTML = rows.length ? rows.map(a => `<a href="#/ask?q=${encodeURIComponent(a.question)}"><div>${esc(a.question)}</div><div class="small muted">${a.rate_label ? rateLabel(a.rate) + ' · ' : ''}${esc((a.status || '').replace('_', ' '))} · ${fmtDate(a.created_at.slice(0, 10))}</div></a>`).join('')
