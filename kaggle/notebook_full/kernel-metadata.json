@@ -1,0 +1,19 @@
+{
+ "id": "techazsure/gst-saathi-full-benchmark",
+ "title": "GST Saathi - full benchmark, every question",
+ "code_file": "gst-saathi-reproduce.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": false,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "techazsure/gst-rates-india-2026"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": [
+  "techazsure/gst-saathi/transformers/qwen3.5-2b-lora/8"
+ ]
+}

@@ -1,6 +1,7 @@
 """Build the Kaggle notebook that reruns the GST Saathi benchmark on Kaggle's GPUs.
 
-  .venv/bin/python -I kaggle/make_notebook.py [MODEL_VERSION]
+  .venv/bin/python -I kaggle/make_notebook.py [MODEL_VERSION] [TAG] [full]
+  full: a second notebook (gst-saathi-full-benchmark) that runs every test question instead of 25 per language
 Writes kaggle/notebook/gst-saathi-reproduce.ipynb and kernel-metadata.json. Push it with
   .venv/bin/python -I -m kaggle.cli kernels push -p kaggle/notebook --accelerator NvidiaTeslaT4
 """
@@ -9,9 +10,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "notebook"
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "7"
 TAG = sys.argv[2] if len(sys.argv) > 2 else "v3f_8bit"   # eval tag of the released adapter in its eval/v3
+FULL = len(sys.argv) > 3 and sys.argv[3] == "full"
+SLUG = "gst-saathi-full-benchmark" if FULL else "gst-saathi-reproduce-the-benchmark"
+OUT = HERE / ("notebook_full" if FULL else "notebook")
 REPO = "https://github.com/Shaik-Althaf-Techazsure/gst-saathi"
 HF_MODEL = "https://huggingface.co/TechAZsure/gst-saathi-qwen3.5-2b"
 HF_DATA = "https://huggingface.co/datasets/TechAZsure/gst-rates-india-2026"
@@ -27,25 +30,35 @@ def code(text):
     cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": text.strip("\n").replace("__TAG__", TAG)})
 
 
+QSET = ("all 2,529 held-out questions in 12 Indian scripts (translated with Adaption), the 211 English/Hinglish ones, "
+        "and 205 WhatsApp-style questions written by Adaption's Adaptive Data" if FULL else
+        "300 held-out questions in 12 Indian scripts (25 per language, translated with Adaption) and 211 in English/Hinglish")
+RUNS_TEXT = ("""Four runs share the two T4 GPUs:
+
+* **Adapted** and **Base** on the 2,740 questions in 12 Indian scripts and English/Hinglish.
+* **Adapted** and **Base** on the 205 WhatsApp-style questions.
+
+Base is the same Qwen3.5-2B with the same search pipeline, without the adapter.""" if FULL else """Two runs go side by side, one per T4 GPU:
+
+* **Adapted**: the released adapter.
+* **Base**: the same Qwen3.5-2B and the same search pipeline, without the adapter.""")
+
 md(f"""
-# GST Saathi: reproduce the benchmark
+# GST Saathi: {"the full benchmark, every test question" if FULL else "reproduce the benchmark"}
 
 **GST Saathi** answers "what's the GST on this?" for goods sold in India, in English, Hinglish and 12 Indian languages,
 from the rate notifications in force on 17 Dec 2026, and checks every answer against the official table.
 It is Qwen3.5-2B with a LoRA adapter trained by **Adaption's AutoScientist** on data built with **Adaption's Adaptive Data**.
 
-This notebook reruns the evaluation reported in the model card, on Kaggle's GPUs, from the released files only:
+{"The model card reports a sample of 25 questions per language. This notebook runs every test question instead, on Kaggle's GPUs, from the released files only:" if FULL else "This notebook reruns the evaluation reported in the model card, on Kaggle's GPUs, from the released files only:"}
 
 | Input | Source |
 |---|---|
 | Adapter | this Kaggle model, [also on Hugging Face]({HF_MODEL}) |
-| Questions | the [GST rates dataset](https://www.kaggle.com/datasets/techazsure/gst-rates-india-2026) ([Hugging Face]({HF_DATA})): 300 held-out questions in 12 Indian scripts (25 per language, translated with Adaption) and 211 in English/Hinglish |
+| Questions | the [GST rates dataset](https://www.kaggle.com/datasets/techazsure/gst-rates-india-2026) ([Hugging Face]({HF_DATA})): {QSET} |
 | Code | [`scripts/eval_v3.py`]({REPO}/blob/main/scripts/eval_v3.py) from the [GitHub repository]({REPO}), unchanged |
 
-Two runs go side by side, one per T4 GPU:
-
-* **Adapted**: the released adapter.
-* **Base**: the same Qwen3.5-2B and the same search pipeline, without the adapter.
+{RUNS_TEXT}
 
 For a question in an Indian script, the model first writes a short English search query; the app searches the
 1,541-entry official table with it and the model answers from the entries found. A rate counts as correct only if it
@@ -74,24 +87,28 @@ print("adapter:", ADAPTER)
 print("code:   ", subprocess.run(["git", "-C", str(REPO), "log", "--oneline", "-1"], capture_output=True, text=True).stdout.strip())
 """)
 
-md("""
-## Run both evaluations
+md(f"""
+## Run the evaluations
 
-Each run writes every prediction (`kaggle_adapted.jsonl`, `kaggle_base.jsonl`) and a summary to `/kaggle/working/eval`.
-This takes about half an hour.
+Each run writes every prediction (`kaggle_adapted.jsonl`, `kaggle_base.jsonl`{", `kaggle_adapted_messy.jsonl`, `kaggle_base_messy.jsonl`" if FULL else ""}) and a summary to `/kaggle/working/eval`.
+This takes about {"three hours" if FULL else "half an hour"}.
 """)
 
 code("""
 OUT = Path("/kaggle/working/eval"); OUT.mkdir(exist_ok=True)
 n_gpu = len(subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True).stdout.strip().splitlines())
 runs = {"adapted": ["v3pipe", BASE, str(ADAPTER)], "base": ["v3pipe", BASE]}
+FULL = __FULL__
+MESSY = next(iter(glob.glob("/kaggle/input/**/test_messy.csv", recursive=True)), None)
+if FULL and MESSY:
+    runs.update({"adapted_messy": runs["adapted"], "base_messy": runs["base"]})
 procs, tries, t0 = {}, {}, time.time()
 
 def start(i, tag):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i % max(n_gpu, 1)), PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True",
                TOKENIZERS_PARALLELISM="false")
-    cmd = [sys.executable, "-I", str(REPO / "scripts/eval_v3.py"), *runs[tag], "--tag", f"kaggle_{tag}",
-           "--english", "--data", str(DATA), "--out", str(OUT)]
+    which = ["--csv", MESSY] if tag.endswith("_messy") else ["--english", "--data", str(DATA)] + (["--per-lang", "0"] if FULL else [])
+    cmd = [sys.executable, "-I", str(REPO / "scripts/eval_v3.py"), *runs[tag], "--tag", f"kaggle_{tag}", *which, "--out", str(OUT)]
     tries[tag] = tries.get(tag, 0) + 1
     procs[tag] = subprocess.Popen(cmd, stdout=open(OUT / f"{tag}.log", "a"), stderr=subprocess.STDOUT, env=env)
 
@@ -101,10 +118,10 @@ def last_line(tag):
 
 for i, tag in enumerate(runs):
     start(i, tag)
-    if n_gpu < 2:
+    if n_gpu < 2 and not FULL:
         procs[tag].wait()
     else:
-        time.sleep(90)  # let the first run load before the second starts
+        time.sleep(90)  # let one run load before the next starts (8-bit 2B runs fit two to a T4)
 while any(p.poll() is None for p in procs.values()) or any(p.returncode and tries[t] < 2 for t, p in procs.items()):
     for i, (tag, p) in enumerate(list(procs.items())):
         if p.poll() is not None and p.returncode and tries[tag] < 2:
@@ -117,6 +134,8 @@ for tag, p in procs.items():
     if p.returncode:
         print((OUT / f"{tag}.log").read_text()[-3000:])
 runs = {t: a for t, a in runs.items() if (OUT / f"kaggle_{t}_summary.json").exists()}  # report what finished
+messy = {t[:-6]: json.loads((OUT / f"kaggle_{t}_summary.json").read_text()) for t in runs if t.endswith("_messy")}
+runs = {t: a for t, a in runs.items() if not t.endswith("_messy")}
 """)
 
 md("""
@@ -139,11 +158,14 @@ rows = []
 for t in runs:
     rows.append({"model": "GST Saathi (adapted)" if t == "adapted" else "Base Qwen3.5-2B, same pipeline",
                  "12 languages: rate correct %": pick(got[t], "native", "rate"),
-                 "(card)": pick(card[t], "native", "rate"),
+                 "questions": pick(got[t], "native", "n"),
+                 "(card, 25 per language)" if FULL else "(card)": pick(card[t], "native", "rate"),
                  "12 languages: HSN %": pick(got[t], "native", "hsn"),
                  "right entry found %": pick(got[t], "native", "retrieved"),
                  "English/Hinglish: rate %": pick(got[t], "english", "rate"),
                  "(card) ": pick(card[t], "english", "rate"),
+                 **({"WhatsApp-style: rate %": pick(messy[t], "messy", "rate"), "WhatsApp-style: HSN %": pick(messy[t], "messy", "hsn")}
+                    if t in messy else {}),
                  "minutes": round(got[t]["seconds"] / 60)})
 pd.DataFrame(rows).set_index("model").fillna("–")
 """)
@@ -161,6 +183,7 @@ by.sort_values("adapted %")
 
 code("""
 import matplotlib.pyplot as plt
+FULL = __FULL__
 langs = by.drop(index="English/Hinglish", errors="ignore").sort_values("adapted %")
 fig, ax = plt.subplots(figsize=(8, 6.2))
 y = range(len(langs))
@@ -170,7 +193,7 @@ for i, (b, a) in enumerate(zip(langs["base %"], langs["adapted %"])):
     ax.text(a + 1, i - 0.2, f"{a:.0f}%", va="center", fontsize=9)
 ax.set_yticks(list(y), langs.index)
 ax.set_xlim(0, 108)
-ax.set_xlabel("Correct GST rate, % of 25 questions per language")
+ax.set_xlabel(f"Correct GST rate, % of {'about 211' if FULL else '25'} questions per language")
 ax.set_title("Questions in Indian scripts: correct GST rate (rerun on Kaggle)", loc="left", fontsize=12)
 for s in ("top", "right"):
     ax.spines[s].set_visible(False)
@@ -196,7 +219,7 @@ show[["lang", "q", "rewrite", "retrieved", "gold_rate", "rate", "rate_ok", "answ
 md(f"""
 ## Notes
 
-* The rate table, the 2,529 translated test questions and the training data are in the dataset. Every training answer
+* {"The 25-per-language sample in the model card is a subset of these questions (random_state 0). " if FULL else ""}The rate table, the 2,529 translated test questions and the training data are in the dataset. Every training answer
   was generated from the official table, and every answer Adaption rewrote or translated was checked against it.
 * The card also compares Gemma 4 31B and Qwen 3.5 397B answering without the table (42.7% and 45.0% on the 12-language
   set). Those runs call Adaption's hosted models and need an API key, so they are not rerun here; their predictions are
@@ -209,10 +232,13 @@ nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "l
       "nbformat": 4, "nbformat_minor": 5}
 OUT.mkdir(exist_ok=True)
 (OUT / "gst-saathi-reproduce.ipynb").write_text(json.dumps(nb, indent=1, ensure_ascii=False))
-meta = {"id": "techazsure/gst-saathi-reproduce-the-benchmark", "title": "GST Saathi - reproduce the benchmark",
+meta = {"id": f"techazsure/{SLUG}", "title": "GST Saathi - full benchmark, every question" if FULL else "GST Saathi - reproduce the benchmark",
         "code_file": "gst-saathi-reproduce.ipynb", "language": "python", "kernel_type": "notebook",
         "is_private": False, "enable_gpu": True, "enable_tpu": False, "enable_internet": True,
         "dataset_sources": ["techazsure/gst-rates-india-2026"], "competition_sources": [], "kernel_sources": [],
         "model_sources": [f"techazsure/gst-saathi/transformers/qwen3.5-2b-lora/{VERSION}"]}
 (OUT / "kernel-metadata.json").write_text(json.dumps(meta, indent=1))
+for c in cells:
+    c["source"] = c["source"].replace("__FULL__", str(FULL))
+(OUT / "gst-saathi-reproduce.ipynb").write_text(json.dumps(nb, indent=1, ensure_ascii=False))
 print("wrote", OUT)

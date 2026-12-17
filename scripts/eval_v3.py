@@ -37,7 +37,7 @@ ap.add_argument("setup", choices=["app_v2", "v3pipe"])
 ap.add_argument("model")
 ap.add_argument("adapter", nargs="?")
 ap.add_argument("--tag", required=True)
-ap.add_argument("--per-lang", type=int, default=25)
+ap.add_argument("--per-lang", type=int, default=25, help="questions per Indian language (0 = all 2,529)")
 ap.add_argument("--english", action="store_true", help="also the 211 English/Hinglish test questions")
 ap.add_argument("--only-english", action="store_true")
 ap.add_argument("--4bit", dest="four", action="store_true")
@@ -66,7 +66,8 @@ def test_items() -> pd.DataFrame:
         nat["en"] = nat.translation_join_id.map(orig)
         nat = nat.merge(test[["prompt", "entry_id", "gst_rate", "hsn"]], left_on="en", right_on="prompt", how="inner")
         nat = nat.rename(columns={"original_prompt": "q", "target_language_code": "lang"})
-    nat = nat.groupby("lang").sample(n=min(a.per_lang, nat.groupby("lang").size().min()), random_state=0)
+    if a.per_lang > 0:  # 0 = every question
+        nat = nat.groupby("lang").sample(n=min(a.per_lang, nat.groupby("lang").size().min()), random_state=0)
     items = [] if a.only_english else [nat[["q", "lang", "entry_id", "gst_rate", "hsn"]]]
     if a.english or a.only_english:
         items.append(test.rename(columns={"prompt": "q"}).assign(lang="en")[["q", "lang", "entry_id", "gst_rate", "hsn"]])
