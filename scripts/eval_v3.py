@@ -54,7 +54,7 @@ T = table()
 
 def test_items() -> pd.DataFrame:
     if a.csv:
-        return pd.read_csv(a.csv).rename(columns={"prompt": "q"}).assign(lang="messy")[["q", "lang", "entry_id", "gst_rate", "hsn"]]
+        return (lambda d: d if "lang" in d else d.assign(lang="messy"))(pd.read_csv(a.csv).rename(columns={"prompt": "q"}))[["q", "lang", "entry_id", "gst_rate", "hsn"]]
     if a.data:  # the released files: same rows, same order as the join below
         test = pd.read_csv(Path(a.data) / "test.csv")
         nat = pd.read_csv(Path(a.data) / "test_multilingual.csv").rename(columns={"question": "q"})

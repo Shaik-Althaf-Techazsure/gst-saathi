@@ -26,6 +26,7 @@ ap.add_argument("model")
 ap.add_argument("--per-lang", type=int, default=25)
 ap.add_argument("--batch", type=int, default=8)
 ap.add_argument("--csv", help="evaluate these questions instead (columns prompt, entry_id, gst_rate, hsn); tag gets _messy")
+ap.add_argument("--suffix", default="_messy", help="tag suffix for --csv runs")
 a = ap.parse_args()
 c = Adaption()
 EXTRA = {"reasoning_effort": "none"} if a.model.startswith(("qwen3.5", "deepseek")) else {}
@@ -45,7 +46,7 @@ items = pd.concat([nat[["q", "lang", "entry_id", "gst_rate", "hsn"]],
                    test.rename(columns={"prompt": "q"}).assign(lang="en")[["q", "lang", "entry_id", "gst_rate", "hsn"]]],
                   ignore_index=True)
 if a.csv:
-    items = pd.read_csv(a.csv).rename(columns={"prompt": "q"}).assign(lang="messy")[["q", "lang", "entry_id", "gst_rate", "hsn"]]
+    items = (lambda d: d if "lang" in d else d.assign(lang="messy"))(pd.read_csv(a.csv).rename(columns={"prompt": "q"}))[["q", "lang", "entry_id", "gst_rate", "hsn"]]
 
 
 def ask(chunk):
@@ -80,7 +81,7 @@ for it, ans in zip(items.itertuples(), answers):
 df = pd.DataFrame(recs)
 out = ROOT / "eval/v3"
 out.mkdir(parents=True, exist_ok=True)
-tag = "frontier_" + re.sub(r"[^a-z0-9.]+", "-", a.model.lower()) + ("_messy" if a.csv else "")
+tag = "frontier_" + re.sub(r"[^a-z0-9.]+", "-", a.model.lower()) + (a.suffix if a.csv else "")
 with (out / f"{tag}.jsonl").open("w") as f:
     for r in recs:
         f.write(json.dumps(r, ensure_ascii=False) + "\n")

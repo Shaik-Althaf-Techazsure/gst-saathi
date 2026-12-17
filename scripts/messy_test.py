@@ -20,6 +20,7 @@ import pandas as pd
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 PROC = ROOT / "data/processed"
 state_p = ROOT / "data/state.json"
@@ -34,6 +35,10 @@ CFG = {
     "train": dict(src_key="messy_train_src_id", id_key="messy_train_id", name="gst-saathi-train-messy-src",
                   rows=TRAIN_ROWS, idem="gst-saathi-messy-train-v1", raw=ROOT / "data/adaption/train_messy_adapted.csv",
                   src=PROC / "train_messy_src.csv", out=PROC / "train_messy.csv"),
+    # the 300 questions in 12 Indian scripts that the benchmark scores (25 per language), typed WhatsApp-style
+    "native": dict(src_key="messy_native_src_id", id_key="messy_native_id", name="gst-saathi-test-messy-native-src",
+                   rows=300, idem="gst-saathi-messy-native-v1", raw=ROOT / "data/adaption/test_messy_native_adapted.csv",
+                   src=PROC / "test_messy_native_src.csv", out=PROC / "test_messy_native.csv"),
 }[SPLIT]
 
 BLUEPRINT = """You rewrite questions about India's GST rates the way small shopkeepers and traders actually type them on WhatsApp.
@@ -49,6 +54,21 @@ Rules for the answer:
 6. The first line stays "GST: <rate>% (CGST <x>% + SGST <x>% within a state; IGST <rate>% for inter-state supply)" or "GST: Nil (exempt)"."""
 
 
+BLUEPRINT_NATIVE = """You rewrite questions about India's GST rates the way people in India actually type them on WhatsApp in their
+own language. The question is in an Indian language and script (Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati,
+Kannada, Malayalam, Punjabi, Odia, Assamese or Urdu).
+Rules for the question:
+1. Keep the SAME language and the SAME script as the original question. Do not translate it and do not romanize it.
+2. Keep exactly the same product, specific enough to identify it (keep its material, type, size or use when the
+   original gives them).
+3. Write it like a real message: short, informal, little punctuation. Mix styles across rows: everyday words instead
+   of formal ones, common English words as people use them ("GST", "rate", "bill", "percent", written in the
+   script or in Latin letters), shortened forms, and an occasional spelling slip in an everyday word.
+4. Never include the answer, the rate, the HSN code or the notification in the question.
+Rules for the answer:
+5. Keep the reference answer's facts exactly: every rate, HSN code, serial number, notification number and date."""
+
+
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
@@ -61,6 +81,18 @@ def source() -> pd.DataFrame:
     """prompt (question), completion (verified table answer), entry_id."""
     if SPLIT == "test":
         return pd.read_csv(PROC / "test.csv")[["prompt", "completion", "entry_id"]]
+    if SPLIT == "native":  # same rows and sample as scripts/eval_v3.py (25 per language, random_state 0)
+        test = pd.read_csv(PROC / "test.csv")
+        nat = pd.read_csv(ROOT / "data/adaption/test_native.csv")
+        orig = nat[nat.target_language_code == "original"].set_index("translation_join_id").original_prompt
+        nat = nat[nat.target_language_code != "original"].copy()
+        nat["en"] = nat.translation_join_id.map(orig)
+        nat = nat.merge(test[["prompt", "completion", "entry_id", "gst_rate", "hsn"]], left_on="en", right_on="prompt",
+                        how="inner", suffixes=("_n", ""))
+        nat = nat.rename(columns={"original_prompt": "q", "target_language_code": "lang"})
+        nat = nat.groupby("lang").sample(n=min(25, nat.groupby("lang").size().min()), random_state=0)
+        return nat.rename(columns={"prompt": "english_question", "q": "prompt"})[
+            ["prompt", "completion", "entry_id", "lang", "gst_rate", "hsn", "english_question"]]
     tr = pd.read_csv(PROC / "final_train_v2b.csv")
     test_ids = set(pd.read_csv(PROC / "test.csv").entry_id)
     seed = tr[(tr.src == "seed") & (tr.lang == "en") & ~tr.entry_id.isin(test_ids)]
@@ -80,6 +112,10 @@ def messy_q(row):
         return None
     if re.search(r"\bGST:\s", head):  # an answer line leaked into the question
         return None
+    if SPLIT == "native":
+        from app.rag import non_latin
+        if not non_latin(head):  # romanized or translated to English: not this set
+            return None
     return head
 
 
@@ -96,7 +132,8 @@ if CMD == "launch":
     while c.datasets.get_status(ds).model_dump().get("status") not in ("ready", "succeeded", "awaiting_input"):
         time.sleep(15)
     kw = dict(column_mapping={"prompt": "prompt", "completion": "completion"},
-              brand_controls={"blueprint": BLUEPRINT, "length": "concise"}, training_type="instruction_dataset",
+              brand_controls={"blueprint": BLUEPRINT_NATIVE if SPLIT == "native" else BLUEPRINT, "length": "concise"},
+              training_type="instruction_dataset",
               job_specification={"max_rows": CFG["rows"], "idempotency_key": CFG["idem"]})
     est = c.datasets.adapt(ds, estimate=True, **kw)
     log("estimate:", json.dumps(est.model_dump(), default=str)[:600])
@@ -138,7 +175,11 @@ if CMD in ("fetch", "parse"):
     df = df.dropna(subset=["messy"]).merge(src[["prompt", "completion", "entry_id"]].rename(columns={"completion": "answer"}),
                                           on=["prompt", "entry_id"])
     df = df[df.messy.str.strip().str.lower() != df.prompt.str.strip().str.lower()].drop_duplicates(["messy"])
-    if SPLIT == "test":
+    if SPLIT == "native":
+        gold = src[["prompt", "entry_id", "lang", "gst_rate", "hsn"]]
+        out = df.merge(gold, on=["prompt", "entry_id"]).rename(columns={"prompt": "original_question", "messy": "prompt"})[
+            ["prompt", "original_question", "lang", "entry_id", "gst_rate", "hsn"]]
+    elif SPLIT == "test":
         gold = pd.read_csv(PROC / "test.csv")[["prompt", "entry_id", "gst_rate", "hsn"]]
         out = df.merge(gold, on=["prompt", "entry_id"]).rename(columns={"prompt": "original_question", "messy": "prompt"})[
             ["prompt", "original_question", "entry_id", "gst_rate", "hsn"]]

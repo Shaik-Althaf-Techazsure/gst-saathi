@@ -6,16 +6,16 @@
  "english": null,
  "messy": {
   "n": 205,
-  "rate": 46.8,
-  "hsn": 73.9
+  "rate": 45.9,
+  "hsn": 75.0
  },
  "by_lang": {
   "messy": {
    "n": 205,
-   "rate": 46.8,
-   "hsn": 73.9
+   "rate": 45.9,
+   "hsn": 75.0
   }
  },
  "unanswered": 0,
- "seconds": 213
+ "seconds": 212
 }

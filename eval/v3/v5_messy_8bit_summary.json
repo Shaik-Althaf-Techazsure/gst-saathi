@@ -8,17 +8,17 @@
  "english": null,
  "messy": {
   "n": 205,
-  "rate": 94.1,
-  "hsn": 93.3,
+  "rate": 94.6,
+  "hsn": 93.9,
   "retrieved": 97.1
  },
  "by_lang": {
   "messy": {
    "n": 205,
-   "rate": 94.1,
-   "hsn": 93.3,
+   "rate": 94.6,
+   "hsn": 93.9,
    "retrieved": 97.1
   }
  },
- "seconds": 459
+ "seconds": 465
 }
