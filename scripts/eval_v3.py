@@ -7,6 +7,9 @@ Setups:
 
   .venv/bin/python -I scripts/eval_v3.py SETUP MODEL [ADAPTER] --tag TAG [--per-lang 25] [--english] [--4bit]
 Writes eval/v3/TAG.jsonl and eval/v3/TAG_summary.json.
+
+With --data DIR it reads the released test files (DIR/test.csv and DIR/test_multilingual.csv from the
+Hugging Face or Kaggle dataset) instead of the local Adaption download; the 300 sampled questions are the same.
 """
 import argparse
 import json
@@ -40,18 +43,25 @@ ap.add_argument("--only-english", action="store_true")
 ap.add_argument("--4bit", dest="four", action="store_true")
 ap.add_argument("--batch", type=int, default=6)
 ap.add_argument("--max-new-tokens", type=int, default=110)
+ap.add_argument("--data", help="folder with the released test.csv and test_multilingual.csv")
+ap.add_argument("--out", help="output folder (default eval/v3)")
+ap.add_argument("--list-only", action="store_true", help="print the sampled questions and exit")
 a = ap.parse_args()
 T = table()
 
 
 def test_items() -> pd.DataFrame:
-    test = pd.read_csv(ROOT / "data/processed/test.csv")
-    nat = pd.read_csv(ROOT / "data/adaption/test_native.csv")
-    orig = nat[nat.target_language_code == "original"].set_index("translation_join_id").original_prompt
-    nat = nat[nat.target_language_code != "original"].copy()
-    nat["en"] = nat.translation_join_id.map(orig)
-    nat = nat.merge(test[["prompt", "entry_id", "gst_rate", "hsn"]], left_on="en", right_on="prompt", how="inner")
-    nat = nat.rename(columns={"original_prompt": "q", "target_language_code": "lang"})
+    if a.data:  # the released files: same rows, same order as the join below
+        test = pd.read_csv(Path(a.data) / "test.csv")
+        nat = pd.read_csv(Path(a.data) / "test_multilingual.csv").rename(columns={"question": "q"})
+    else:
+        test = pd.read_csv(ROOT / "data/processed/test.csv")
+        nat = pd.read_csv(ROOT / "data/adaption/test_native.csv")
+        orig = nat[nat.target_language_code == "original"].set_index("translation_join_id").original_prompt
+        nat = nat[nat.target_language_code != "original"].copy()
+        nat["en"] = nat.translation_join_id.map(orig)
+        nat = nat.merge(test[["prompt", "entry_id", "gst_rate", "hsn"]], left_on="en", right_on="prompt", how="inner")
+        nat = nat.rename(columns={"original_prompt": "q", "target_language_code": "lang"})
     nat = nat.groupby("lang").sample(n=min(a.per_lang, nat.groupby("lang").size().min()), random_state=0)
     items = [] if a.only_english else [nat[["q", "lang", "entry_id", "gst_rate", "hsn"]]]
     if a.english or a.only_english:
@@ -61,6 +71,9 @@ def test_items() -> pd.DataFrame:
 
 items = test_items()
 print(f"{len(items)} questions:", items.lang.value_counts().to_dict(), flush=True)
+if a.list_only:
+    items.to_csv(sys.stdout, index=False)
+    sys.exit(0)
 
 import torch  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig  # noqa: E402
@@ -115,7 +128,7 @@ for i in range(0, len(convs), 60):
     answers += generate(convs[i:i + 60], a.max_new_tokens)
     print(f"{len(answers)}/{len(convs)} answers {time.time() - t0:.0f}s", flush=True)
 
-out_dir = ROOT / "eval/v3"
+out_dir = Path(a.out) if a.out else ROOT / "eval/v3"
 out_dir.mkdir(parents=True, exist_ok=True)
 recs = []
 for it, rw, h, ans in zip(items.itertuples(), rewrites, hits, answers):
