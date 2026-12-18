@@ -1,0 +1,60 @@
+{
+ "id": "bill_010",
+ "seller": "Om Sakthi Agencies",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08NJDGM3205C1ZY",
+ "gstin_typo": false,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Jorhat",
+ "buyer_state": "18",
+ "buyer_gstin": "18XDAMN6134V1ZC",
+ "invoice_no": "SB/25-2575",
+ "date": "2026-11-05",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/27",
+   "description": "Oils and other products",
+   "hsn": "",
+   "qty": 6,
+   "unit_price": 2239.23,
+   "taxable": 13435.38,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 1612.25
+  },
+  {
+   "entry_id": "9/2025/II/208",
+   "description": "Hat-forms, hat bodies and hoods",
+   "hsn": "6501",
+   "qty": 50,
+   "unit_price": 80.99,
+   "taxable": 4049.5,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 728.91
+  },
+  {
+   "entry_id": "9/2025/II/378",
+   "description": "Armoured or reinforced safes",
+   "hsn": "8303",
+   "qty": 3,
+   "unit_price": 2508.38,
+   "taxable": 7525.14,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1354.53
+  }
+ ],
+ "taxable": 25010.02,
+ "tax": 3695.69,
+ "total": 28705.71,
+ "layout": "thermal"
+}

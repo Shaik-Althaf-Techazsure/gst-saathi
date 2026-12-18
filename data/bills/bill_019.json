@@ -1,0 +1,60 @@
+{
+ "id": "bill_019",
+ "seller": "Sai Ram Enterprises",
+ "seller_town": "Warangal",
+ "seller_state": "36",
+ "seller_gstin": "36JLPVU6091H1ZS",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Warangal",
+ "buyer_state": "36",
+ "buyer_gstin": "36SFSPJ1557U1ZW",
+ "invoice_no": "TI/26-1288",
+ "date": "2026-12-13",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/161",
+   "description": "Wooden frames for paintings",
+   "hsn": "4414",
+   "qty": 25,
+   "unit_price": 21.34,
+   "taxable": 533.5,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 64.02
+  },
+  {
+   "entry_id": "19/2025/III/16",
+   "description": "Cigars, cheroots, cigarillos",
+   "hsn": "2402",
+   "qty": 4,
+   "unit_price": 865.24,
+   "taxable": 3460.96,
+   "charged_rate": 40.0,
+   "correct_rate": 40.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1384.38
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/155",
+   "description": "Agricultural implements manually",
+   "hsn": "8201",
+   "qty": 2,
+   "unit_price": 895.71,
+   "taxable": 1791.42,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 5785.88,
+ "tax": 1448.4,
+ "total": 7234.28,
+ "layout": "thermal"
+}

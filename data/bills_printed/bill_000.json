@@ -1,0 +1,73 @@
+{
+ "id": "bill_000",
+ "seller": "Ganesh Wholesale Mart",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29BLRJS2609J1ZQ",
+ "gstin_typo": false,
+ "buyer": "Fresh Basket",
+ "buyer_town": "Asansol",
+ "buyer_state": "19",
+ "buyer_gstin": "19NUCFJ2184C1Z3",
+ "invoice_no": "GST/25-2110",
+ "date": "2026-11-28",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/607",
+   "description": "PARTS & ACCESSORIES FOR ARMS 9301-9304",
+   "hsn": "",
+   "qty": 5,
+   "unit_price": 449.27,
+   "taxable": 2246.35,
+   "charged_rate": 0.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/454",
+   "description": "FENDER HOOD GRILL TRACTOR PARTS",
+   "hsn": "87089900",
+   "qty": 4,
+   "unit_price": 247.85,
+   "taxable": 991.4,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 49.57
+  },
+  {
+   "entry_id": "9/2025/II/515",
+   "description": "ELECTRICAL APPARATUS 10 NOS",
+   "hsn": "8543",
+   "qty": 10,
+   "unit_price": 587.51,
+   "taxable": 5875.1,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1057.52
+  },
+  {
+   "entry_id": "9/2025/I/443",
+   "description": "TRACTOR WHEEL RIM & AXLE PARTS",
+   "hsn": "8708",
+   "qty": 2,
+   "unit_price": 516.57,
+   "taxable": 1033.14,
+   "charged_rate": 18.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 185.97
+  }
+ ],
+ "taxable": 10145.99,
+ "tax": 1293.06,
+ "total": 11439.05,
+ "layout": "a4"
+}

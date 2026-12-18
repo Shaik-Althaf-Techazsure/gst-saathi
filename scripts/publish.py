@@ -61,11 +61,21 @@ if cmd == "stage":
     for f in ("test_messy.csv", "test_messy_native.csv"):
         if (ROOT / "data/processed" / f).exists():
             shutil.copy2(ROOT / "data/processed" / f, d / f)
+    for f in ("bills", "bills_printed", "bills_dev"):  # the bill-check benchmark: photos + answer keys
+        if (ROOT / "data" / f).exists():
+            shutil.copytree(ROOT / "data" / f, d / f)
+    if (ROOT / "data/processed/bill_item_names.csv").exists():
+        shutil.copy2(ROOT / "data/processed/bill_item_names.csv", d / "bill_item_names.csv")
+    for sfx in ("_dev", "_train"):
+        if (ROOT / f"data/processed/bill_item_names{sfx}.csv").exists():
+            shutil.copy2(ROOT / f"data/processed/bill_item_names{sfx}.csv", d / f"bill_item_names{sfx}.csv")
+    if (ROOT / "eval/bills").exists():
+        shutil.copytree(ROOT / "eval/bills", m / "eval/bills", ignore=shutil.ignore_patterns("v5_read", "*.partial.jsonl"))
     rel = os.getenv("REL", "v3")
     if (ROOT / f"data/processed/final_train_{rel}.csv").exists():
         import pandas as pd
         pd.read_csv(ROOT / f"data/processed/final_train_{rel}.csv").to_csv(d / f"train_{rel}.csv", index=False)
-        for older in ("v3", "v5", "v6"):  # earlier releases' and tried runs' training sets stay in the dataset
+        for older in ("v3", "v5", "v6", "v7"):  # earlier releases' and tried runs' training sets stay in the dataset
             if rel != older and (ROOT / f"data/processed/final_train_{older}.csv").exists():
                 pd.read_csv(ROOT / f"data/processed/final_train_{older}.csv").to_csv(d / f"train_{older}.csv", index=False)
         if rel == "v31":
@@ -91,10 +101,10 @@ elif cmd == "hf":
         api.create_branch(MODEL_REPO, branch="v2")  # keep the v2 release reachable
     if VERSION == "v5" and "v3" not in [b.name for b in api.list_repo_refs(MODEL_REPO).branches]:
         api.create_branch(MODEL_REPO, branch="v3")  # keep the v3 release reachable
-    if VERSION == "v6" and "v5" not in [b.name for b in api.list_repo_refs(MODEL_REPO).branches]:
+    if VERSION in ("v6", "v7") and "v5" not in [b.name for b in api.list_repo_refs(MODEL_REPO).branches]:
         api.create_branch(MODEL_REPO, branch="v5")  # keep the v5 release reachable
     api.upload_folder(repo_id=MODEL_REPO, folder_path=REL / "model", commit_message=f"GST Saathi {VERSION}",
-                      delete_patterns=["eval/*", "eval/v3/*"])
+                      delete_patterns=["eval/*", "eval/v3/*", "eval/bills/*"])
     api.create_repo(DATA_REPO, repo_type="dataset", private=True, exist_ok=True)
     api.upload_folder(repo_id=DATA_REPO, repo_type="dataset", folder_path=REL / "dataset",
                       commit_message="GST rates in force 17 Dec 2026 + training data")

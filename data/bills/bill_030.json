@@ -1,0 +1,73 @@
+{
+ "id": "bill_030",
+ "seller": "New India Trading Co.",
+ "seller_town": "Ludhiana",
+ "seller_state": "03",
+ "seller_gstin": "03KNSYL5700Y1ZB",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Ludhiana",
+ "buyer_state": "03",
+ "buyer_gstin": "03JEQPJ2154X1ZH",
+ "invoice_no": "SB/26-1371",
+ "date": "2026-12-05",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/246",
+   "description": "Glass of heading 7003, 7004",
+   "hsn": "70060000",
+   "qty": 6,
+   "unit_price": 52.73,
+   "taxable": 316.38,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 88.59
+  },
+  {
+   "entry_id": "9/2025/I/294",
+   "description": "Wood in chips or particles",
+   "hsn": "4401",
+   "qty": 4,
+   "unit_price": 87.43,
+   "taxable": 349.72,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 17.49
+  },
+  {
+   "entry_id": "9/2025/I/41",
+   "description": "Fennel, cumin seeds (spice)",
+   "hsn": "0909",
+   "qty": 20,
+   "unit_price": 669.11,
+   "taxable": 13382.2,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 669.11
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/158",
+   "description": "Handloom",
+   "hsn": "8446",
+   "qty": 6,
+   "unit_price": 280.23,
+   "taxable": 1681.38,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 15729.68,
+ "tax": 775.19,
+ "total": 16504.87,
+ "layout": "a4"
+}

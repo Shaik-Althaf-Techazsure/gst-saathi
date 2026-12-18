@@ -1,0 +1,60 @@
+{
+ "id": "bill_045",
+ "seller": "Patel Brothers Trading Co.",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29GPQXP7424P1Z6",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Asansol",
+ "buyer_state": "19",
+ "buyer_gstin": "19RCNUX8920G1Z4",
+ "invoice_no": "INV/26-1215",
+ "date": "2026-11-25",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/443",
+   "description": "Following parts of tractors namely",
+   "hsn": "8708",
+   "qty": 50,
+   "unit_price": 540.8,
+   "taxable": 27040.0,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1352.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/102",
+   "description": "Prasadam supplied by religious",
+   "hsn": "2106",
+   "qty": 1,
+   "unit_price": 111.65,
+   "taxable": 111.65,
+   "charged_rate": 28.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 31.26
+  },
+  {
+   "entry_id": "9/2025/I/404",
+   "description": "Tableware, kitchenware",
+   "hsn": "6912",
+   "qty": 3,
+   "unit_price": 731.5,
+   "taxable": 2194.5,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 263.34
+  }
+ ],
+ "taxable": 29346.15,
+ "tax": 1646.6,
+ "total": 30992.75,
+ "layout": "a4"
+}

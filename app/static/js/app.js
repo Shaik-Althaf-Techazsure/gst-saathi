@@ -6,6 +6,7 @@ import * as invoices from './pages/invoices.js';
 import * as customers from './pages/customers.js';
 import * as products from './pages/products.js';
 import * as importer from './pages/import.js';
+import * as bills from './pages/bills.js';
 import * as returns from './pages/returns.js';
 import * as reference from './pages/reference.js';
 import * as settings from './pages/settings.js';
@@ -26,7 +27,7 @@ export const ctx = {
 
 const NAV = [
   ['Workspace', [['dashboard', 'Dashboard', 'dashboard'], ['ask', 'Ask Saathi', 'chat']]],
-  ['Business', [['invoices', 'Invoices', 'invoice'], ['customers', 'Customers', 'users'], ['products', 'Products', 'box'], ['returns', 'GST returns', 'file']]],
+  ['Business', [['invoices', 'Invoices', 'invoice'], ['bills', 'Check a bill', 'camera'], ['customers', 'Customers', 'users'], ['products', 'Products', 'box'], ['returns', 'GST returns', 'file']]],
   ['GST reference', [['rates', 'Rate explorer', 'book'], ['changes', 'What changed', 'clock'], ['calculator', 'Calculator', 'calc']]],
   ['Account', [['settings', 'Settings', 'gear']]],
 ];
@@ -48,6 +49,7 @@ const ROUTES = [
   [/^products\/import$/, () => importer.render],
   [/^products(?:\/(\d+))?$/, () => products.render],
   [/^returns$/, () => returns.render],
+  [/^bills$/, () => bills.render],
   [/^rates$/, () => reference.rates],
   [/^changes$/, () => reference.changes],
   [/^calculator$/, () => reference.calculator],

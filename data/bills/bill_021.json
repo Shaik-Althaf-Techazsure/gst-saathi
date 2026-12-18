@@ -1,0 +1,60 @@
+{
+ "id": "bill_021",
+ "seller": "Kaveri Distributors",
+ "seller_town": "Jorhat",
+ "seller_state": "18",
+ "seller_gstin": "18PMTXQ4115B1Z5",
+ "gstin_typo": false,
+ "buyer": "Fresh Basket",
+ "buyer_town": "Jorhat",
+ "buyer_state": "18",
+ "buyer_gstin": "18KEJWT3703W1ZT",
+ "invoice_no": "GST/25-380",
+ "date": "2026-12-12",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/251",
+   "description": "Glass envelopes, open, and glass",
+   "hsn": "",
+   "qty": 2,
+   "unit_price": 102.29,
+   "taxable": 204.58,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 36.82
+  },
+  {
+   "entry_id": "9/2025/I/339",
+   "description": "Woven fabrics of other vegetable",
+   "hsn": "5309",
+   "qty": 10,
+   "unit_price": 56.23,
+   "taxable": 562.3,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 28.11
+  },
+  {
+   "entry_id": "9/2025/I/278",
+   "description": "Raw hides and skins of bovine",
+   "hsn": "4101",
+   "qty": 10,
+   "unit_price": 2714.62,
+   "taxable": 27146.2,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1357.31
+  }
+ ],
+ "taxable": 27913.08,
+ "tax": 1422.24,
+ "total": 29335.32,
+ "layout": "a4"
+}

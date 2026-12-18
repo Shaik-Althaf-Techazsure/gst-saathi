@@ -1,0 +1,73 @@
+{
+ "id": "bill_019",
+ "seller": "Sri Balaji Agencies",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29PPGBE4581S1ZH",
+ "gstin_typo": false,
+ "buyer": "Star Hardware",
+ "buyer_town": "",
+ "buyer_state": "29",
+ "buyer_gstin": "29BCADZ5406P1ZJ",
+ "invoice_no": "TI/25-1366",
+ "date": "2026-12-08",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/351",
+   "description": "NONWOVEN FABRIC 50 MTR ROLL",
+   "hsn": "5603",
+   "qty": 6,
+   "unit_price": 278.71,
+   "taxable": 1672.26,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 83.61
+  },
+  {
+   "entry_id": "9/2025/I/14",
+   "description": "CLEANED BIRD FEATHERS 5 KG",
+   "hsn": "0505",
+   "qty": 2,
+   "unit_price": 2664.5,
+   "taxable": 5329.0,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 266.45
+  },
+  {
+   "entry_id": "9/2025/II/465",
+   "description": "MOULDING BOXES FOR METAL FOUNDRY",
+   "hsn": "8480",
+   "qty": 2,
+   "unit_price": 2190.94,
+   "taxable": 4381.88,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 788.74
+  },
+  {
+   "entry_id": "02/2026/I/272A",
+   "description": "RETREAD TRACTOR TYRES",
+   "hsn": "4012",
+   "qty": 25,
+   "unit_price": 47.51,
+   "taxable": 1187.75,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 59.39
+  }
+ ],
+ "taxable": 12570.89,
+ "tax": 1198.19,
+ "total": 13769.08,
+ "layout": "thermal"
+}

@@ -8,3 +8,4 @@ __pycache__/
 .claude/
 data/adaption/
 data/app/
+space_static/data/bills/

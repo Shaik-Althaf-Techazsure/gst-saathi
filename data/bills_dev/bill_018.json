@@ -1,0 +1,60 @@
+{
+ "id": "bill_018",
+ "seller": "Patel Brothers Trading Co.",
+ "seller_town": "Rajkot",
+ "seller_state": "24",
+ "seller_gstin": "24MUQFL7104Y1ZU",
+ "gstin_typo": false,
+ "buyer": "City Auto Spares",
+ "buyer_town": "",
+ "buyer_state": "24",
+ "buyer_gstin": "24GXJJH9308V1ZS",
+ "invoice_no": "INV/26-2959",
+ "date": "2026-11-07",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/372",
+   "description": "Woven fabrics of metal thread",
+   "hsn": "5809",
+   "qty": 5,
+   "unit_price": 856.65,
+   "taxable": 4283.25,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 214.16
+  },
+  {
+   "entry_id": "9/2025/I/70",
+   "description": "Hop cones, ground, powdered",
+   "hsn": "12102000",
+   "qty": 5,
+   "unit_price": 4611.67,
+   "taxable": 23058.35,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 6456.34
+  },
+  {
+   "entry_id": "9/2025/I/264",
+   "description": "Bio-diesel supplied to oil",
+   "hsn": "3826",
+   "qty": 3,
+   "unit_price": 240.64,
+   "taxable": 721.92,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 36.1
+  }
+ ],
+ "taxable": 28063.52,
+ "tax": 6706.6,
+ "total": 34770.12,
+ "layout": "a4"
+}

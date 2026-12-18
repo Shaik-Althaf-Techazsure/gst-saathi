@@ -1,0 +1,73 @@
+{
+ "id": "bill_040",
+ "seller": "Vinayaka Distributors",
+ "seller_town": "Kanpur",
+ "seller_state": "09",
+ "seller_gstin": "09UAPMT9643A1ZU",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "",
+ "buyer_state": "09",
+ "buyer_gstin": "09CHYTP9404Y1ZB",
+ "invoice_no": "INV/26-1039",
+ "date": "2026-11-07",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/204",
+   "description": "LEATHER SHOES PR",
+   "hsn": "6403",
+   "qty": 3,
+   "unit_price": 1299.02,
+   "taxable": 3897.06,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 467.65
+  },
+  {
+   "entry_id": "9/2025/II/274",
+   "description": "SS WIRE 1MM 5KG COIL",
+   "hsn": "7223",
+   "qty": 2,
+   "unit_price": 416.02,
+   "taxable": 832.04,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 149.77
+  },
+  {
+   "entry_id": "9/2025/I/351",
+   "description": "NONWOVEN FABRIC 50 MTR ROLL",
+   "hsn": "5603",
+   "qty": 5,
+   "unit_price": 15.12,
+   "taxable": 75.6,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 3.78
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/58",
+   "description": "UNPROCESSED TEA LEAVES 1 KG",
+   "hsn": "0902",
+   "qty": 2,
+   "unit_price": 2357.88,
+   "taxable": 4715.76,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 9520.46,
+ "tax": 621.2,
+ "total": 10141.66,
+ "layout": "thermal"
+}

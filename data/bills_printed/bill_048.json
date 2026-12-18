@@ -1,0 +1,73 @@
+{
+ "id": "bill_048",
+ "seller": "Sri Balaji Agencies",
+ "seller_town": "Asansol",
+ "seller_state": "19",
+ "seller_gstin": "19LPQXP8253Z1ZD",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "Cuttack",
+ "buyer_state": "21",
+ "buyer_gstin": "21AJPAF7958D1Z0",
+ "invoice_no": "TI/25-2548",
+ "date": "2026-12-10",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/418",
+   "description": "BRASS PRESSURE STOVE 10 LTR",
+   "hsn": "",
+   "qty": 10,
+   "unit_price": 613.34,
+   "taxable": 6133.4,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 306.67
+  },
+  {
+   "entry_id": "9/2025/II/551",
+   "description": "PARACHUTE 1 NOS",
+   "hsn": "",
+   "qty": 2,
+   "unit_price": 5076.26,
+   "taxable": 10152.52,
+   "charged_rate": 40.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 4061.01
+  },
+  {
+   "entry_id": "9/2025/II/251",
+   "description": "GLASS ENVELOPES FOR LAMPS NOS",
+   "hsn": "7011",
+   "qty": 1,
+   "unit_price": 468.78,
+   "taxable": 468.78,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 84.38
+  },
+  {
+   "entry_id": "9/2025/I/271",
+   "description": "TRACTOR TYRE 18.4-30 12PR",
+   "hsn": "40117000",
+   "qty": 50,
+   "unit_price": 856.77,
+   "taxable": 42838.5,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 2141.93
+  }
+ ],
+ "taxable": 59593.2,
+ "tax": 6593.99,
+ "total": 66187.19,
+ "layout": "a4"
+}

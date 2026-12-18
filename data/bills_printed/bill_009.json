@@ -1,0 +1,60 @@
+{
+ "id": "bill_009",
+ "seller": "Sai Ram Enterprises",
+ "seller_town": "Asansol",
+ "seller_state": "19",
+ "seller_gstin": "19YNCZJ8274N1Z3",
+ "gstin_typo": false,
+ "buyer": "Arun Kirana Store",
+ "buyer_town": "Asansol",
+ "buyer_state": "19",
+ "buyer_gstin": "19RZKXU4852T1Z3",
+ "invoice_no": "GST/25-1169",
+ "date": "2026-11-29",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/155",
+   "description": "HAND TOOLS FOR AGRI 10 NOS",
+   "hsn": "8201",
+   "qty": 20,
+   "unit_price": 15.56,
+   "taxable": 311.2,
+   "charged_rate": 12.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 37.34
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/119",
+   "description": "PLASTIC BANGLES 12 PCS",
+   "hsn": "3926",
+   "qty": 6,
+   "unit_price": 843.52,
+   "taxable": 5061.12,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/193",
+   "description": "GREETING CARDS WITH ENVELOPE 10 NOS",
+   "hsn": "4909",
+   "qty": 50,
+   "unit_price": 141.01,
+   "taxable": 7050.5,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1269.09
+  }
+ ],
+ "taxable": 12422.82,
+ "tax": 1306.43,
+ "total": 13729.25,
+ "layout": "a4"
+}

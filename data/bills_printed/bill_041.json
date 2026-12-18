@@ -1,0 +1,73 @@
+{
+ "id": "bill_041",
+ "seller": "New India Trading Co.",
+ "seller_town": "Rajkot",
+ "seller_state": "24",
+ "seller_gstin": "24MXKDV5889L1ZQ",
+ "gstin_typo": false,
+ "buyer": "Fresh Basket",
+ "buyer_town": "Rajkot",
+ "buyer_state": "24",
+ "buyer_gstin": "24NHFPY8733W1ZO",
+ "invoice_no": "INV/26-2226",
+ "date": "2026-11-08",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/623",
+   "description": "PAINT BRUSHES 2 INCH 12 PCS",
+   "hsn": "9603",
+   "qty": 10,
+   "unit_price": 736.51,
+   "taxable": 7365.1,
+   "charged_rate": 5.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 368.25
+  },
+  {
+   "entry_id": "9/2025/II/161",
+   "description": "WOODEN PHOTO FRAMES 8X10 INCH",
+   "hsn": "4414",
+   "qty": 1,
+   "unit_price": 1987.21,
+   "taxable": 1987.21,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 357.7
+  },
+  {
+   "entry_id": "9/2025/I/339",
+   "description": "WOVEN FABRIC VEG FIBRE 10 MTR",
+   "hsn": "5309",
+   "qty": 4,
+   "unit_price": 261.93,
+   "taxable": 1047.72,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 52.39
+  },
+  {
+   "entry_id": "9/2025/II/285",
+   "description": "MS PIPE FITTINGS ASSORTED PKT",
+   "hsn": "",
+   "qty": 6,
+   "unit_price": 5238.88,
+   "taxable": 31433.28,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 5657.99
+  }
+ ],
+ "taxable": 41833.31,
+ "tax": 6436.33,
+ "total": 48269.64,
+ "layout": "plain"
+}

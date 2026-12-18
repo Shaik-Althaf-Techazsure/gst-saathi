@@ -1,0 +1,73 @@
+{
+ "id": "bill_027",
+ "seller": "Noor General Suppliers",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08EPGTJ3144K1ZC",
+ "gstin_typo": true,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Rajkot",
+ "buyer_state": "24",
+ "buyer_gstin": "24WRGCS3270Z1ZU",
+ "invoice_no": "TI/26-1030",
+ "date": "2026-12-13",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/261",
+   "description": "FERRO ALLOYS 10 KG BAG",
+   "hsn": "",
+   "qty": 20,
+   "unit_price": 102.7,
+   "taxable": 2054.0,
+   "charged_rate": 0.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/345",
+   "description": "MANMADE FIBRE WASTE",
+   "hsn": "5505",
+   "qty": 6,
+   "unit_price": 45.93,
+   "taxable": 275.58,
+   "charged_rate": 40.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 110.23
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/85",
+   "description": "FRESH HOP CONES 500G",
+   "hsn": "1210",
+   "qty": 5,
+   "unit_price": 1314.48,
+   "taxable": 6572.4,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/180",
+   "description": "GRANITE BLOCK ROUGH TRIMMED",
+   "hsn": "25161100",
+   "qty": 50,
+   "unit_price": 561.62,
+   "taxable": 28081.0,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 7862.68
+  }
+ ],
+ "taxable": 36982.98,
+ "tax": 7972.91,
+ "total": 44955.89,
+ "layout": "a4"
+}

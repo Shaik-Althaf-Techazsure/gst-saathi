@@ -1,0 +1,60 @@
+{
+ "id": "bill_052",
+ "seller": "Vinayaka Distributors",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29CGCGU1498A1ZQ",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Hubballi",
+ "buyer_state": "29",
+ "buyer_gstin": "29PJZJB2897T1ZN",
+ "invoice_no": "GST/26-2691",
+ "date": "2026-11-09",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/254",
+   "description": "Gelatin sheets",
+   "hsn": "3503",
+   "qty": 3,
+   "unit_price": 51.21,
+   "taxable": 153.63,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 7.68
+  },
+  {
+   "entry_id": "9/2025/III/3",
+   "description": "Caffeinated beverages",
+   "hsn": "22029991",
+   "qty": 3,
+   "unit_price": 6520.88,
+   "taxable": 19562.64,
+   "charged_rate": 40.0,
+   "correct_rate": 40.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 7825.06
+  },
+  {
+   "entry_id": "9/2025/I/351",
+   "description": "Nonwovens",
+   "hsn": "5603",
+   "qty": 25,
+   "unit_price": 242.08,
+   "taxable": 6052.0,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 302.6
+  }
+ ],
+ "taxable": 25768.27,
+ "tax": 8135.34,
+ "total": 33903.61,
+ "layout": "thermal"
+}

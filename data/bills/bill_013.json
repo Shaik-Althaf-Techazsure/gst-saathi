@@ -1,0 +1,73 @@
+{
+ "id": "bill_013",
+ "seller": "Ganesh Wholesale Mart",
+ "seller_town": "Asansol",
+ "seller_state": "19",
+ "seller_gstin": "19DURUN8910T1ZY",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "",
+ "buyer_state": "19",
+ "buyer_gstin": "19RGNZB9675R1Z7",
+ "invoice_no": "SB/26-1087",
+ "date": "2026-11-23",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/52",
+   "description": "Maize flour, packed & labelled",
+   "hsn": "1102",
+   "qty": 2,
+   "unit_price": 20.47,
+   "taxable": 40.94,
+   "charged_rate": 0.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/271",
+   "description": "Tyre for tractors",
+   "hsn": "",
+   "qty": 5,
+   "unit_price": 538.92,
+   "taxable": 2694.6,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 134.73
+  },
+  {
+   "entry_id": "9/2025/II/546",
+   "description": "Motorcycle up to 350 cc",
+   "hsn": "",
+   "qty": 20,
+   "unit_price": 117.6,
+   "taxable": 2352.0,
+   "charged_rate": 5.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 117.6
+  },
+  {
+   "entry_id": "9/2025/I/250",
+   "description": "Agarbatti, lobhan, dhoop batti",
+   "hsn": "33074100",
+   "qty": 25,
+   "unit_price": 18.36,
+   "taxable": 459.0,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 22.95
+  }
+ ],
+ "taxable": 5546.54,
+ "tax": 275.28,
+ "total": 5821.82,
+ "layout": "thermal"
+}

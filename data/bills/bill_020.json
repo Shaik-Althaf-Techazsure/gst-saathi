@@ -1,0 +1,73 @@
+{
+ "id": "bill_020",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Ludhiana",
+ "seller_state": "03",
+ "seller_gstin": "03JRAMP8634B1Z2",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Ludhiana",
+ "buyer_state": "03",
+ "buyer_gstin": "03AYKTT1895D1Z0",
+ "invoice_no": "TI/26-1171",
+ "date": "2026-12-11",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/4",
+   "description": "Milk and cream, concentrated",
+   "hsn": "0402",
+   "qty": 10,
+   "unit_price": 49.39,
+   "taxable": 493.9,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 24.7
+  },
+  {
+   "entry_id": "9/2025/I/491",
+   "description": "Coir products",
+   "hsn": "",
+   "qty": 1,
+   "unit_price": 5428.37,
+   "taxable": 5428.37,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 271.42
+  },
+  {
+   "entry_id": "9/2025/II/356",
+   "description": "Unwrought tin",
+   "hsn": "8001",
+   "qty": 12,
+   "unit_price": 855.04,
+   "taxable": 10260.48,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1846.89
+  },
+  {
+   "entry_id": "9/2025/II/293",
+   "description": "Chain and parts thereof, of iron",
+   "hsn": "7315",
+   "qty": 6,
+   "unit_price": 387.12,
+   "taxable": 2322.72,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 418.09
+  }
+ ],
+ "taxable": 18505.47,
+ "tax": 2561.1,
+ "total": 21066.57,
+ "layout": "plain"
+}

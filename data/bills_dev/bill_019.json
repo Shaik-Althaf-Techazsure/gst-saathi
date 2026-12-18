@@ -1,0 +1,60 @@
+{
+ "id": "bill_019",
+ "seller": "Kaveri Distributors",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08XSNUS8968A1Z5",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Jodhpur",
+ "buyer_state": "08",
+ "buyer_gstin": "08CQUUV7040H1ZT",
+ "invoice_no": "TI/26-521",
+ "date": "2026-11-26",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/411",
+   "description": "Dish washing machines, household",
+   "hsn": "8422",
+   "qty": 20,
+   "unit_price": 96.54,
+   "taxable": 1930.8,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 347.54
+  },
+  {
+   "entry_id": "9/2025/I/269",
+   "description": "Rear tractor tyres and rear",
+   "hsn": "4011",
+   "qty": 2,
+   "unit_price": 2321.78,
+   "taxable": 4643.56,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 232.18
+  },
+  {
+   "entry_id": "9/2025/II/155",
+   "description": "Sheets for veneering, for plywood",
+   "hsn": "",
+   "qty": 25,
+   "unit_price": 45.76,
+   "taxable": 1144.0,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 205.92
+  }
+ ],
+ "taxable": 7718.36,
+ "tax": 785.64,
+ "total": 8504.0,
+ "layout": "thermal"
+}

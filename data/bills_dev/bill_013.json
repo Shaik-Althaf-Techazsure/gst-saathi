@@ -1,0 +1,73 @@
+{
+ "id": "bill_013",
+ "seller": "Mahalakshmi Traders",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08WRNGZ5289R1Z3",
+ "gstin_typo": false,
+ "buyer": "Kumar & Sons",
+ "buyer_town": "",
+ "buyer_state": "08",
+ "buyer_gstin": "08SAFWT8023W1ZR",
+ "invoice_no": "GST/26-1234",
+ "date": "2026-12-08",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/602",
+   "description": "Musical boxes, fairground organs",
+   "hsn": "9208",
+   "qty": 10,
+   "unit_price": 932.56,
+   "taxable": 9325.6,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1678.61
+  },
+  {
+   "entry_id": "9/2025/I/481",
+   "description": "Frames and mountings",
+   "hsn": "9003",
+   "qty": 2,
+   "unit_price": 134.02,
+   "taxable": 268.04,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 13.4
+  },
+  {
+   "entry_id": "9/2025/III/6",
+   "description": "Motor vehicles with both",
+   "hsn": "870340",
+   "qty": 10,
+   "unit_price": 138.92,
+   "taxable": 1389.2,
+   "charged_rate": 40.0,
+   "correct_rate": 40.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 555.68
+  },
+  {
+   "entry_id": "9/2025/I/241",
+   "description": "Mineral or chemical fertilisers",
+   "hsn": "3105",
+   "qty": 1,
+   "unit_price": 401.44,
+   "taxable": 401.44,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 48.17
+  }
+ ],
+ "taxable": 11384.28,
+ "tax": 2295.86,
+ "total": 13680.14,
+ "layout": "thermal"
+}

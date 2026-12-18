@@ -9,12 +9,21 @@ Environment:
   TORCH_THREADS  CPU threads for torch.
   ANSWER_MODE "short": stop generating after the HSN line. The rate and HSN, the parts that are checked, come
               out exactly as in a full answer (greedy decoding); the source line is added from the official entry.
+  VISION      "1": load the multimodal class (Qwen3_5ForConditionalGeneration, vision tower kept in bf16) so the same
+              model also reads bill photos (app/billcheck.py). Text answers use the same adapter weights (the
+              two loads are compared in eval/README.md). Needs the adapter with multimodal keys:
+              the release's multimodal_keys/ folder is used when present, or set VISION_ADAPTER_ID.
+  VISION_MAX_PIXELS  largest photo size fed to the vision tower (default 1048576, about 1,000 image tokens).
+  VISION_LORA "1": read photos with the adapter on. By default photos are read with the adapter switched off: it was
+              trained on text only, and with it on the model stops following the reading format (3 test bills: 1 of
+              17 lines read right with it, 17 of 17 without). The GST answers for the lines use the adapter as usual.
   PIPELINE    "v3" (default): questions in Indian scripts are first rewritten by the model into an English
               search query, then answered from the entries that query finds (the v3 adapter is trained for
               this). "v2": search on the question as typed, system + user prompt (the v2 adapter's format).
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import threading
@@ -37,10 +46,53 @@ class Model:
         self.adapter_id = os.getenv("ADAPTER_ID") or None
         self.grounded = os.getenv("GROUNDED", "1") != "0"
         self.pipeline = os.getenv("PIPELINE", "v3")
+        self.vision = os.getenv("VISION") == "1"
+        self.img_proc = None
 
     @property
     def ready(self) -> bool:
         return self.model is not None
+
+    @property
+    def can_read(self) -> bool:
+        return self.model is not None and self.img_proc is not None
+
+    def _adapter_source(self) -> tuple[str, str | None]:
+        """(adapter path or HF id, subfolder). With VISION=1 the adapter with multimodal keys."""
+        if not self.vision:
+            return self.adapter_id, None
+        if os.getenv("VISION_ADAPTER_ID"):
+            return os.getenv("VISION_ADAPTER_ID"), None
+        if os.path.isdir(self.adapter_id):
+            sub = os.path.join(self.adapter_id, "multimodal_keys")
+            return (self.adapter_id, "multimodal_keys") if os.path.isdir(sub) else (self.adapter_id, None)
+        try:
+            from huggingface_hub import file_exists
+            if file_exists(self.adapter_id, "multimodal_keys/adapter_config.json"):
+                return self.adapter_id, "multimodal_keys"
+        except Exception:
+            pass
+        return self.adapter_id, None
+
+    def read_image(self, image, prompt: str, max_new_tokens: int = 900) -> tuple[str, float]:
+        """The model's reply to a photo (a PIL image) and a prompt. Returns (text, seconds)."""
+
+        import torch
+        t0 = time.time()
+        im = self.img_proc(images=[image.convert("RGB")], return_tensors="pt")
+        n = int(im["image_grid_thw"][0].prod()) // self.img_proc.merge_size ** 2
+        msgs = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
+        text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        text = text.replace("<|image_pad|>", "<|image_pad|>" * n, 1)
+        off = os.getenv("VISION_LORA", "0") != "1" and hasattr(self.model, "disable_adapter")
+        with self.lock, torch.no_grad(), (self.model.disable_adapter() if off else contextlib.nullcontext()):
+            enc = self.tok(text, return_tensors="pt").to(self.model.device)
+            out = self.model.generate(**enc, pixel_values=im["pixel_values"].to(self.model.device),
+                                      image_grid_thw=im["image_grid_thw"].to(self.model.device),
+                                      max_new_tokens=max_new_tokens, do_sample=False,
+                                      pad_token_id=self.tok.pad_token_id or self.tok.eos_token_id)
+        reply = self.tok.decode(out[0][enc.input_ids.shape[1]:], skip_special_tokens=True)
+        return re.sub(r"<think>.*?</think>", "", reply, flags=re.S).strip(), time.time() - t0
 
     def load(self) -> None:
         if not self.model_id or self.model is not None:
@@ -60,10 +112,25 @@ class Model:
             elif os.getenv("LOAD_8BIT") == "1" and not cpu:
                 kw["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True)
             self.tok = AutoTokenizer.from_pretrained(self.model_id)
-            m = AutoModelForCausalLM.from_pretrained(self.model_id, **kw)
+            if self.vision:
+                from transformers import AutoModelForImageTextToText
+                from transformers.models.qwen2_vl.image_processing_pil_qwen2_vl import Qwen2VLImageProcessorPil
+                q = kw.get("quantization_config")
+                if q is not None:  # quantize the language model only: the vision tower stays bf16
+                    q.llm_int8_skip_modules = ["visual", "lm_head"]
+                m = AutoModelForImageTextToText.from_pretrained(self.model_id, **kw)
+                self.img_proc = Qwen2VLImageProcessorPil.from_pretrained(self.model_id)
+                self.img_proc.size = {"longest_edge": int(os.getenv("VISION_MAX_PIXELS", "1048576")),
+                                      "shortest_edge": 65536}
+            else:
+                m = AutoModelForCausalLM.from_pretrained(self.model_id, **kw)
             if self.adapter_id:
                 from peft import PeftModel
-                m = PeftModel.from_pretrained(m, self.adapter_id)
+                path, sub = self._adapter_source()
+                m = PeftModel.from_pretrained(m, path, **({"subfolder": sub} if sub else {}))
+                if not any(bool(p.detach().abs().sum() > 0) for n, p in m.named_parameters() if "lora_B" in n):
+                    raise RuntimeError("the adapter's weights did not load: its keys do not fit this model class "
+                                       "(VISION=1 needs the multimodal_keys adapter)")
                 if os.getenv("MERGE_LORA") == "1":
                     m = m.merge_and_unload()
             self.model = m.eval()
@@ -72,15 +139,17 @@ class Model:
         finally:
             self.loading = False
 
-    def _chat(self, msgs: list[dict], max_new_tokens: int, stop_after_hsn: bool = False, n_best: int = 0):
-        """Greedy answer (str), or with n_best > 1 the n best beams (list[str])."""
+    def _chat(self, msgs: list[dict], max_new_tokens: int, stop_after_hsn: bool = False, n_best: int = 0,
+              adapter: bool = True):
+        """Greedy answer (str), or with n_best > 1 the n best beams (list[str]). adapter=False: the base model."""
         import torch
         try:
             text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
                                                 enable_thinking=False)
         except TypeError:
             text = self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-        with self.lock, torch.no_grad():
+        off = not adapter and hasattr(self.model, "disable_adapter")
+        with self.lock, torch.no_grad(), (self.model.disable_adapter() if off else contextlib.nullcontext()):
             enc = self.tok(text, return_tensors="pt").to(self.model.device)
             extra = {}
             if stop_after_hsn:
@@ -113,9 +182,10 @@ class Model:
         outs = self._chat([{"role": "user", "content": REWRITE_V3.format(q=question)}], 24, n_best=n)
         return [q for q in dict.fromkeys(o.split("\n")[0].strip() for o in outs) if q]
 
-    def generate(self, question: str, max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "200"))
-                 ) -> tuple[str, float, str | None]:
-        """Answer a question. Returns (answer, seconds, the English search query when one was written)."""
+    def generate(self, question: str, max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "200")),
+                 short: bool | None = None) -> tuple[str, float, str | None]:
+        """Answer a question. Returns (answer, seconds, the English search query when one was written).
+        short=True stops after the HSN line (ANSWER_MODE=short sets the default): same rate and HSN, fewer tokens."""
         t0 = time.time()
         query = None
         if self.grounded and self.pipeline == "v3":
@@ -128,7 +198,7 @@ class Model:
             msgs = [{"role": "system", "content": SYSTEM_RAG}, {"role": "user", "content": user_message(question)}]
         else:
             msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
-        short = os.getenv("ANSWER_MODE") == "short"
+        short = os.getenv("ANSWER_MODE") == "short" if short is None else short
         return self._chat(msgs, max_new_tokens, stop_after_hsn=short).strip(), time.time() - t0, query
 
 
@@ -198,5 +268,13 @@ def verify(rates: RateTable, question: str, answer: str | None, query: str | Non
             not hsn_hits or any(e["entry_id"] == best["entry_id"] for e in hsn_hits)):
         result.update(status="verified", verified_entry=best)
     else:
-        result.update(status="unverified", suggested_entry=best)
+        # 3) The model answers from the entries the search found: if exactly one of them has the stated rate under
+        #    the stated HSN, that is the entry it used (e.g. 3104 fertilisers 5% next to 3104 "not to be used as
+        #    fertilisers" 18%). On the 511 benchmark answers this confirms 26 more, 23 of them right.
+        ids = {e["entry_id"] for e in hsn_hits}
+        same = [e for e in matches if e["entry_id"] in ids and e["gst_rate"] == rate]
+        if len(same) == 1:
+            result.update(status="verified", verified_entry=same[0])
+        else:
+            result.update(status="unverified", suggested_entry=best)
     return result

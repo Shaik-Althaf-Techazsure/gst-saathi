@@ -1,9 +1,9 @@
 // GST Saathi service worker: the app shell opens instantly and offline; business data never goes into the cache.
 // UI files: network first (a new release shows up at once), the cached copy when offline.
 // /api and /health: network only, so invoices, customers and answers are never served stale or kept on the device.
-const CACHE = 'saathi-shell-v1';
+const CACHE = 'saathi-shell-v2';
 const SHELL = ['/', '/static/css/app.css', '/static/js/app.js', '/static/js/core.js',
-  ...['ask', 'customers', 'dashboard', 'import', 'invoices', 'products', 'reference', 'returns', 'settings'].map(p => `/static/js/pages/${p}.js`),
+  ...['ask', 'bills', 'customers', 'dashboard', 'import', 'invoices', 'products', 'reference', 'returns', 'settings'].map(p => `/static/js/pages/${p}.js`),
   '/static/manifest.webmanifest', '/static/icons/icon-192.png', '/static/icons/icon-512.png'];
 
 self.addEventListener('install', e => {

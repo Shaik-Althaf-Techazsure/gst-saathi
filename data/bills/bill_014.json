@@ -1,0 +1,60 @@
+{
+ "id": "bill_014",
+ "seller": "Sri Balaji Agencies",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27MYQSW1567G1Z8",
+ "gstin_typo": false,
+ "buyer": "Star Hardware",
+ "buyer_town": "Ludhiana",
+ "buyer_state": "03",
+ "buyer_gstin": "03BKCFW2073J1ZO",
+ "invoice_no": "SB/25-1275",
+ "date": "2026-11-16",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "19/2025/III/19",
+   "description": "Products containing tobacco",
+   "hsn": "24041900",
+   "qty": 10,
+   "unit_price": 52.24,
+   "taxable": 522.4,
+   "charged_rate": 40.0,
+   "correct_rate": 40.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 208.96
+  },
+  {
+   "entry_id": "9/2025/I/418",
+   "description": "Brass kerosene pressure stove",
+   "hsn": "74198030",
+   "qty": 6,
+   "unit_price": 102.58,
+   "taxable": 615.48,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 172.33
+  },
+  {
+   "entry_id": "9/2025/III/78",
+   "description": "Revolvers and pistols",
+   "hsn": "9302",
+   "qty": 4,
+   "unit_price": 2044.94,
+   "taxable": 8179.76,
+   "charged_rate": 0.0,
+   "correct_rate": 40.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 9317.64,
+ "tax": 381.29,
+ "total": 9698.93,
+ "layout": "plain"
+}

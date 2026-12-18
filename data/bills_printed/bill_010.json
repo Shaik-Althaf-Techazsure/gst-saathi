@@ -1,0 +1,73 @@
+{
+ "id": "bill_010",
+ "seller": "Royal Traders",
+ "seller_town": "Rajkot",
+ "seller_state": "24",
+ "seller_gstin": "24VZKPJ6076R1ZZ",
+ "gstin_typo": false,
+ "buyer": "Kumar & Sons",
+ "buyer_town": "Rajkot",
+ "buyer_state": "24",
+ "buyer_gstin": "24SNMVF3507R1ZU",
+ "invoice_no": "TI/25-1279",
+ "date": "2026-11-15",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/116",
+   "description": "PLASTIC SCRAP & PARINGS 50 KG",
+   "hsn": "3915",
+   "qty": 10,
+   "unit_price": 51.29,
+   "taxable": 512.9,
+   "charged_rate": 0.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/582",
+   "description": "SPARE PARTS FOR CHAPTER 90 INSTRUMENTS",
+   "hsn": "9033",
+   "qty": 50,
+   "unit_price": 109.34,
+   "taxable": 5467.0,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 984.06
+  },
+  {
+   "entry_id": "19/2025/II/4A",
+   "description": "BIRIS 100 NOS",
+   "hsn": "24031921",
+   "qty": 1,
+   "unit_price": 118.77,
+   "taxable": 118.77,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 21.38
+  },
+  {
+   "entry_id": "9/2025/II/570",
+   "description": "DRAWING SET W/ SCALE & COMPASS",
+   "hsn": "9017",
+   "qty": 1,
+   "unit_price": 47.49,
+   "taxable": 47.49,
+   "charged_rate": 0.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 6146.16,
+ "tax": 1005.44,
+ "total": 7151.6,
+ "layout": "thermal"
+}

@@ -1,0 +1,60 @@
+{
+ "id": "bill_038",
+ "seller": "Kaveri Distributors",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29MRUCA2820N1ZS",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Hubballi",
+ "buyer_state": "29",
+ "buyer_gstin": "29UFVGZ9697G1ZT",
+ "invoice_no": "SB/26-464",
+ "date": "2026-11-20",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/492",
+   "description": "Products wholly made of quilted",
+   "hsn": "9404",
+   "qty": 4,
+   "unit_price": 106.69,
+   "taxable": 426.76,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 51.21
+  },
+  {
+   "entry_id": "9/2025/I/353",
+   "description": "Metallised yarn",
+   "hsn": "5605",
+   "qty": 1,
+   "unit_price": 16.93,
+   "taxable": 16.93,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.85
+  },
+  {
+   "entry_id": "9/2025/I/33",
+   "description": "Coffee roasted",
+   "hsn": "0901",
+   "qty": 10,
+   "unit_price": 2974.84,
+   "taxable": 29748.4,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1487.42
+  }
+ ],
+ "taxable": 30192.09,
+ "tax": 1539.48,
+ "total": 31731.57,
+ "layout": "plain"
+}

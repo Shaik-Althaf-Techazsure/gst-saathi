@@ -41,9 +41,22 @@ FILES = {
     "test_messy_native.csv": ("266 of the test_multilingual.csv questions scored by the benchmark, rewritten by Adaption's Adaptive Data the way "
                               "people type on WhatsApp in their own language and script; rewrites that added a number or dropped rate "
                               "options were removed. Answers come from the official entry.", QA),
+    "bill_item_names.csv": ("Item names as suppliers print them on bills, written by Adaption's Adaptive Data from the official descriptions "
+                            "of 138 held-out entries and read by hand (4 dropped: the product changed); used in bills_printed/.",
+                            {"entry_id": "Official entry (rate_table.csv)", "short_name": "Short form of the official description (bills/)",
+                             "bill_name": "The item line as printed on a bill, by Adaptive Data"}),
+    "bill_item_names_dev.csv": ("The same kind of supplier item names for 150 entries outside the test set (149 kept), used only to "
+                                "choose how the bill check asks about a line (eval/bills/names_dev.json in the model repository).",
+                                {"entry_id": "Official entry (rate_table.csv)", "short_name": "Short form of the official description",
+                                 "bill_name": "The item line as printed on a bill, by Adaptive Data"}),
+    "bill_item_names_train.csv": ("The same kind of supplier item names for 879 more entries outside the test set (863 kept), the source "
+                                  "of GST Saathi v7's bill-line training rows.",
+                                  {"entry_id": "Official entry (rate_table.csv)", "short_name": "Short form of the official description",
+                                   "bill_name": "The item line as printed on a bill, by Adaptive Data"}),
     "train.csv": ("Seed and Adaptive Data training questions in English and Hinglish (v1/v2), each tied to an official entry.", QA),
     "train_v3.csv": ("Training rows of GST Saathi v3 in the model's own format: rewrite rows and grounded rows.", QA),
     "train_v5.csv": ("Training rows of GST Saathi v5 (v3 + v4's translations + all English rows).", QA),
+    "train_v7.csv": ("Training rows of GST Saathi v7, the released model: v5 + 1,457 bill-line questions (supplier item names written by Adaptive Data for goods outside the test set, answered from the official entry).", QA),
     "train_v6.csv": ("Training rows of GST Saathi v6 (tried, not released: no clear gain over v5): v5 + 1,973 WhatsApp-style questions written by Adaptive Data for goods outside the test set.", QA),
 }
 

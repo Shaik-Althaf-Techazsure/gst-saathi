@@ -1,0 +1,60 @@
+{
+ "id": "bill_047",
+ "seller": "Patel Brothers Trading Co.",
+ "seller_town": "Thrissur",
+ "seller_state": "32",
+ "seller_gstin": "32YJWST2413A1ZL",
+ "gstin_typo": false,
+ "buyer": "Star Hardware",
+ "buyer_town": "Asansol",
+ "buyer_state": "19",
+ "buyer_gstin": "19YBDBZ5190H1Z8",
+ "invoice_no": "TI/25-630",
+ "date": "2026-11-28",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/52",
+   "description": "MAIZE FLOUR 1KG PKT",
+   "hsn": "1102",
+   "qty": 2,
+   "unit_price": 1167.65,
+   "taxable": 2335.3,
+   "charged_rate": 0.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/245",
+   "description": "HAIR OIL & SHAMPOO 200ML PKT",
+   "hsn": "3305",
+   "qty": 25,
+   "unit_price": 635.8,
+   "taxable": 15895.0,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 794.75
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/119",
+   "description": "PLASTIC BANGLES 12 PCS",
+   "hsn": "3926",
+   "qty": 10,
+   "unit_price": 133.53,
+   "taxable": 1335.3,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 19565.6,
+ "tax": 794.75,
+ "total": 20360.35,
+ "layout": "plain"
+}

@@ -1,0 +1,73 @@
+{
+ "id": "bill_035",
+ "seller": "New India Trading Co.",
+ "seller_town": "Warangal",
+ "seller_state": "36",
+ "seller_gstin": "36TJLPC9532P1Z3",
+ "gstin_typo": false,
+ "buyer": "City Auto Spares",
+ "buyer_town": "Warangal",
+ "buyer_state": "36",
+ "buyer_gstin": "36JAWMN2333G1ZE",
+ "invoice_no": "TI/26-1581",
+ "date": "2026-12-04",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/99",
+   "description": "Prepared rubber accelerators",
+   "hsn": "",
+   "qty": 6,
+   "unit_price": 44.46,
+   "taxable": 266.76,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 48.02
+  },
+  {
+   "entry_id": "9/2025/II/515",
+   "description": "Electrical machines and apparatus",
+   "hsn": "8543",
+   "qty": 20,
+   "unit_price": 301.35,
+   "taxable": 6027.0,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 1687.56
+  },
+  {
+   "entry_id": "9/2025/II/628",
+   "description": "Date, sealing or numbering stamps",
+   "hsn": "9611",
+   "qty": 6,
+   "unit_price": 5743.65,
+   "taxable": 34461.9,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 6203.14
+  },
+  {
+   "entry_id": "9/2025/II/293",
+   "description": "Chain and parts thereof, of iron",
+   "hsn": "7315",
+   "qty": 3,
+   "unit_price": 581.5,
+   "taxable": 1744.5,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 314.01
+  }
+ ],
+ "taxable": 42500.16,
+ "tax": 8252.73,
+ "total": 50752.89,
+ "layout": "plain"
+}

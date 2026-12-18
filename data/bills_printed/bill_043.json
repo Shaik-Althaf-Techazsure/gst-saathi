@@ -1,0 +1,60 @@
+{
+ "id": "bill_043",
+ "seller": "Noor General Suppliers",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08PVRYS3959A1Z6",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Jodhpur",
+ "buyer_state": "08",
+ "buyer_gstin": "08XEMMK3925X1ZX",
+ "invoice_no": "TI/26-1291",
+ "date": "2026-12-02",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/147",
+   "description": "ICE CUBES 5 KG",
+   "hsn": "22019010",
+   "qty": 20,
+   "unit_price": 860.58,
+   "taxable": 17211.6,
+   "charged_rate": 0.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/231",
+   "description": "MINERAL STONE ARTICLES 50 NOS",
+   "hsn": "6815",
+   "qty": 50,
+   "unit_price": 138.73,
+   "taxable": 6936.5,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1248.57
+  },
+  {
+   "entry_id": "9/2025/I/155",
+   "description": "RICE BRAN 50KG BAG",
+   "hsn": "2302",
+   "qty": 1,
+   "unit_price": 1477.55,
+   "taxable": 1477.55,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 73.88
+  }
+ ],
+ "taxable": 25625.65,
+ "tax": 1322.45,
+ "total": 26948.1,
+ "layout": "thermal"
+}

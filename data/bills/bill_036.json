@@ -1,0 +1,60 @@
+{
+ "id": "bill_036",
+ "seller": "Ganesh Wholesale Mart",
+ "seller_town": "Cuttack",
+ "seller_state": "21",
+ "seller_gstin": "21WWJBP6144P1Z9",
+ "gstin_typo": false,
+ "buyer": "City Auto Spares",
+ "buyer_town": "Cuttack",
+ "buyer_state": "21",
+ "buyer_gstin": "21DJGUX6918J1ZG",
+ "invoice_no": "GST/25-2193",
+ "date": "2026-12-02",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/204",
+   "description": "Footwear with outer soles",
+   "hsn": "6403",
+   "qty": 4,
+   "unit_price": 1203.61,
+   "taxable": 4814.44,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 866.6
+  },
+  {
+   "entry_id": "9/2025/II/100",
+   "description": "Preparations and charges",
+   "hsn": "3813",
+   "qty": 4,
+   "unit_price": 2480.74,
+   "taxable": 9922.96,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1786.13
+  },
+  {
+   "entry_id": "9/2025/I/66",
+   "description": "Sunflower seeds (not for sowing)",
+   "hsn": "",
+   "qty": 2,
+   "unit_price": 46.52,
+   "taxable": 93.04,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 26.05
+  }
+ ],
+ "taxable": 14830.44,
+ "tax": 2678.78,
+ "total": 17509.22,
+ "layout": "a4"
+}

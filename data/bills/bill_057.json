@@ -1,0 +1,60 @@
+{
+ "id": "bill_057",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27RKKKX9703N1Z1",
+ "gstin_typo": true,
+ "buyer": "Star Hardware",
+ "buyer_town": "Nashik",
+ "buyer_state": "27",
+ "buyer_gstin": "27CUNJN8425T1ZQ",
+ "invoice_no": "SB/25-2238",
+ "date": "2026-12-03",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/271",
+   "description": "Tyre for tractors",
+   "hsn": "40117000",
+   "qty": 5,
+   "unit_price": 119.4,
+   "taxable": 597.0,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 29.85
+  },
+  {
+   "entry_id": "9/2025/I/52",
+   "description": "Maize flour, packed & labelled",
+   "hsn": "1102",
+   "qty": 3,
+   "unit_price": 282.0,
+   "taxable": 846.0,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 101.52
+  },
+  {
+   "entry_id": "9/2025/I/33",
+   "description": "Coffee roasted",
+   "hsn": "0901",
+   "qty": 1,
+   "unit_price": 36.23,
+   "taxable": 36.23,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 10.14
+  }
+ ],
+ "taxable": 1479.23,
+ "tax": 141.51,
+ "total": 1620.74,
+ "layout": "a4"
+}

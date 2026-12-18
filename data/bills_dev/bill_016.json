@@ -1,0 +1,60 @@
+{
+ "id": "bill_016",
+ "seller": "Patel Brothers Trading Co.",
+ "seller_town": "Warangal",
+ "seller_state": "36",
+ "seller_gstin": "36JPGQH5610T1Z4",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "Jodhpur",
+ "buyer_state": "08",
+ "buyer_gstin": "08YGLQZ4362D1ZA",
+ "invoice_no": "INV/25-228",
+ "date": "2026-11-18",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/99",
+   "description": "Degras, residues resulting",
+   "hsn": "1522",
+   "qty": 5,
+   "unit_price": 4691.47,
+   "taxable": 23457.35,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1172.87
+  },
+  {
+   "entry_id": "9/2025/II/108",
+   "description": "Prepared culture media",
+   "hsn": "3821",
+   "qty": 10,
+   "unit_price": 113.1,
+   "taxable": 1131.0,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 203.58
+  },
+  {
+   "entry_id": "9/2025/II/521",
+   "description": "Electrical and electronic waste",
+   "hsn": "8549",
+   "qty": 10,
+   "unit_price": 107.59,
+   "taxable": 1075.9,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 193.66
+  }
+ ],
+ "taxable": 25664.25,
+ "tax": 1570.11,
+ "total": 27234.36,
+ "layout": "thermal"
+}

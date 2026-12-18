@@ -1,0 +1,60 @@
+{
+ "id": "bill_010",
+ "seller": "Ganesh Wholesale Mart",
+ "seller_town": "Cuttack",
+ "seller_state": "21",
+ "seller_gstin": "21GPSSE9416G1ZK",
+ "gstin_typo": false,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Cuttack",
+ "buyer_state": "21",
+ "buyer_gstin": "21YRETX6337M1ZG",
+ "invoice_no": "GST/25-722",
+ "date": "2026-12-12",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/119",
+   "description": "Plastic bangles",
+   "hsn": "",
+   "qty": 2,
+   "unit_price": 461.78,
+   "taxable": 923.56,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/140",
+   "description": "Silk waste",
+   "hsn": "5003",
+   "qty": 20,
+   "unit_price": 113.03,
+   "taxable": 2260.6,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/326",
+   "description": "Nickel bars, rods, profiles",
+   "hsn": "7505",
+   "qty": 4,
+   "unit_price": 54.74,
+   "taxable": 218.96,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 39.41
+  }
+ ],
+ "taxable": 3403.12,
+ "tax": 39.41,
+ "total": 3442.53,
+ "layout": "thermal"
+}

@@ -1,0 +1,60 @@
+{
+ "id": "bill_026",
+ "seller": "New India Trading Co.",
+ "seller_town": "Coimbatore",
+ "seller_state": "33",
+ "seller_gstin": "33CDKRF5528K1ZB",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Jorhat",
+ "buyer_state": "18",
+ "buyer_gstin": "18DQWJX1449Y1Z9",
+ "invoice_no": "SB/25-602",
+ "date": "2026-12-08",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/353",
+   "description": "ZINC RODS 6MM",
+   "hsn": "7904",
+   "qty": 50,
+   "unit_price": 553.89,
+   "taxable": 27694.5,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 4985.01
+  },
+  {
+   "entry_id": "9/2025/I/147",
+   "description": "ICE CUBES 5 KG",
+   "hsn": "22019010",
+   "qty": 4,
+   "unit_price": 102.9,
+   "taxable": 411.6,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 20.58
+  },
+  {
+   "entry_id": "9/2025/II/546",
+   "description": "MOTORCYCLE UPTO 350CC WITH SIDECAR",
+   "hsn": "8711",
+   "qty": 2,
+   "unit_price": 5242.43,
+   "taxable": 10484.86,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 2935.76
+  }
+ ],
+ "taxable": 38590.96,
+ "tax": 7941.35,
+ "total": 46532.31,
+ "layout": "plain"
+}

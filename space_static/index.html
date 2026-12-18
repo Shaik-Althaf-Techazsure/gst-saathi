@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GST Saathi · results explorer</title>
-<meta name="description" content="Every benchmark answer of GST Saathi, a Qwen3.5-2B model adapted with Adaption, next to the base model and two large models, plus India's official GST rate table in force on 17 Dec 2026.">
+<meta name="description" content="Every benchmark answer of GST Saathi, a Qwen3.5-2B model adapted with Adaption, next to the base model and two large models; 120 supplier bills it read and checked from photos; and India's official GST rate table in force on 17 Dec 2026.">
 <style>
 :root {
   color-scheme: light;
@@ -13,7 +13,7 @@
   --brand: #2f54eb; --brand-soft: #edf1ff;
   --ok: #0f8a4f; --ok-soft: #e7f6ee; --bad: #c62f3a; --bad-soft: #fdecee;
   --grid: #eceff5;
-  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac;
   --radius: 12px; --font: "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -24,7 +24,7 @@
     --brand: #6f8dff; --brand-soft: #1f2640;
     --ok: #3ccf87; --ok-soft: #12291e; --bad: #ff7b84; --bad-soft: #341a1d;
     --grid: #2a2f38;
-    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b;
   }
 }
 * { box-sizing: border-box; }
@@ -82,6 +82,16 @@ table.t td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid var(--line-2); }
 button.b { font: 600 13px var(--font); padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
 button.b:disabled { opacity: .45; cursor: default; }
+.billv { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; padding: 16px; align-items: start; }
+.billv img { width: 100%; border-radius: 8px; border: 1px solid var(--line-2); display: block; }
+.billv table.t td { vertical-align: top; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 3px 10px; font-size: 13px; margin-bottom: 10px; }
+.kv .k { color: var(--text-secondary); }
+.v-over, .v-under { color: var(--bad); font-weight: 650; }
+.v-ok { color: var(--ok); font-weight: 650; }
+.v-unknown, .v-missed { color: var(--text-tertiary); font-weight: 650; }
+.pipe { white-space: pre-wrap; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-secondary); margin: 6px 0 0; }
+@media (max-width: 860px) { .billv { grid-template-columns: 1fr; } }
 footer { margin-top: 40px; color: var(--text-tertiary); font-size: 12.5px; }
 @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (forced-colors: active) { .sw, rect.bar { forced-color-adjust: none; } }
@@ -107,6 +117,25 @@ footer { margin-top: 40px; color: var(--text-tertiary); font-size: 12.5px; }
   <h2>Correct GST rate, by test set</h2>
   <p class="sub">Held-out questions only. A rate counts as correct only if it equals the rate in force for that product on 17 Dec 2026. GST Saathi and the base model read the official entries a search finds; Gemma 4 31B and Qwen 3.5 397B answer alone, told today's date.</p>
   <div class="card chart" id="chart"></div>
+
+  <div id="billsec" hidden>
+  <h2>Checking a supplier's bill from a photo</h2>
+  <p class="sub">The app's <b>Check a bill</b> page: the same Qwen3.5-2B reads a photo of the bill with its own vision encoder, then every line is checked against the rate in force on the bill's date and wrong rates are turned into a credit-note request. 120 test bills made for this (printed A4 invoices, thermal receipts and billing-app tables, photographed), every item held out from training, about a third of the lines charged a wrong rate. In the second set the item names were written by Adaption's Adaptive Data the way suppliers print them. All systems check the same readings.</p>
+  <div class="card chart" id="bsum"></div>
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--line-2)">
+      <select id="bset" aria-label="Bill set"></select>
+      <select id="bshow" aria-label="Show bills">
+        <option value="">All bills</option>
+        <option value="wrong">Bills charging a wrong rate</option>
+        <option value="miss">GST Saathi got a line wrong</option>
+      </select>
+      <span class="grow"></span>
+      <button class="b" id="bprev">Previous</button><span class="meta" id="bpos"></span><button class="b" id="bnext">Next</button>
+    </div>
+    <div class="billv" id="bview"></div>
+  </div>
+  </div>
 
   <h2>Look up a rate in the official table</h2>
   <p class="sub">The 1,541 entries of the goods rate notifications in force on 17 Dec 2026, searched in your browser. This is the table every answer is checked against.</p>
@@ -141,12 +170,59 @@ footer { margin-top: 40px; color: var(--text-tertiary); font-size: 12.5px; }
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const rl = r => r === null || r === undefined ? '—' : (Number(r) === 0 ? 'Nil' : `${Number(r)}%`);
-const COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
+// colour follows the system, not its position: the previous release takes slot 5, the others keep theirs
+const SLOT = { saathi: 1, base: 2, gemma: 3, qwen: 4, prev: 5 };
+const colorOf = key => `var(--series-${SLOT[key] || 1})`;
 let B, E;
 
 Promise.all([fetch('data/bench.json').then(r => r.json()), fetch('data/entries.json').then(r => r.json())]).then(([b, e]) => {
   B = b; E = e; tiles(); chart(); setupEntries(); setupQuestions();
 });
+fetch('data/bills.json').then(r => r.ok ? r.json() : null).then(d => { if (d) setupBills(d); }).catch(() => {});
+
+/* ---- bill check ---- */
+let BL, bi = 0;
+const VERDICT = {ok: 'right rate', over: 'overcharged', under: 'undercharged', unknown: 'not sure', missed: 'line not read'};
+const inr = x => '₹' + Number(x).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function setupBills(d) {
+  BL = d; $('#billsec').hidden = false;
+  const p1 = x => x === null || x === undefined ? '—' : `${x.toFixed(1)}%`;
+  $('#bsum').innerHTML = `<table class="t"><thead><tr><th>Bill set</th><th>System</th><th class="n">Rate in force found</th><th class="n">Line verdict right</th><th class="n">Right when it gives one</th><th class="n">Wrong rates caught</th><th class="n">Flags that are real</th><th class="n">Not sure</th></tr></thead><tbody>` +
+    d.sets.map(s => d.systems.filter(m => s.systems[m.key]).map((m, i) => { const v = s.systems[m.key]; return `<tr><td>${i ? '' : `<b>${esc(s.label)}</b><div class="meta">GST Saathi read ${p1(s.read.lines_found)} of the lines, ${p1(s.read.rate_read)} with the right GST %; ~${Math.round(s.read.seconds_per_bill)} s a bill</div>`}</td><td>${esc(m.label)}</td><td class="n">${p1(v.law)}</td><td class="n">${p1(v.verdict)}</td><td class="n">${p1(v.right_given)}</td><td class="n">${p1(v.caught)}</td><td class="n">${v.flags_real} of ${v.flags}</td><td class="n">${p1(v.unknown)}</td></tr>`; }).join('')).join('') +
+    `</tbody></table><p class="meta" style="margin:8px 2px 0">Flags that are real: of the lines a system calls over- or undercharged, how many are (each wrong flag would be a wrong complaint to the supplier). Not sure: GST Saathi said no entry it was given matches the line, mostly items whose entries differ only by a condition the bill states in other words; the app then shows the closest entries to pick from.</p>`;
+  d.sets.forEach(s => $('#bset').insertAdjacentHTML('beforeend', `<option value="${s.set}">${esc(s.label)}</option>`));
+  ['#bset', '#bshow'].forEach(x => $(x).onchange = () => { bi = 0; drawBill(); });
+  $('#bprev').onclick = () => { bi--; drawBill(); };
+  $('#bnext').onclick = () => { bi++; drawBill(); };
+  drawBill();
+}
+function billList() {
+  const st = $('#bset').value, sh = $('#bshow').value;
+  return BL.bills.filter(b => b.set === st && (!sh || (sh === 'wrong' ? b.lines.some(l => l.gold !== 'ok') : b.lines.some(l => l.sys.saathi && !l.sys.saathi.ok))));
+}
+function drawBill() {
+  const list = billList();
+  bi = Math.min(Math.max(bi, 0), Math.max(list.length - 1, 0));
+  $('#bpos').textContent = list.length ? `Bill ${bi + 1} of ${list.length}` : 'No bills';
+  $('#bprev').disabled = bi === 0; $('#bnext').disabled = bi >= list.length - 1;
+  const b = list[bi];
+  if (!b) { $('#bview').innerHTML = '<p class="meta">No bills match.</p>'; return; }
+  const same = (x, y) => String(x ?? '').toUpperCase() === String(y ?? '').toUpperCase();
+  const mark = ok => ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>';
+  const sys = BL.systems.filter(m => b.lines.some(l => l.sys[m.key]));
+  const over = b.lines.filter(l => l.gold === 'over').reduce((a, l) => a + l.taxable * (l.charged - l.law) / 100, 0);
+  $('#bview').innerHTML = `<div><img src="${esc(b.img)}" alt="Photo of test bill ${esc(b.id)} (${esc(b.layout)} layout)" loading="lazy"></div><div>
+    <div class="kv"><span class="k">Seller</span><span>${esc(b.seller)}</span>
+      <span class="k">Seller GSTIN</span><span>${esc(b.seller_gstin)} · read ${esc(b.read.seller_gstin || '—')} ${mark(same(b.read.seller_gstin, b.seller_gstin))}${b.typo ? ` <span class="chg">check digit wrong on the bill</span> · app ${b.flagged ? '<span class="ok">flagged it</span>' : '<span class="no">missed it</span>'}` : ''}</span>
+      <span class="k">Bill date</span><span>${esc(b.date)} · read ${esc(b.read.date || '—')} ${mark(b.read.date === b.date)}</span>
+      <span class="k">Tax</span><span>${b.igst ? 'IGST' : 'CGST + SGST'} · read ${esc(b.read.tax_type || '—')} ${mark(b.read.tax_type === (b.igst ? 'IGST' : 'CGST+SGST'))}</span>
+      ${over > 0 ? `<span class="k">Overcharged</span><span class="v-over">${inr(over)} of GST on this bill</span>` : ''}</div>
+    <table class="t"><thead><tr><th>Item as printed</th><th class="n">Charged</th><th class="n">In force on ${esc(b.date)}</th>${sys.map(m => `<th>${esc(m.label)}</th>`).join('')}</tr></thead><tbody>` +
+    b.lines.map(l => `<tr><td>${esc(l.desc)}<div class="meta">${l.hsn ? 'HSN ' + esc(l.hsn) : 'no HSN on the bill'}${l.read && l.read !== l.desc ? ` · read “${esc(l.read)}”` : ''}</div></td><td class="n">${rl(l.charged)}</td><td class="n"><b>${rl(l.law)}</b><div class="meta">${l.gold === 'ok' ? 'right' : l.gold === 'over' ? 'overcharged' : 'undercharged'}</div></td>` +
+      sys.map(m => { const s = l.sys[m.key]; if (!s) return '<td>—</td>'; return `<td>${mark(s.ok)} <span class="v-${s.verdict}">${VERDICT[s.verdict] || esc(s.verdict)}</span>${s.law !== null && s.law !== undefined ? `<div class="meta">law ${rl(s.law)}${s.picked ? ' · picked from the 3 closest entries' : ''}</div>` : ''}${s.answer ? `<details><summary class="meta">answer</summary><div class="pipe" dir="auto">${esc(s.answer)}</div></details>` : ''}</td>`; }).join('') + '</tr>').join('') +
+    `</tbody></table>
+    <details style="margin-top:10px"><summary class="meta">What GST Saathi read from the photo</summary><div class="pipe">${b.read_lines.map(x => x.map(v => v ?? '-').join(' | ')).map(esc).join('\n')}</div></details></div>`;
+}
 
 function pct(setKey, sys) { const s = B.sets.find(x => x.set === setKey); return s && s.systems[sys] ? s.systems[sys] : null; }
 
@@ -180,13 +256,13 @@ function chart() {
       if (!v) { svg += `<text x="${x(0) + 6}" y="${y + barH - 3}" font-size="11.5" fill="var(--text-tertiary)">${esc(m.label)}: not run on this set</text>`; return; }
       const w = Math.max(x(v.pct) - x(0), 1), r = Math.min(4, w / 2);
       const tip = `${m.label} · ${s.label}: ${v.correct} of ${v.n} correct (${v.pct.toFixed(1)}%)`;
-      svg += `<path class="bar" d="M${x(0)},${y} H${x(0) + w - r} Q${x(0) + w},${y} ${x(0) + w},${y + r} V${y + barH - r} Q${x(0) + w},${y + barH} ${x(0) + w - r},${y + barH} H${x(0)} Z" fill="${COLORS[i]}"/>` +
+      svg += `<path class="bar" d="M${x(0)},${y} H${x(0) + w - r} Q${x(0) + w},${y} ${x(0) + w},${y + r} V${y + barH - r} Q${x(0) + w},${y + barH} ${x(0) + w - r},${y + barH} H${x(0)} Z" fill="${colorOf(m.key)}"/>` +
         `<rect x="${x(0)}" y="${y - 1}" width="${W - left - right}" height="${barH + 2}" fill="transparent" data-tip="${esc(tip)}"/>` +
         `<text x="${x(0) + w + 6}" y="${y + barH - 3}" font-size="12" font-weight="${i === 0 ? 700 : 500}" fill="var(--text-primary)">${v.pct.toFixed(1)}%</text>`;
     });
   });
   svg += '</svg>';
-  const legend = `<div class="legend">${sys.map((m, i) => `<span><i class="sw" style="background:${COLORS[i]}"></i>${esc(m.label)}</span>`).join('')}</div>`;
+  const legend = `<div class="legend">${sys.map((m, i) => `<span><i class="sw" style="background:${colorOf(m.key)}"></i>${esc(m.label)}</span>`).join('')}</div>`;
   const table = `<details class="tview"><summary>Show as a table</summary><table class="t"><thead><tr><th>Test set</th>${sys.map(m => `<th class="n">${esc(m.label)}</th>`).join('')}</tr></thead><tbody>` +
     sets.map(s => `<tr><td>${esc(s.label)} (${s.n})</td>${sys.map(m => `<td class="n">${s.systems[m.key] ? `${s.systems[m.key].pct.toFixed(1)}% <span class="meta">(${s.systems[m.key].correct}/${s.systems[m.key].n})</span>` : '—'}</td>`).join('')}</tr>`).join('') + '</tbody></table></details>';
   $('#chart').innerHTML = legend + svg + table;
@@ -260,7 +336,7 @@ function drawQuestions() {
     const dir = q.lang === 'ur' ? 'rtl' : 'auto';
     return `<div class="q"><div><span class="badge">${esc(B.names[q.lang] || q.lang)}</span><span class="qt" dir="${dir}">${esc(q.q)}</span></div>
       <div class="meta" style="margin-top:4px">Official: <b style="color:var(--text-primary)">${rl(q.gold)}</b> · ${esc(q.entry.description || '')} (${q.entry.hsn ? 'HSN ' + esc(q.entry.hsn) + ', ' : ''}${esc(q.entry.schedule_label || '')} S. No. ${esc(q.entry.sno || '')}, ${esc(q.entry.source || '')})</div>
-      <div class="ans">${B.systems.map((m, i) => { const a = q.a[m.key]; if (!a) return ''; return `<div><div class="who"><i class="sw" style="background:${COLORS[i]}"></i>${esc(m.label)}</div>
+      <div class="ans">${B.systems.map((m, i) => { const a = q.a[m.key]; if (!a) return ''; return `<div><div class="who"><i class="sw" style="background:${colorOf(m.key)}"></i>${esc(m.label)}</div>
         <div>${a.ok ? '<span class="ok">✓ right</span>' : '<span class="no">✗ wrong</span>'} · said <b>${rl(a.rate)}</b>${a.rewrite ? ` <span class="meta">· searched “${esc(a.rewrite)}”</span>` : ''}</div>
         <details><summary>Full answer</summary><pre dir="auto">${esc(a.text)}</pre></details></div>`; }).join('')}</div></div>`;
   }).join('') || '<div class="q meta">No questions match these filters.</div>';

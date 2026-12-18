@@ -1,0 +1,17 @@
+{
+ "lines": 60,
+ "results": {
+  "as printed": {
+   "declined": 43,
+   "rate_right": 16
+  },
+  "normal case": {
+   "declined": 46,
+   "rate_right": 14
+  },
+  "normal case, no pack size": {
+   "declined": 2,
+   "rate_right": 56
+  }
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "id": "bill_056",
+ "seller": "Annapurna Agencies",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08ZZQYT1793B1ZQ",
+ "gstin_typo": false,
+ "buyer": "Fresh Basket",
+ "buyer_town": "Jodhpur",
+ "buyer_state": "08",
+ "buyer_gstin": "08KDQHW6765V1ZZ",
+ "invoice_no": "GST/26-2194",
+ "date": "2026-11-12",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/100",
+   "description": "Preparations and charges",
+   "hsn": "3813",
+   "qty": 25,
+   "unit_price": 93.96,
+   "taxable": 2349.0,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 422.82
+  },
+  {
+   "entry_id": "02/2026/I/272A",
+   "description": "Retreaded tractor tyres",
+   "hsn": "4012",
+   "qty": 6,
+   "unit_price": 281.96,
+   "taxable": 1691.76,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 84.59
+  },
+  {
+   "entry_id": "9/2025/II/543",
+   "description": "Bodies, for the motor vehicles",
+   "hsn": "8707",
+   "qty": 4,
+   "unit_price": 40.15,
+   "taxable": 160.6,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 28.91
+  },
+  {
+   "entry_id": "9/2025/I/259",
+   "description": "Photo film, exposed & developed",
+   "hsn": "3706",
+   "qty": 20,
+   "unit_price": 116.96,
+   "taxable": 2339.2,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 116.96
+  }
+ ],
+ "taxable": 6540.56,
+ "tax": 653.28,
+ "total": 7193.84,
+ "layout": "plain"
+}

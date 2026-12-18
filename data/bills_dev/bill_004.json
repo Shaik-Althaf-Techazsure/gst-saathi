@@ -1,0 +1,73 @@
+{
+ "id": "bill_004",
+ "seller": "Jai Hind Wholesale",
+ "seller_town": "Warangal",
+ "seller_state": "36",
+ "seller_gstin": "36HUQZV2313F1ZP",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "",
+ "buyer_state": "36",
+ "buyer_gstin": "36QMJLU1747V1ZN",
+ "invoice_no": "GST/25-1331",
+ "date": "2026-11-10",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/29",
+   "description": "Fruit and nuts, uncooked or cooked",
+   "hsn": "0811",
+   "qty": 4,
+   "unit_price": 656.22,
+   "taxable": 2624.88,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 131.24
+  },
+  {
+   "entry_id": "9/2025/I/321",
+   "description": "Boxes, pouches, wallets",
+   "hsn": "481730",
+   "qty": 10,
+   "unit_price": 4885.99,
+   "taxable": 48859.9,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 2442.99
+  },
+  {
+   "entry_id": "9/2025/I/167",
+   "description": "Quartz",
+   "hsn": "2506",
+   "qty": 3,
+   "unit_price": 663.45,
+   "taxable": 1990.35,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 99.52
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/39",
+   "description": "Dried leguminous vegetables",
+   "hsn": "0713",
+   "qty": 50,
+   "unit_price": 16.27,
+   "taxable": 813.5,
+   "charged_rate": 40.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 325.4
+  }
+ ],
+ "taxable": 54288.63,
+ "tax": 2999.15,
+ "total": 57287.78,
+ "layout": "thermal"
+}

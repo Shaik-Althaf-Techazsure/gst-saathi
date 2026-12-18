@@ -1,0 +1,73 @@
+{
+ "id": "bill_053",
+ "seller": "Royal Traders",
+ "seller_town": "Coimbatore",
+ "seller_state": "33",
+ "seller_gstin": "33UPRTH4490V1Z2",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "Coimbatore",
+ "buyer_state": "33",
+ "buyer_gstin": "33MGUQA5167V1Z3",
+ "invoice_no": "TI/26-1777",
+ "date": "2026-12-17",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/III/3",
+   "description": "CAFFEINATED DRINKS 250ML BTL",
+   "hsn": "",
+   "qty": 25,
+   "unit_price": 506.0,
+   "taxable": 12650.0,
+   "charged_rate": 40.0,
+   "correct_rate": 40.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 5060.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/123",
+   "description": "WOOD CHARCOAL 5 KG PKT",
+   "hsn": "4402",
+   "qty": 10,
+   "unit_price": 5001.55,
+   "taxable": 50015.5,
+   "charged_rate": 28.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 14004.34
+  },
+  {
+   "entry_id": "9/2025/I/271",
+   "description": "TRACTOR TYRE 18.4-30 12PR",
+   "hsn": "40117000",
+   "qty": 1,
+   "unit_price": 4904.12,
+   "taxable": 4904.12,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 1373.15
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/74",
+   "description": "POTATO FLOUR LOOSE 5 KG",
+   "hsn": "",
+   "qty": 50,
+   "unit_price": 847.31,
+   "taxable": 42365.5,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 109935.12,
+ "tax": 20437.49,
+ "total": 130372.61,
+ "layout": "plain"
+}

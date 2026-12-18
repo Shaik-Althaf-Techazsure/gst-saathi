@@ -1,0 +1,101 @@
+{
+ "tag": "kaggle_adapted",
+ "setup": "v3pipe",
+ "model": "/root/.cache/huggingface/hub/models--Qwen--Qwen3.5-2B/snapshots/15852e8c16360a2fea060d615a32b45270f8a8fc",
+ "adapter": "/kaggle/input/models/techazsure/gst-saathi/transformers/qwen3.5-2b-lora/9",
+ "quant": "8bit",
+ "native": {
+  "n": 2529,
+  "rate": 90.0,
+  "hsn": 83.5,
+  "retrieved": 85.1
+ },
+ "english": {
+  "n": 211,
+  "rate": 99.1,
+  "hsn": 98.4,
+  "retrieved": 100.0
+ },
+ "messy": null,
+ "by_lang": {
+  "as": {
+   "n": 209,
+   "rate": 88.5,
+   "hsn": 80.3,
+   "retrieved": 82.3
+  },
+  "bn": {
+   "n": 211,
+   "rate": 91.9,
+   "hsn": 84.9,
+   "retrieved": 85.8
+  },
+  "en": {
+   "n": 211,
+   "rate": 99.1,
+   "hsn": 98.4,
+   "retrieved": 100.0
+  },
+  "gu": {
+   "n": 211,
+   "rate": 95.7,
+   "hsn": 85.4,
+   "retrieved": 88.6
+  },
+  "hi": {
+   "n": 211,
+   "rate": 94.8,
+   "hsn": 91.4,
+   "retrieved": 91.9
+  },
+  "kn": {
+   "n": 211,
+   "rate": 86.3,
+   "hsn": 81.1,
+   "retrieved": 85.3
+  },
+  "ml": {
+   "n": 211,
+   "rate": 91.9,
+   "hsn": 85.9,
+   "retrieved": 86.7
+  },
+  "mr": {
+   "n": 211,
+   "rate": 87.2,
+   "hsn": 85.4,
+   "retrieved": 85.8
+  },
+  "or": {
+   "n": 210,
+   "rate": 88.6,
+   "hsn": 77.7,
+   "retrieved": 81.0
+  },
+  "pa": {
+   "n": 211,
+   "rate": 91.5,
+   "hsn": 87.0,
+   "retrieved": 89.1
+  },
+  "ta": {
+   "n": 211,
+   "rate": 83.9,
+   "hsn": 72.4,
+   "retrieved": 74.4
+  },
+  "te": {
+   "n": 211,
+   "rate": 89.6,
+   "hsn": 84.9,
+   "retrieved": 86.3
+  },
+  "ur": {
+   "n": 211,
+   "rate": 89.6,
+   "hsn": 85.4,
+   "retrieved": 83.4
+  }
+ },
+ "seconds": 15997
+}

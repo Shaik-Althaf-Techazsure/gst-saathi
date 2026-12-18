@@ -1,0 +1,73 @@
+{
+ "id": "bill_009",
+ "seller": "Vinayaka Distributors",
+ "seller_town": "Ludhiana",
+ "seller_state": "03",
+ "seller_gstin": "03JRTVM4575M1ZH",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "",
+ "buyer_state": "03",
+ "buyer_gstin": "03BYLYT4793G1ZF",
+ "invoice_no": "GST/26-770",
+ "date": "2026-11-30",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/1",
+   "description": "Live asses, mules and hinnies",
+   "hsn": "",
+   "qty": 4,
+   "unit_price": 37.69,
+   "taxable": 150.76,
+   "charged_rate": 28.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 42.21
+  },
+  {
+   "entry_id": "9/2025/II/311",
+   "description": "Copper powders and flakes",
+   "hsn": "7406",
+   "qty": 5,
+   "unit_price": 38.97,
+   "taxable": 194.85,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 23.38
+  },
+  {
+   "entry_id": "9/2025/II/454",
+   "description": "Machinery and apparatus",
+   "hsn": "8468",
+   "qty": 6,
+   "unit_price": 48.48,
+   "taxable": 290.88,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 34.91
+  },
+  {
+   "entry_id": "9/2025/I/158",
+   "description": "Oil-cake and other solid residues",
+   "hsn": "2305",
+   "qty": 20,
+   "unit_price": 245.51,
+   "taxable": 4910.2,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 245.51
+  }
+ ],
+ "taxable": 5546.69,
+ "tax": 346.01,
+ "total": 5892.7,
+ "layout": "a4"
+}

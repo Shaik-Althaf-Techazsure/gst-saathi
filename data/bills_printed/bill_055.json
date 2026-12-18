@@ -1,0 +1,60 @@
+{
+ "id": "bill_055",
+ "seller": "Mahalakshmi Traders",
+ "seller_town": "Cuttack",
+ "seller_state": "21",
+ "seller_gstin": "21BLVMG8018K1ZN",
+ "gstin_typo": true,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Coimbatore",
+ "buyer_state": "33",
+ "buyer_gstin": "33HPCGD8570C1ZN",
+ "invoice_no": "SB/25-2072",
+ "date": "2026-12-05",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/285",
+   "description": "MS PIPE FITTINGS ASSORTED PKT",
+   "hsn": "7307",
+   "qty": 10,
+   "unit_price": 1301.77,
+   "taxable": 13017.7,
+   "charged_rate": 5.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 650.88
+  },
+  {
+   "entry_id": "9/2025/I/489",
+   "description": "MEDICAL ANALYSIS INSTRUMENTS 1 SET",
+   "hsn": "9027",
+   "qty": 4,
+   "unit_price": 103.29,
+   "taxable": 413.16,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 20.66
+  },
+  {
+   "entry_id": "9/2025/II/510",
+   "description": "SWITCHGEAR PARTS 10 NOS",
+   "hsn": "",
+   "qty": 50,
+   "unit_price": 15.7,
+   "taxable": 785.0,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 141.3
+  }
+ ],
+ "taxable": 14215.86,
+ "tax": 812.84,
+ "total": 15028.7,
+ "layout": "thermal"
+}

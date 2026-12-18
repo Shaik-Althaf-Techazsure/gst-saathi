@@ -1,0 +1,73 @@
+{
+ "id": "bill_018",
+ "seller": "Mahalakshmi Traders",
+ "seller_town": "Ludhiana",
+ "seller_state": "03",
+ "seller_gstin": "03GTRLV3967D1ZA",
+ "gstin_typo": false,
+ "buyer": "Arun Kirana Store",
+ "buyer_town": "",
+ "buyer_state": "03",
+ "buyer_gstin": "03MHEQQ2631U1ZJ",
+ "invoice_no": "GST/25-473",
+ "date": "2026-11-16",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/85",
+   "description": "Hop cones, fresh",
+   "hsn": "1210",
+   "qty": 20,
+   "unit_price": 116.2,
+   "taxable": 2324.0,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/546",
+   "description": "Motorcycle up to 350 cc",
+   "hsn": "8711",
+   "qty": 6,
+   "unit_price": 1284.8,
+   "taxable": 7708.8,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 925.06
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/58",
+   "description": "Unprocessed green leaves of tea",
+   "hsn": "0902",
+   "qty": 6,
+   "unit_price": 44.43,
+   "taxable": 266.58,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/404",
+   "description": "Tableware, kitchenware",
+   "hsn": "6912",
+   "qty": 10,
+   "unit_price": 99.73,
+   "taxable": 997.3,
+   "charged_rate": 18.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 179.51
+  }
+ ],
+ "taxable": 11296.68,
+ "tax": 1104.57,
+ "total": 12401.25,
+ "layout": "a4"
+}

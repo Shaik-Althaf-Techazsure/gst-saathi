@@ -1,0 +1,73 @@
+{
+ "id": "bill_008",
+ "seller": "Om Sakthi Agencies",
+ "seller_town": "Warangal",
+ "seller_state": "36",
+ "seller_gstin": "36XTSGP6769X1ZP",
+ "gstin_typo": false,
+ "buyer": "Kumar & Sons",
+ "buyer_town": "Warangal",
+ "buyer_state": "36",
+ "buyer_gstin": "36BNZFA5375U1ZB",
+ "invoice_no": "TI/25-1468",
+ "date": "2026-12-01",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/607",
+   "description": "Parts and accessories of articles",
+   "hsn": "9305",
+   "qty": 5,
+   "unit_price": 1102.36,
+   "taxable": 5511.8,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 992.12
+  },
+  {
+   "entry_id": "9/2025/II/202",
+   "description": "Waterproof footwear with outer",
+   "hsn": "6401",
+   "qty": 25,
+   "unit_price": 41.43,
+   "taxable": 1035.75,
+   "charged_rate": 40.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 414.3
+  },
+  {
+   "entry_id": "9/2025/II/332",
+   "description": "Aluminium powders and flakes",
+   "hsn": "7603",
+   "qty": 6,
+   "unit_price": 18.85,
+   "taxable": 113.1,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 20.36
+  },
+  {
+   "entry_id": "9/2025/I/301",
+   "description": "Casks, barrels, vats, tubs",
+   "hsn": "4416",
+   "qty": 10,
+   "unit_price": 1450.61,
+   "taxable": 14506.1,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 725.3
+  }
+ ],
+ "taxable": 21166.75,
+ "tax": 2152.08,
+ "total": 23318.83,
+ "layout": "plain"
+}

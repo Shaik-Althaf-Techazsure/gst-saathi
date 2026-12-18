@@ -1,0 +1,73 @@
+{
+ "id": "bill_042",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Asansol",
+ "seller_state": "19",
+ "seller_gstin": "19FRKHP1183J1ZN",
+ "gstin_typo": false,
+ "buyer": "City Auto Spares",
+ "buyer_town": "",
+ "buyer_state": "19",
+ "buyer_gstin": "19DBKYY2679S1ZL",
+ "invoice_no": "SB/26-464",
+ "date": "2026-11-10",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/58",
+   "description": "Unprocessed green leaves of tea",
+   "hsn": "",
+   "qty": 10,
+   "unit_price": 6512.7,
+   "taxable": 65127.0,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/567",
+   "description": "Direction finding compasses",
+   "hsn": "9014",
+   "qty": 12,
+   "unit_price": 120.52,
+   "taxable": 1446.24,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 404.95
+  },
+  {
+   "entry_id": "9/2025/I/294",
+   "description": "Wood in chips or particles",
+   "hsn": "",
+   "qty": 4,
+   "unit_price": 4600.84,
+   "taxable": 18403.36,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 920.17
+  },
+  {
+   "entry_id": "9/2025/I/373",
+   "description": "Embroidery or zari articles",
+   "hsn": "5809",
+   "qty": 5,
+   "unit_price": 103.11,
+   "taxable": 515.55,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 25.78
+  }
+ ],
+ "taxable": 85492.15,
+ "tax": 1350.9,
+ "total": 86843.05,
+ "layout": "a4"
+}

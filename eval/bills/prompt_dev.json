@@ -1,0 +1,23 @@
+{
+ "bills": 21,
+ "results": {
+  "line format": {
+   "lines": 93,
+   "found": 93,
+   "rate": 92,
+   "taxable": 79,
+   "hsn": 86,
+   "tax_type": 21,
+   "seconds": 616.6283028125763
+  },
+  "with quantity and unit price": {
+   "lines": 93,
+   "found": 93,
+   "rate": 91,
+   "taxable": 92,
+   "hsn": 89,
+   "tax_type": 21,
+   "seconds": 742.6107714176178
+  }
+ }
+}

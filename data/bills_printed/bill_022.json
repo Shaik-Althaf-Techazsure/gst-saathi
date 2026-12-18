@@ -1,0 +1,73 @@
+{
+ "id": "bill_022",
+ "seller": "Jai Hind Wholesale",
+ "seller_town": "Coimbatore",
+ "seller_state": "33",
+ "seller_gstin": "33MGWTQ8611Y1ZE",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "",
+ "buyer_state": "33",
+ "buyer_gstin": "33KLPQK4153A1Z4",
+ "invoice_no": "GST/26-838",
+ "date": "2026-11-07",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/373",
+   "description": "ZARI KASAB SALMA MIX 100G",
+   "hsn": "5809",
+   "qty": 12,
+   "unit_price": 588.97,
+   "taxable": 7067.64,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 848.12
+  },
+  {
+   "entry_id": "9/2025/II/325",
+   "description": "NI POWDER & FLAKES 1KG PKT",
+   "hsn": "7504",
+   "qty": 20,
+   "unit_price": 306.56,
+   "taxable": 6131.2,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1103.62
+  },
+  {
+   "entry_id": "9/2025/I/279",
+   "description": "RAW SHEEP SKINS W/WOOL NOS",
+   "hsn": "4102",
+   "qty": 2,
+   "unit_price": 806.63,
+   "taxable": 1613.26,
+   "charged_rate": 40.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 645.3
+  },
+  {
+   "entry_id": "9/2025/II/148",
+   "description": "GUT ARTICLES 10 NOS",
+   "hsn": "",
+   "qty": 1,
+   "unit_price": 56.18,
+   "taxable": 56.18,
+   "charged_rate": 40.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 22.47
+  }
+ ],
+ "taxable": 14868.28,
+ "tax": 2619.51,
+ "total": 17487.79,
+ "layout": "thermal"
+}

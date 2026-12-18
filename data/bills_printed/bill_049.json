@@ -1,0 +1,73 @@
+{
+ "id": "bill_049",
+ "seller": "New India Trading Co.",
+ "seller_town": "Jorhat",
+ "seller_state": "18",
+ "seller_gstin": "18ALJWP1476H1ZD",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Rajkot",
+ "buyer_state": "24",
+ "buyer_gstin": "24RGMTW6392X1Z4",
+ "invoice_no": "INV/25-110",
+ "date": "2026-11-08",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/205",
+   "description": "COKE & SEMI COKE 50 KG BAG",
+   "hsn": "2704",
+   "qty": 5,
+   "unit_price": 117.29,
+   "taxable": 586.45,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 29.32
+  },
+  {
+   "entry_id": "9/2025/I/373",
+   "description": "ZARI KASAB SALMA MIX 100G",
+   "hsn": "",
+   "qty": 4,
+   "unit_price": 201.47,
+   "taxable": 805.88,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 96.71
+  },
+  {
+   "entry_id": "9/2025/II/353",
+   "description": "ZINC RODS 6MM",
+   "hsn": "7904",
+   "qty": 50,
+   "unit_price": 15.38,
+   "taxable": 769.0,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 138.42
+  },
+  {
+   "entry_id": "9/2025/I/345",
+   "description": "MANMADE FIBRE WASTE",
+   "hsn": "5505",
+   "qty": 1,
+   "unit_price": 48.98,
+   "taxable": 48.98,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 2.45
+  }
+ ],
+ "taxable": 2210.31,
+ "tax": 266.9,
+ "total": 2477.21,
+ "layout": "thermal"
+}

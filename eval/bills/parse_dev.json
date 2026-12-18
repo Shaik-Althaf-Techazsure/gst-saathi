@@ -1,0 +1,19 @@
+{
+ "bills": 21,
+ "results": {
+  "columns by count (old)": {
+   "lines": 93,
+   "found": 93,
+   "rate": 91,
+   "taxable": 92,
+   "hsn": 89
+  },
+  "columns by content (new)": {
+   "lines": 93,
+   "found": 93,
+   "rate": 91,
+   "taxable": 92,
+   "hsn": 89
+  }
+ }
+}

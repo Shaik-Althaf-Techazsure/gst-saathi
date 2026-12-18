@@ -43,7 +43,8 @@ def test_password_protects_api(client, monkeypatch, kind):
 def test_sessions_end_when_password_changes_or_expire(monkeypatch):
     monkeypatch.setenv("SAATHI_PASSWORD", "one")
     tok = auth.make_token()
-    assert auth.valid(tok) and not auth.valid(auth.make_token(days=-1)) and not auth.valid(tok[:-1] + "0")
+    tampered = tok[:-1] + ("1" if tok[-1] == "0" else "0")  # always a different last character
+    assert auth.valid(tok) and not auth.valid(auth.make_token(days=-1)) and not auth.valid(tampered)
     monkeypatch.setenv("SAATHI_PASSWORD", "two")
     assert not auth.valid(tok)
 

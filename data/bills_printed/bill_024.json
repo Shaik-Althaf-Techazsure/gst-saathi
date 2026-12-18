@@ -1,0 +1,73 @@
+{
+ "id": "bill_024",
+ "seller": "Om Sakthi Agencies",
+ "seller_town": "Kanpur",
+ "seller_state": "09",
+ "seller_gstin": "09KAUJD6460C1ZO",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "Coimbatore",
+ "buyer_state": "33",
+ "buyer_gstin": "33MQPAB4137Y1ZL",
+ "invoice_no": "INV/25-2356",
+ "date": "2026-11-08",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/250",
+   "description": "AGARBATTI 20 STICKS PKT",
+   "hsn": "33074100",
+   "qty": 4,
+   "unit_price": 110.33,
+   "taxable": 441.32,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 22.07
+  },
+  {
+   "entry_id": "9/2025/II/279",
+   "description": "STEEL SHEET PILING 6MTR",
+   "hsn": "7301",
+   "qty": 3,
+   "unit_price": 16.64,
+   "taxable": 49.92,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 8.99
+  },
+  {
+   "entry_id": "9/2025/II/628",
+   "description": "HAND STAMPING SET 1 NOS",
+   "hsn": "9611",
+   "qty": 6,
+   "unit_price": 2951.61,
+   "taxable": 17709.66,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 3187.74
+  },
+  {
+   "entry_id": "9/2025/II/202",
+   "description": "GUMBOOTS PAIR",
+   "hsn": "6401",
+   "qty": 2,
+   "unit_price": 5784.99,
+   "taxable": 11569.98,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 2082.6
+  }
+ ],
+ "taxable": 29770.88,
+ "tax": 5301.4,
+ "total": 35072.28,
+ "layout": "a4"
+}

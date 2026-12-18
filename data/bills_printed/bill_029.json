@@ -1,0 +1,60 @@
+{
+ "id": "bill_029",
+ "seller": "Annapurna Agencies",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27CCKZD6959H1ZM",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Warangal",
+ "buyer_state": "36",
+ "buyer_gstin": "36RDYKR3230N1ZL",
+ "invoice_no": "GST/26-2843",
+ "date": "2026-12-08",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/301",
+   "description": "WOODEN CASKS & STAVES (5 NOS)",
+   "hsn": "4416",
+   "qty": 1,
+   "unit_price": 5492.49,
+   "taxable": 5492.49,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 274.62
+  },
+  {
+   "entry_id": "9/2025/II/560",
+   "description": "PHOTO CAMERA 1 NOS",
+   "hsn": "9006",
+   "qty": 4,
+   "unit_price": 306.62,
+   "taxable": 1226.48,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 220.77
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/99",
+   "description": "PAPPAD 200G PKT",
+   "hsn": "1905",
+   "qty": 2,
+   "unit_price": 16.03,
+   "taxable": 32.06,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 6751.03,
+ "tax": 495.39,
+ "total": 7246.42,
+ "layout": "plain"
+}

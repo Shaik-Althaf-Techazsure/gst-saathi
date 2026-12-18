@@ -1,0 +1,73 @@
+{
+ "id": "bill_001",
+ "seller": "Vinayaka Distributors",
+ "seller_town": "Coimbatore",
+ "seller_state": "33",
+ "seller_gstin": "33HDCKR8021E1ZZ",
+ "gstin_typo": false,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Coimbatore",
+ "buyer_state": "33",
+ "buyer_gstin": "33QZEJY8016J1ZW",
+ "invoice_no": "TI/25-2450",
+ "date": "2026-11-03",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/66",
+   "description": "SUNFLOWER SEEDS BROKEN 5 KG",
+   "hsn": "1206",
+   "qty": 4,
+   "unit_price": 2334.64,
+   "taxable": 9338.56,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 466.93
+  },
+  {
+   "entry_id": "9/2025/I/14",
+   "description": "CLEANED BIRD FEATHERS 5 KG",
+   "hsn": "0505",
+   "qty": 12,
+   "unit_price": 755.63,
+   "taxable": 9067.56,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 453.38
+  },
+  {
+   "entry_id": "9/2025/II/405",
+   "description": "FURNACE BURNER 1 NOS",
+   "hsn": "",
+   "qty": 3,
+   "unit_price": 1338.12,
+   "taxable": 4014.36,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 722.58
+  },
+  {
+   "entry_id": "9/2025/II/567",
+   "description": "NAVIGATIONAL COMPASS 1 NOS",
+   "hsn": "9014",
+   "qty": 3,
+   "unit_price": 2084.72,
+   "taxable": 6254.16,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1125.75
+  }
+ ],
+ "taxable": 28674.64,
+ "tax": 2768.64,
+ "total": 31443.28,
+ "layout": "thermal"
+}

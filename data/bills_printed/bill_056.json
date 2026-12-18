@@ -1,0 +1,73 @@
+{
+ "id": "bill_056",
+ "seller": "Sri Balaji Agencies",
+ "seller_town": "Asansol",
+ "seller_state": "19",
+ "seller_gstin": "19WRDAC4668C1Z7",
+ "gstin_typo": false,
+ "buyer": "Kumar & Sons",
+ "buyer_town": "Asansol",
+ "buyer_state": "19",
+ "buyer_gstin": "19EQYBQ3154G1ZV",
+ "invoice_no": "SB/25-581",
+ "date": "2026-11-16",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/551",
+   "description": "PARACHUTE 1 NOS",
+   "hsn": "8804",
+   "qty": 50,
+   "unit_price": 737.48,
+   "taxable": 36874.0,
+   "charged_rate": 40.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 14749.6
+  },
+  {
+   "entry_id": "9/2025/II/628",
+   "description": "HAND STAMPING SET 1 NOS",
+   "hsn": "",
+   "qty": 12,
+   "unit_price": 47.77,
+   "taxable": 573.24,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 103.18
+  },
+  {
+   "entry_id": "19/2025/II/4A",
+   "description": "BIRIS 100 NOS",
+   "hsn": "24031921",
+   "qty": 2,
+   "unit_price": 1431.01,
+   "taxable": 2862.02,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "rate before the 2026 change",
+   "tax": 801.37
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/29",
+   "description": "FRESH ONIONS & GARLIC 5KG",
+   "hsn": "0703",
+   "qty": 3,
+   "unit_price": 262.75,
+   "taxable": 788.25,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 41097.51,
+ "tax": 15654.15,
+ "total": 56751.66,
+ "layout": "plain"
+}

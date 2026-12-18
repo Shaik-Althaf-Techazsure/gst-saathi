@@ -1,0 +1,73 @@
+{
+ "id": "bill_020",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08UPUVL3798R1ZJ",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Jodhpur",
+ "buyer_state": "08",
+ "buyer_gstin": "08ZHEPQ8895J1ZQ",
+ "invoice_no": "TI/26-1536",
+ "date": "2026-11-22",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/420",
+   "description": "Parts suitable for use",
+   "hsn": "8431",
+   "qty": 10,
+   "unit_price": 662.15,
+   "taxable": 6621.5,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 794.58
+  },
+  {
+   "entry_id": "9/2025/II/592",
+   "description": "Complete watch or clock movements",
+   "hsn": "9110",
+   "qty": 2,
+   "unit_price": 37.69,
+   "taxable": 75.38,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 21.11
+  },
+  {
+   "entry_id": "9/2025/II/112",
+   "description": "Biodiesel",
+   "hsn": "",
+   "qty": 20,
+   "unit_price": 89.54,
+   "taxable": 1790.8,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 322.34
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/98",
+   "description": "Puffed rice, commonly known",
+   "hsn": "1904",
+   "qty": 5,
+   "unit_price": 1067.57,
+   "taxable": 5337.85,
+   "charged_rate": 28.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 1494.6
+  }
+ ],
+ "taxable": 13825.53,
+ "tax": 2632.63,
+ "total": 16458.16,
+ "layout": "plain"
+}

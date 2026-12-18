@@ -1,0 +1,60 @@
+{
+ "id": "bill_031",
+ "seller": "Ganesh Wholesale Mart",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27CDLFU1546T1Z1",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "Thrissur",
+ "buyer_state": "32",
+ "buyer_gstin": "32DAFUQ8384X1Z4",
+ "invoice_no": "SB/25-369",
+ "date": "2026-12-01",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/66",
+   "description": "MAIZE 50KG BAG",
+   "hsn": "1005",
+   "qty": 3,
+   "unit_price": 2897.43,
+   "taxable": 8692.29,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/301",
+   "description": "WOODEN CASKS & STAVES (5 NOS)",
+   "hsn": "4416",
+   "qty": 6,
+   "unit_price": 40.37,
+   "taxable": 242.22,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 29.07
+  },
+  {
+   "entry_id": "9/2025/I/454",
+   "description": "FENDER HOOD GRILL TRACTOR PARTS",
+   "hsn": "87089900",
+   "qty": 3,
+   "unit_price": 5391.46,
+   "taxable": 16174.38,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 808.72
+  }
+ ],
+ "taxable": 25108.89,
+ "tax": 837.79,
+ "total": 25946.68,
+ "layout": "thermal"
+}

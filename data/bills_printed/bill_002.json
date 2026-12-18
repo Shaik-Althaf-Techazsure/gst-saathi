@@ -1,0 +1,73 @@
+{
+ "id": "bill_002",
+ "seller": "Annapurna Agencies",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27SULWG3390C1ZU",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Nashik",
+ "buyer_state": "27",
+ "buyer_gstin": "27FWLPN3198Z1ZT",
+ "invoice_no": "INV/25-153",
+ "date": "2026-11-25",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/582",
+   "description": "SPARE PARTS FOR CHAPTER 90 INSTRUMENTS",
+   "hsn": "9033",
+   "qty": 1,
+   "unit_price": 246.34,
+   "taxable": 246.34,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 29.56
+  },
+  {
+   "entry_id": "9/2025/II/238",
+   "description": "CERAMIC FLOOR TILES 2X2 FT",
+   "hsn": "6907",
+   "qty": 50,
+   "unit_price": 79.76,
+   "taxable": 3988.0,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 717.84
+  },
+  {
+   "entry_id": "9/2025/II/285",
+   "description": "MS PIPE FITTINGS ASSORTED PKT",
+   "hsn": "7307",
+   "qty": 2,
+   "unit_price": 259.78,
+   "taxable": 519.56,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 93.52
+  },
+  {
+   "entry_id": "9/2025/II/258",
+   "description": "GLASS WOOL ROLLS 5KG",
+   "hsn": "7019",
+   "qty": 2,
+   "unit_price": 684.86,
+   "taxable": 1369.72,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 246.55
+  }
+ ],
+ "taxable": 6123.62,
+ "tax": 1087.47,
+ "total": 7211.09,
+ "layout": "plain"
+}

@@ -1,0 +1,73 @@
+{
+ "id": "bill_028",
+ "seller": "Annapurna Agencies",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27ZSUSX1151H1ZC",
+ "gstin_typo": false,
+ "buyer": "Arun Kirana Store",
+ "buyer_town": "Nashik",
+ "buyer_state": "27",
+ "buyer_gstin": "27RVKWK5108C1ZY",
+ "invoice_no": "TI/25-490",
+ "date": "2026-11-19",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/431",
+   "description": "DRIP IRRIGATION KIT 100 MTR",
+   "hsn": "8424",
+   "qty": 3,
+   "unit_price": 4560.98,
+   "taxable": 13682.94,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 684.15
+  },
+  {
+   "entry_id": "9/2025/I/489",
+   "description": "MEDICAL ANALYSIS INSTRUMENTS 1 SET",
+   "hsn": "9027",
+   "qty": 6,
+   "unit_price": 15.92,
+   "taxable": 95.52,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 11.46
+  },
+  {
+   "entry_id": "9/2025/II/543",
+   "description": "MOTOR VEHICLE BODIES & CABS",
+   "hsn": "8707",
+   "qty": 6,
+   "unit_price": 2848.09,
+   "taxable": 17088.54,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 3075.94
+  },
+  {
+   "entry_id": "9/2025/I/91",
+   "description": "MUSTARD OIL 1 LTR",
+   "hsn": "",
+   "qty": 1,
+   "unit_price": 801.63,
+   "taxable": 801.63,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 40.08
+  }
+ ],
+ "taxable": 31668.63,
+ "tax": 3811.63,
+ "total": 35480.26,
+ "layout": "thermal"
+}

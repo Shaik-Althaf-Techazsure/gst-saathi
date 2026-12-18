@@ -1,0 +1,60 @@
+{
+ "id": "bill_035",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Kanpur",
+ "seller_state": "09",
+ "seller_gstin": "09PJGTL8869T1Z6",
+ "gstin_typo": false,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Kanpur",
+ "buyer_state": "09",
+ "buyer_gstin": "09CJLKR1915Z1Z5",
+ "invoice_no": "INV/25-2697",
+ "date": "2026-12-16",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/353",
+   "description": "ZINC RODS 6MM",
+   "hsn": "7904",
+   "qty": 2,
+   "unit_price": 2012.78,
+   "taxable": 4025.56,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 483.07
+  },
+  {
+   "entry_id": "9/2025/I/422",
+   "description": "AIRCRAFT ENGINES NOS",
+   "hsn": "84071000",
+   "qty": 3,
+   "unit_price": 142.43,
+   "taxable": 427.29,
+   "charged_rate": 18.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 76.91
+  },
+  {
+   "entry_id": "9/2025/II/261",
+   "description": "FERRO ALLOYS 10 KG BAG",
+   "hsn": "7202",
+   "qty": 3,
+   "unit_price": 2769.73,
+   "taxable": 8309.19,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1495.65
+  }
+ ],
+ "taxable": 12762.04,
+ "tax": 2055.63,
+ "total": 14817.67,
+ "layout": "plain"
+}

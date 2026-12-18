@@ -1,0 +1,73 @@
+{
+ "id": "bill_000",
+ "seller": "Sri Balaji Agencies",
+ "seller_town": "Thrissur",
+ "seller_state": "32",
+ "seller_gstin": "32PGMTC8570T1Z1",
+ "gstin_typo": false,
+ "buyer": "City Auto Spares",
+ "buyer_town": "Jorhat",
+ "buyer_state": "18",
+ "buyer_gstin": "18VQBME4536Z1ZL",
+ "invoice_no": "SB/26-2538",
+ "date": "2026-11-18",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/167",
+   "description": "Quartz",
+   "hsn": "2506",
+   "qty": 6,
+   "unit_price": 1067.71,
+   "taxable": 6406.26,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 320.31
+  },
+  {
+   "entry_id": "9/2025/II/104",
+   "description": "Mixed alkylbenzenes and mixed",
+   "hsn": "3817",
+   "qty": 4,
+   "unit_price": 890.75,
+   "taxable": 3563.0,
+   "charged_rate": 5.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 178.15
+  },
+  {
+   "entry_id": "9/2025/II/421",
+   "description": "Machines for cleaning, sorting",
+   "hsn": "8433",
+   "qty": 6,
+   "unit_price": 5333.79,
+   "taxable": 32002.74,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 5760.49
+  },
+  {
+   "entry_id": "9/2025/I/173",
+   "description": "Siliceous fossil meals and similar",
+   "hsn": "2512",
+   "qty": 1,
+   "unit_price": 1130.84,
+   "taxable": 1130.84,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 56.54
+  }
+ ],
+ "taxable": 43102.84,
+ "tax": 6315.49,
+ "total": 49418.33,
+ "layout": "a4"
+}

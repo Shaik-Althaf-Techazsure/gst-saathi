@@ -1,0 +1,73 @@
+{
+ "id": "bill_034",
+ "seller": "Annapurna Agencies",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27DMWDZ2580R1Z5",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "",
+ "buyer_state": "27",
+ "buyer_gstin": "27YRBLH3384W1ZI",
+ "invoice_no": "TI/26-913",
+ "date": "2026-12-09",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/III/78",
+   "description": "REVOLVER & PISTOLS (EXCL 9303/04)",
+   "hsn": "9302",
+   "qty": 4,
+   "unit_price": 51.89,
+   "taxable": 207.56,
+   "charged_rate": 40.0,
+   "correct_rate": 40.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 83.02
+  },
+  {
+   "entry_id": "9/2025/I/240",
+   "description": "POTASH FERTILIZER 50KG BAG",
+   "hsn": "3104",
+   "qty": 2,
+   "unit_price": 5536.13,
+   "taxable": 11072.26,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 553.61
+  },
+  {
+   "entry_id": "9/2025/II/582",
+   "description": "SPARE PARTS FOR CHAPTER 90 INSTRUMENTS",
+   "hsn": "9033",
+   "qty": 2,
+   "unit_price": 111.95,
+   "taxable": 223.9,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 40.3
+  },
+  {
+   "entry_id": "9/2025/I/279",
+   "description": "RAW SHEEP SKINS W/WOOL NOS",
+   "hsn": "4102",
+   "qty": 3,
+   "unit_price": 6251.05,
+   "taxable": 18753.15,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 937.66
+  }
+ ],
+ "taxable": 30256.87,
+ "tax": 1614.59,
+ "total": 31871.46,
+ "layout": "thermal"
+}

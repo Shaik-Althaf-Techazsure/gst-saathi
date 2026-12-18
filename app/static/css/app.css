@@ -282,6 +282,19 @@ dl.kv dd { margin: 0; }
 .doc .foot { margin-top: 26px; display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-2); gap: 20px; }
 .status-pill { text-transform: capitalize; }
 
+/* ---------- bill check ---------- */
+.bill-photo { display: grid; place-items: center; gap: 6px; min-height: 180px; max-height: 420px; overflow: auto; border: 1px dashed var(--line); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink-3); }
+.bill-photo > svg { width: 30px; height: 30px; }
+.bill-photo img { display: block; width: 100%; height: auto; }
+.bill-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.bill-head { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bill-head label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.bill-lines td { padding: 6px 8px; vertical-align: middle; }
+.bill-lines .input { padding: 6px 8px; font-size: 13px; }
+.input.right { text-align: right; }
+.answer-text { white-space: pre-wrap; background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
+svg.inline { width: 15px; height: 15px; vertical-align: -3px; color: var(--brand); }
+
 @media (max-width: 1100px) {
   .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g-21, .g-12, .chat { grid-template-columns: 1fr; }
@@ -301,7 +314,10 @@ dl.kv dd { margin: 0; }
   .topbar h1 { font-size: 17px; }
   .search kbd { display: none; }
   .content { padding: 16px; }
-  .g-4, .g-3, .g-2, .form-grid, .doc .parties, .doc .sum { grid-template-columns: 1fr; }
+  .g-4, .g-3, .g-2, .form-grid, .bill-head, .doc .parties, .doc .sum { grid-template-columns: 1fr; }
+  .g-4.bill-kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bill-kpis .kpi { padding: 12px; }
+  .bill-kpis .kpi .value { font-size: 20px; }
   .topbar .btn.primary span { display: none; }
 }
 @media print {

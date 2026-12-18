@@ -31,17 +31,18 @@ Hinglish or 12 Indian languages in their own scripts.
 | Setup | Correct GST rate | Changed in 2026 | Correct HSN heading |
 |---|---|---|---|
 | Qwen3.5-2B, answering alone | 37.0% | 20.8% | 16.8% |
-| GST Saathi, answering alone | 40.3% | 8.3% | 21.6% |
+| GST Saathi v2, answering alone | 40.3% | 8.3% | 21.6% |
 | Qwen3.5-2B + entries | 99.1% | 100% | 78.9% |
-| **GST Saathi + entries (the app)** | **99.5%** | **100%** | **96.8%** |
+| GST Saathi v2 + entries | 99.5% | 100% | 96.8% |
+| **GST Saathi v7 + entries (the app)** | **99.5%** | **100%** | **98.4%** |
 
 A 2B model can't memorise 1,541 rates, so the app never asks it to: grounding fixes the rate, and the
-adaptation makes it answer in the full format with the right HSN (96.8% vs 78.9%). Predictions are in `eval/`.
+adaptation makes it answer in the full format with the right HSN (98.4% vs 78.9%). Predictions are in `eval/`.
 
-**Questions in Indian scripts (v3, v5).** The table is in English, so a question typed in Devanagari, Tamil,
+**Questions in Indian scripts (v3, v5, v7).** The table is in English, so a question typed in Devanagari, Tamil,
 Bengali and so on finds its entry only 29% of the time. Since v3 the model writes an English search query first,
 then answers from what it finds; v5 adds 11,999 more training questions translated into the 12 languages with
-Adaption. On 300 held-out questions in 12 languages (translated with Adaption, 25 per language):
+Adaption, and v7 adds questions about bill lines. On 300 held-out questions in 12 languages (translated with Adaption, 25 per language):
 
 | Setup | Correct GST rate | Correct HSN heading | Right entry found |
 |---|---|---|---|
@@ -49,11 +50,12 @@ Adaption. On 300 held-out questions in 12 languages (translated with Adaption, 2
 | Qwen 3.5 397B (hosted by Adaption), answering alone | 45.0% | 77.2% | – |
 | App before v3 (v2, search on the question as typed) | 46.0% | 31.3% | 28.7% |
 | Qwen3.5-2B base, same rewrite → search → answer pipeline | 81.0% | 45.9% | 70.3% |
-| GST Saathi v3 (previous release) | 88.7% | 77.2% | 79.0% |
-| **GST Saathi v5 (the app)** | **90.7%** | **83.4%** | **86.0%** |
+| GST Saathi v3 | 88.7% | 77.2% | 79.0% |
+| GST Saathi v5 (previous release) | 90.7% | 83.4% | 86.0% |
+| **GST Saathi v7 (the app)** | **88.7%** | **82.6%** | **83.7%** |
 
-On the English questions v5 gets 98.6% of rates (v3: 99.1%, one question more) and 98.4% of HSN headings. Both 2B rows use the app's
-spelling-tolerant search. Details in `eval/README.md`.
+On this set v7 is 2 points below v5 (it fixes 10 of v5's answers and breaks 16); on the English questions it gets
+99.5% of rates (v5: 98.6%) and 98.4% of HSN headings. The 2B rows use the app's spelling-tolerant search. Details in `eval/README.md`.
 
 **WhatsApp-style questions.** Adaption's Adaptive Data rewrote the 211 held-out English questions the way
 shopkeepers type them, under a Blueprint: romanized Hinglish, typos, shorthand ("bhai wood pulp jo
@@ -66,10 +68,11 @@ mechanical n chemical mix karke banta h uspe gst kitna lagega? bill me kya rate 
 | Qwen 3.5 397B, answering alone | 45.9% | 75.0% | – |
 | Qwen3.5-2B base, same pipeline | 94.1% | 67.2% | 97.1% |
 | GST Saathi v3 | 94.1% | 95.0% | 97.1% |
-| **GST Saathi v5** | **94.6%** | **93.9%** | **97.1%** |
+| GST Saathi v5 | 94.6% | 93.9% | 97.1% |
+| **GST Saathi v7** | **96.1%** | **96.7%** | **97.1%** |
 
 The spelling-tolerant search finds the right entry for 97% of these, so the base model reading the entries gets
-the rate too; the adaptation adds the HSN code (93.9% vs 67.2%). The large models, answering from memory, stay
+the rate too; the adaptation adds the HSN code (96.7% vs 67.2%). The large models, answering from memory, stay
 below 50%.
 
 **WhatsApp-style, in Indian scripts.** The same Blueprint, told to keep each question's language and script,
@@ -82,12 +85,57 @@ have, or kept only some of its rate options were dropped (Adaptive Data sometime
 | Gemma 4 31B, answering alone | 44.4% | 51.8% | – |
 | Qwen 3.5 397B, answering alone | 47.7% | 68.4% | – |
 | Qwen3.5-2B base, same pipeline | 80.1% | 45.6% | 67.3% |
-| **GST Saathi v5** | **88.7%** | **76.3%** | **78.2%** |
+| GST Saathi v5 | 88.7% | 76.3% | 78.2% |
+| **GST Saathi v7** | **90.6%** | **76.8%** | **79.7%** |
+
+**Checking supplier bills from a photo.** The *Check a bill* page reads a photo of a supplier's bill with the same
+Qwen3.5-2B (its own vision encoder; the adapter is switched off while reading, since it was trained on text and with
+it on the model stops following the reading format) and checks every line against the rate in force on the bill's
+date. We made 120 test bills for this (`scripts/make_bills.py`): every item is a held-out test entry, about a third of
+the lines charge a wrong rate (the abolished 12% or 28% slab, the rate before a 2026 change, or another slab), a few
+seller GSTINs carry a typo, and the layouts are printed A4 invoices, thermal receipts and billing-app tables, rotated,
+blurred and JPEG-compressed like phone photos. In the second set the item names are the ones suppliers print
+("CONDENSED MILK 400G TIN", "SS WIRE 1MM 5KG COIL"), written by Adaptive Data from the official descriptions
+(`scripts/bill_names.py`) and read by hand against them. Each line is asked about without its pack size and in
+normal case; when the adapted model's answer matches no official entry, the same model picks one of the three
+closest entries or none, and the app marks that line for a second look. These steps, the questions and the reading
+prompt were chosen on bills and item names made from entries outside the test set ([eval/README.md](eval/README.md)).
+All systems check the same readings:
+
+| Bills | System | Rate in force found | Line verdict right | Right when it gives one | Wrong rates caught | Flags that are real | Not sure |
+|---|---|---|---|---|---|---|---|
+| Official item names | **GST Saathi v7** | 94.0% | 95.1% | 95.8% | 97.9% | 95 of 104 | 0.7% |
+|  | GST Saathi v5 (previous release) | 95.5% | 95.1% | 97.7% | 96.9% | 94 of 99 | 2.6% |
+|  | Base Qwen3.5-2B, same pipeline | 91.8% | 93.3% | 93.3% | 96.9% | 94 of 109 | 0.0% |
+|  | Keyword search, no model | 88.4% | 91.4% | 91.4% | 94.8% | 93 of 111 | 0.0% |
+| Supplier-printed names (Adaptive Data) | **GST Saathi v7** | 94.0% | 92.5% | 96.1% | 96.2% | 76 of 85 | 3.7% |
+|  | GST Saathi v5 (previous release) | 87.6% | 85.8% | 93.9% | 88.5% | 71 of 84 | 8.6% |
+|  | Base Qwen3.5-2B, same pipeline | 93.6% | 92.1% | 92.1% | 94.9% | 78 of 95 | 0.0% |
+|  | Keyword search, no model | 88.0% | 87.6% | 87.6% | 92.3% | 77 of 104 | 0.0% |
+
+Over both sets, v7 finds the rate in force on 94.0% of lines against 92.7% for the base model in the same
+pipeline and 88.2% for keyword search alone, and raises 18 false flags against 32 and 45. v5, trained before
+the bill check, found 91.6%: v7's bill-line training lifts names as suppliers print them from 87.6% to 94.0%, while
+on official names v5 was 1.5 points higher (95.5% vs 94.0%).
+
+Reading (the same model, adapter off): every line found on both sets; the GST % read right on 99.3% and 98.1% of
+lines, the seller GSTIN exactly on 98.3% of bills, about 31 s a bill on a 4 GB laptop GPU. *Flags that are real*: of
+the lines a system calls over- or undercharged, how many are (each wrong flag would be a wrong complaint to the
+supplier). Every reading, line and verdict is in `eval/bills/` and in the [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi).
 
 **Tried: v6.** v6 added 1,973 WhatsApp-style training rows written by Adaptive Data for goods outside the test
 set. Against v5 it got 91.3% vs 90.7% (12 Indian scripts), 99.5% vs 98.6% (English), 97.1% vs
 94.6% (WhatsApp-style Hinglish) and 87.2% vs 88.7% (WhatsApp-style in Indian scripts): over all four sets it fixes
-23 of v5's answers and breaks 18 (sign test p = 0.53), so v5 stays released.
+23 of v5's answers and breaks 18 (sign test p = 0.53), so v5 stayed released.
+
+**Released: v7.** v7 adds 1,457 training questions about bill lines: Adaptive Data wrote the item names suppliers
+print for 879 entries outside the test set (`scripts/bill_names.py --train`), and each became the question the bill
+check asks, answered from its official entry (`scripts/build_v7.py`). The rule was written down before its results:
+v7 replaces v5 only if, over all 982 text test questions, it fixes at least as many of v5's answers as it breaks,
+and on the 120 test bills it finds the rate in force more often without more false flags. Text: it fixes 28 and
+breaks 24 (sign test p = 0.68, level). Bills: the rate in force on 502 of 534 lines against 489, with 18 false
+flags against 18; the gain is on the supplier-printed names (87.6% → 94.0%). So v7 is the released model; v5 stays
+on the `v5` branch of the model repository.
 
 ## What's in the app
 
@@ -111,6 +159,7 @@ Reset** restores it, and the business profile can be replaced with your own.
 | **Dashboard** | Sales and GST collected this month (vs last month), outstanding receivables, a 6-month GST chart, sales by GST slab, and a **compliance center**: products whose saved rate no longer matches the law (one click to update), issued invoices that charged the wrong rate for their date (with the GST over- or undercharged), unlinked products, and the 2026 notifications that touch your catalog. |
 | **Ask Saathi** | Chat in English, Hinglish or 12 Indian languages, typed or spoken. For a question in an Indian script the model first writes an English search query (shown under the answer). The search tolerates spelling variants of Indian product names (agarwati/agarbatti, nadavaram/nadaswaram), and the verified rate is also shown in the user's language (12 languages, numbers taken from the official entry). The app finds the 5 closest official entries, the model answers from them, and the app checks the rate against the matching entry: **Verified** (the source line is taken from the entry), **Corrected by the official table** or **Couldn't verify**. Add the item to your catalog, calculate, copy or share on WhatsApp. Mark an answer **Right**, or report it **Wrong** and pick the right official entry: those reports become training data for the next model (see *Answer reports* below). |
 | **Invoices** | GST tax invoices: the rate of each line comes from the product's official entry *as in force on the invoice date* (tyres sold on 31 Oct 2026 are 18%, on 1 Nov 5%), intra-state CGST + SGST or inter-state IGST from the customer's state, live totals, financial-year numbering, HSN summary, amount in words, print/PDF and WhatsApp. Issued invoices are audited against the law. |
+| **Check a bill** | Photograph a supplier's bill (or pick a demo bill). The same Qwen3.5-2B reads it with its own vision encoder: seller, GSTIN, invoice number, date, IGST or CGST + SGST, and every item with its HSN, taxable value and GST rate (a printed rate that does not fit the line's tax amount is flagged). You correct anything misread, then every line goes through the adapted model's pipeline and is compared with the rate in force **on the bill's date**: right rate, overcharged or undercharged (with the rupees), rates from the abolished 12% and 28% slabs, a seller GSTIN that fails its check digit, IGST charged within one state, a bill made out to another GSTIN. It drafts the credit-note request to send the supplier (copy, share or WhatsApp; nothing is sent by the app). Results on 120 test bills under *Bill check* above. |
 | **Customers** | GSTIN check (format and check digit) that fills in the state; billed and outstanding per customer. |
 | **Products** | Each product linked to its official entry (search by name or HSN); status *In sync*, *Rate changed* or *Not mapped*. |
 | **Import items** | Paste or upload the item list from Tally, Vyapar, Busy or Excel (CSV; columns recognised by name). Every item is linked to its official entry (the item's HSN decides the heading, the name the entry within it; sizes are ignored; entries that exclude the item, like "Cheese, other than paneer", are pushed down), and its current GST rate is compared with the law: wrong rates are flagged with the GST over- or undercharged per unit. Import the checked items in one click. |
@@ -150,6 +199,8 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requi
 # adapted model on a small GPU (8-bit, about 3 GB)
 MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_8BIT=1 \
   .venv/bin/python -m uvicorn app.main:app --port 8000
+# + reading bill photos with the same model: VISION=1 (multimodal class, vision tower in bf16, about 3.2 GB;
+#   uses the adapter's multimodal_keys/ folder)
 # table-only mode (no model): omit MODEL_ID. GROUNDED=0 makes the model answer without the entries.
 # CPU: DEVICE=cpu MERGE_LORA=1 ANSWER_MODE=short (float32, adapter merged, generation stops after the HSN line;
 # about 20-40 s an answer on 2 cores; the source line comes from the official entry)
@@ -157,7 +208,8 @@ MODEL_ID=Qwen/Qwen3.5-2B ADAPTER_ID=TechAZsure/gst-saathi-qwen3.5-2b LOAD_8BIT=1
 
 Docker (CPU): `docker build -t gst-saathi . && docker run -p 7860:7860 -v saathi-data:/app/data/app gst-saathi`
 
-API: `POST /api/ask {"question"}`, `GET /api/rates?q=&rate=&changed=`, `GET /api/rates/{entry_id}`,
+API: `POST /api/ask {"question"}`, `POST /api/bills/read {"image"}` (a data URL; needs `VISION=1`),
+`POST /api/bills/check {"date","seller_gstin","tax_type","lines":[{"description","hsn","taxable","rate"}]}`, `GET /api/rates?q=&rate=&changed=`, `GET /api/rates/{entry_id}`,
 `GET /api/changes`, `POST /api/calc {"amount","rate","inclusive","supply"}`, `GET /api/meta`, `GET /health`;
 workspace: `/api/dashboard`, `/api/business`, `/api/customers`, `/api/products` (+ `/{id}/sync`, `/import/check`, `/import`),
 `/api/invoices` (+ `/preview`), `/api/gstin/{gstin}`, `/api/search`, `/api/activity`, `/api/demo/reset`;
@@ -211,9 +263,20 @@ the goods as an English search query first, then answer from the entries found, 
 14. Tried, not released: **v6**. `scripts/messy_test.py launch train` has Adaptive Data rewrite 2,000 English
     training questions (goods outside the test set) WhatsApp-style; `scripts/build_v6.py` adds each as a `grounded`
     row answered from the official entry (26,807 rows). AutoScientist run `22ebe781-c92b-461d-8092-bd0163ec021a`.
+15. **v7** (released): `scripts/bill_names.py launch --train` / `fetch --train` (Adaptive Data, supplier item names
+    for 879 entries outside the test set, 9 credits), `scripts/build_v7.py` (v5 + 1,457 bill-line `grounded` rows,
+    26,291 rows), AutoScientist run `4e9c2291-f6a7-4f33-a079-c4f345903b40`; `scripts/compare_runs.py v5 v7` and
+    `scripts/bill_report.py` for the release rule.
 
 ## Limits
 
 Goods only, central notifications as of 17 Dec 2026. Questions in Indian scripts are searched through the
 model's English rewrite, so an unusual product name can still miss its entry ("Could not verify"). The right rate depends on exact description and HSN
 classification; check borderline cases with a GST practitioner. Not tax advice.
+
+Bill check: the 120 test bills are rendered and then made to look photographed (rotation, blur, JPEG), with printed
+text; real phone photos of crumpled, handwritten or carbon-copy bills are harder and were not measured. The reading
+is done by the base model (adapter off), so review it before checking. On lines whose official entries differ only
+by a condition (packed or loose, up to 350 cc or above), the entry is often picked from the closest ones, and the
+app asks the person to check it; when it is still not sure, it shows those entries to choose from. The app drafts
+the request to the supplier; nothing is sent from it.

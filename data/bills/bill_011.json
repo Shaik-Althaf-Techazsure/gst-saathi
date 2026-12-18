@@ -1,0 +1,73 @@
+{
+ "id": "bill_011",
+ "seller": "Om Sakthi Agencies",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08YYJLA3683T1Z7",
+ "gstin_typo": false,
+ "buyer": "City Auto Spares",
+ "buyer_town": "",
+ "buyer_state": "08",
+ "buyer_gstin": "08CPXPG3796H1Z2",
+ "invoice_no": "SB/26-971",
+ "date": "2026-11-22",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/353",
+   "description": "Metallised yarn",
+   "hsn": "5605",
+   "qty": 10,
+   "unit_price": 109.49,
+   "taxable": 1094.9,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 131.39
+  },
+  {
+   "entry_id": "9/2025/II/202",
+   "description": "Waterproof footwear with outer",
+   "hsn": "6401",
+   "qty": 3,
+   "unit_price": 2954.04,
+   "taxable": 8862.12,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1595.18
+  },
+  {
+   "entry_id": "19/2025/III/15",
+   "description": "Tobacco refuse",
+   "hsn": "2401",
+   "qty": 6,
+   "unit_price": 2019.35,
+   "taxable": 12116.1,
+   "charged_rate": 40.0,
+   "correct_rate": 40.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 4846.44
+  },
+  {
+   "entry_id": "9/2025/II/392",
+   "description": "Producer gas or water gas",
+   "hsn": "8405",
+   "qty": 2,
+   "unit_price": 964.08,
+   "taxable": 1928.16,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 231.38
+  }
+ ],
+ "taxable": 24001.28,
+ "tax": 6804.39,
+ "total": 30805.67,
+ "layout": "plain"
+}

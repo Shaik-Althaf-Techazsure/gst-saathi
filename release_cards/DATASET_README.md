@@ -18,8 +18,11 @@ size_categories: [10K<n<100K]
   type them on WhatsApp (romanized Hinglish, typos, shorthand): `prompt`, `original_question`, `entry_id`, gold
   `gst_rate` and `hsn`.
 - `test_messy_native.csv`: 266 of the Indian-script questions the benchmark scores, rewritten by Adaptive Data the way people type on WhatsApp in their own script: `prompt`, `original_question`, `lang`, `entry_id`, gold `gst_rate` and `hsn`.
-- `train_v5.csv`: 24,834 v5 training rows (the released model; same columns as `train_v3.csv`).
+- `train_v7.csv`: 26,291 v7 training rows (the released model; same columns as `train_v3.csv`).
+- `train_v5.csv`: the v5 training rows.
 - `train_v6.csv`: v6 training rows (v5 + WhatsApp-style questions written by Adaptive Data; tried and not released, see the model card).
+- `bills/` and `bills_printed/`: the bill-check benchmark, 60 photographed supplier bills each (`bill_NNN.jpg`) with their answer keys (`bill_NNN.json`: seller and buyer GSTIN, date, IGST or CGST+SGST, and every line with its `entry_id`, HSN, taxable value, the GST % charged, the rate in force and whether it is wrong). Every item is a held-out test entry; fictional sellers; made by `scripts/make_bills.py`. `bills_printed/` uses the item names in `bill_item_names.csv`. `bills_dev/`: 21 bills from entries outside the test set, used only to choose the reading prompt.
+- `bill_item_names.csv`: item names as suppliers print them, written by Adaptive Data from the official descriptions and read by hand (`entry_id`, `short_name`, `bill_name`). `bill_item_names_dev.csv`: the same for 150 entries outside the test set (149 kept, not reviewed), used only to choose how the bill check asks about a line. `bill_item_names_train.csv`: the same for 879 more entries outside the test set (863 kept, not reviewed), the source of v7's bill-line training rows (`train_v7.csv`).
 - `train_v3.csv`: 11,264 v3 training rows (`task` = `rewrite` or `grounded`, `lang`).
 - `train.csv`: the v2 training rows (`src` = `seed` or `adaption`).
 

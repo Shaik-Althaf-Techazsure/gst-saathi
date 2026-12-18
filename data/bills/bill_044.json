@@ -1,0 +1,73 @@
+{
+ "id": "bill_044",
+ "seller": "Sri Balaji Agencies",
+ "seller_town": "Jorhat",
+ "seller_state": "18",
+ "seller_gstin": "18LKAXZ6077V1Z1",
+ "gstin_typo": false,
+ "buyer": "Arun Kirana Store",
+ "buyer_town": "Thrissur",
+ "buyer_state": "32",
+ "buyer_gstin": "32MGFDP9256S1ZW",
+ "invoice_no": "INV/26-2156",
+ "date": "2026-12-08",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/623",
+   "description": "Brushes, hand operated mechanical",
+   "hsn": "9603",
+   "qty": 2,
+   "unit_price": 1217.11,
+   "taxable": 2434.22,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 681.58
+  },
+  {
+   "entry_id": "9/2025/II/353",
+   "description": "Zinc bars, rods, profiles and wire",
+   "hsn": "7904",
+   "qty": 10,
+   "unit_price": 922.07,
+   "taxable": 9220.7,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 1106.48
+  },
+  {
+   "entry_id": "9/2025/II/202",
+   "description": "Waterproof footwear with outer",
+   "hsn": "",
+   "qty": 20,
+   "unit_price": 244.38,
+   "taxable": 4887.6,
+   "charged_rate": 5.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 244.38
+  },
+  {
+   "entry_id": "9/2025/III/78",
+   "description": "Revolvers and pistols",
+   "hsn": "9302",
+   "qty": 20,
+   "unit_price": 101.32,
+   "taxable": 2026.4,
+   "charged_rate": 12.0,
+   "correct_rate": 40.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 243.17
+  }
+ ],
+ "taxable": 18568.92,
+ "tax": 2275.61,
+ "total": 20844.53,
+ "layout": "plain"
+}

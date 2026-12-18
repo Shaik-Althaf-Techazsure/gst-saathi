@@ -1,0 +1,73 @@
+{
+ "id": "bill_033",
+ "seller": "Patel Brothers Trading Co.",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29KFLNL9124V1Z3",
+ "gstin_typo": false,
+ "buyer": "Ambika Stores",
+ "buyer_town": "",
+ "buyer_state": "29",
+ "buyer_gstin": "29GRDRY7622G1Z1",
+ "invoice_no": "TI/26-716",
+ "date": "2026-11-16",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/201",
+   "description": "Granulated slag",
+   "hsn": "2618",
+   "qty": 2,
+   "unit_price": 4875.98,
+   "taxable": 9751.96,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 487.6
+  },
+  {
+   "entry_id": "9/2025/I/339",
+   "description": "Woven fabrics of other vegetable",
+   "hsn": "5309",
+   "qty": 5,
+   "unit_price": 118.32,
+   "taxable": 591.6,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 70.99
+  },
+  {
+   "entry_id": "9/2025/II/607",
+   "description": "Parts and accessories of articles",
+   "hsn": "9305",
+   "qty": 50,
+   "unit_price": 527.6,
+   "taxable": 26380.0,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 4748.4
+  },
+  {
+   "entry_id": "9/2025/II/551",
+   "description": "Parachutes and rotochutes",
+   "hsn": "8804",
+   "qty": 5,
+   "unit_price": 5422.52,
+   "taxable": 27112.6,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 4880.27
+  }
+ ],
+ "taxable": 63836.16,
+ "tax": 10187.26,
+ "total": 74023.42,
+ "layout": "a4"
+}

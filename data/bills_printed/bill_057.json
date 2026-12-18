@@ -1,0 +1,73 @@
+{
+ "id": "bill_057",
+ "seller": "Noor General Suppliers",
+ "seller_town": "Jorhat",
+ "seller_state": "18",
+ "seller_gstin": "18CENGV9148C1ZE",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Jorhat",
+ "buyer_state": "18",
+ "buyer_gstin": "18HGUAY3454C1ZI",
+ "invoice_no": "TI/25-216",
+ "date": "2026-11-05",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/201",
+   "description": "GRANULATED SLAG SAND 50KG BAG",
+   "hsn": "2618",
+   "qty": 1,
+   "unit_price": 19.01,
+   "taxable": 19.01,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.95
+  },
+  {
+   "entry_id": "9/2025/II/604",
+   "description": "MILITARY WEAPONS (EXCL PISTOLS)",
+   "hsn": "9301",
+   "qty": 10,
+   "unit_price": 1304.11,
+   "taxable": 13041.1,
+   "charged_rate": 5.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 652.05
+  },
+  {
+   "entry_id": "9/2025/II/588",
+   "description": "TIME RECORDER 1 NOS",
+   "hsn": "9106",
+   "qty": 1,
+   "unit_price": 568.73,
+   "taxable": 568.73,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 102.37
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/123",
+   "description": "WOOD CHARCOAL 5 KG PKT",
+   "hsn": "",
+   "qty": 6,
+   "unit_price": 123.05,
+   "taxable": 738.3,
+   "charged_rate": 12.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 88.6
+  }
+ ],
+ "taxable": 14367.14,
+ "tax": 843.97,
+ "total": 15211.11,
+ "layout": "a4"
+}

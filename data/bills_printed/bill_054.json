@@ -1,0 +1,73 @@
+{
+ "id": "bill_054",
+ "seller": "Jai Hind Wholesale",
+ "seller_town": "Cuttack",
+ "seller_state": "21",
+ "seller_gstin": "21YZWTW4561B1Z8",
+ "gstin_typo": false,
+ "buyer": "Star Hardware",
+ "buyer_town": "Nashik",
+ "buyer_state": "27",
+ "buyer_gstin": "27FMBET7947A1ZE",
+ "invoice_no": "TI/25-2728",
+ "date": "2026-12-09",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/607",
+   "description": "PARTS & ACCESSORIES FOR ARMS 9301-9304",
+   "hsn": "9305",
+   "qty": 10,
+   "unit_price": 1059.92,
+   "taxable": 10599.2,
+   "charged_rate": 40.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 4239.68
+  },
+  {
+   "entry_id": "9/2025/I/407",
+   "description": "SPECTACLE LENSES & FLINT BUTTONS PKT",
+   "hsn": "701510",
+   "qty": 5,
+   "unit_price": 2167.16,
+   "taxable": 10835.8,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 541.79
+  },
+  {
+   "entry_id": "9/2025/II/100",
+   "description": "FIRE EXTINGUISHER CHARGES 6 KG",
+   "hsn": "3813",
+   "qty": 2,
+   "unit_price": 470.54,
+   "taxable": 941.08,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 169.39
+  },
+  {
+   "entry_id": "9/2025/II/258",
+   "description": "GLASS WOOL ROLLS 5KG",
+   "hsn": "7019",
+   "qty": 4,
+   "unit_price": 6198.38,
+   "taxable": 24793.52,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 4462.83
+  }
+ ],
+ "taxable": 47169.6,
+ "tax": 9413.69,
+ "total": 56583.29,
+ "layout": "a4"
+}

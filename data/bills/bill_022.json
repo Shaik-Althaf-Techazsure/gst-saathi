@@ -1,0 +1,73 @@
+{
+ "id": "bill_022",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29EFEGT5129Y1ZK",
+ "gstin_typo": false,
+ "buyer": "Arun Kirana Store",
+ "buyer_town": "Hubballi",
+ "buyer_state": "29",
+ "buyer_gstin": "29NJUWR6949G1ZE",
+ "invoice_no": "SB/25-1573",
+ "date": "2026-12-02",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/54",
+   "description": "Pigments dispersed in non-aqueous",
+   "hsn": "",
+   "qty": 10,
+   "unit_price": 626.01,
+   "taxable": 6260.1,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 1752.83
+  },
+  {
+   "entry_id": "9/2025/II/325",
+   "description": "Nickel powders and flakes",
+   "hsn": "7504",
+   "qty": 50,
+   "unit_price": 17.37,
+   "taxable": 868.5,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 156.33
+  },
+  {
+   "entry_id": "9/2025/I/404",
+   "description": "Tableware, kitchenware",
+   "hsn": "6912",
+   "qty": 2,
+   "unit_price": 114.37,
+   "taxable": 228.74,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 11.44
+  },
+  {
+   "entry_id": "9/2025/II/258",
+   "description": "Glass fibres and articles",
+   "hsn": "7019",
+   "qty": 2,
+   "unit_price": 1999.01,
+   "taxable": 3998.02,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 719.64
+  }
+ ],
+ "taxable": 11355.36,
+ "tax": 2640.24,
+ "total": 13995.6,
+ "layout": "thermal"
+}

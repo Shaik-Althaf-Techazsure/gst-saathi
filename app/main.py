@@ -25,7 +25,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import auth, crm, feedback, gstr1
+from . import auth, billcheck, crm, feedback, gstr1
 from .calc import calculate
 from .i18n import localize
 from .model import ground_answer, Model, verify
@@ -74,7 +74,7 @@ async def _guard(request: Request, call_next):
     h = resp.headers
     h.setdefault("X-Content-Type-Options", "nosniff")
     h.setdefault("Referrer-Policy", "same-origin")
-    h.setdefault("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
+    h.setdefault("Permissions-Policy", "microphone=(self), camera=(self), geolocation=()")
     if not path.startswith(("/docs", "/redoc")):  # Swagger UI loads its own scripts
         h.setdefault("Content-Security-Policy", CSP)
     if path.startswith("/static/"):
@@ -98,6 +98,29 @@ class AskIn(BaseModel):
     question: str = Field(..., min_length=2, max_length=500)
 
 
+class BillReadIn(BaseModel):
+    image: str = Field(..., min_length=100, max_length=14_000_000, description="the photo as a data URL or base64 (JPEG/PNG/WebP)")
+
+
+class BillLineIn(BaseModel):
+    description: str = Field(..., min_length=2, max_length=200)
+    hsn: str | None = Field(None, max_length=12)
+    qty: float | None = Field(None, ge=0, le=1e9)
+    taxable: float | None = Field(None, ge=0, le=1e12)
+    tax: float | None = Field(None, ge=0, le=1e12)
+    rate: float | None = Field(None, ge=0, le=100)
+
+
+class BillIn(BaseModel):
+    seller: str | None = Field(None, max_length=160)
+    seller_gstin: str | None = Field(None, max_length=20)
+    buyer_gstin: str | None = Field(None, max_length=20)
+    invoice_no: str | None = Field(None, max_length=40)
+    date: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    tax_type: Literal["IGST", "CGST+SGST"] | None = None
+    lines: list[BillLineIn] = Field(..., min_length=1, max_length=40)
+
+
 class CalcIn(BaseModel):
     amount: float = Field(..., gt=0, le=1e12)
     rate: float = Field(..., ge=0, le=100)
@@ -109,7 +132,8 @@ class CalcIn(BaseModel):
 def health():
     return {"ok": True, "model_loaded": MODEL.ready, "model_loading": MODEL.loading, "version": os.getenv("MODEL_VERSION"),
             "model": MODEL.model_id, "adapter": MODEL.adapter_id,
-            "grounded": MODEL.grounded, "pipeline": MODEL.pipeline, "model_error": MODEL.error, "entries": table().n}
+            "grounded": MODEL.grounded, "pipeline": MODEL.pipeline, "vision": MODEL.can_read, "model_error": MODEL.error,
+            "entries": table().n}
 
 
 @app.get("/api/meta")
@@ -135,6 +159,61 @@ async def ask(body: AskIn, request: Request):
     official = out.get("verified_entry") or (out.get("suggested_entry") if out.get("status") in ("mismatch", "table_only") else None)
     return {"question": body.question, "answer": shown, "model_answer": answer, "seconds": round(secs, 2),
             "search_query": query, "localized": localize(official, body.question), **out}
+
+
+@app.post("/api/bills/read")
+async def bill_read(body: BillReadIn, request: Request):
+    """Read a photographed bill with the model's own vision: header and item lines, for the person to review."""
+    if not MODEL.can_read:
+        raise HTTPException(503, "Reading photos needs the model loaded with VISION=1. You can type the bill's lines instead.")
+    if _rate_limited(request.client.host if request.client else "anon"):
+        raise HTTPException(429, "Too many requests in a minute. Please wait a moment.")
+    import base64
+    import binascii
+    import io
+
+    from PIL import Image, ImageOps, UnidentifiedImageError
+    data = body.image.split(",", 1)[1] if body.image.startswith("data:") else body.image
+    try:
+        img = Image.open(io.BytesIO(base64.b64decode(data, validate=False)))
+        if img.format not in ("JPEG", "PNG", "WEBP"):
+            raise HTTPException(415, "Send a JPEG, PNG or WebP photo")
+        if img.width * img.height > 40_000_000:
+            raise HTTPException(413, "The photo is too large")
+        img = ImageOps.exif_transpose(img)
+        img.load()
+    except (binascii.Error, UnidentifiedImageError, OSError, ValueError):
+        raise HTTPException(400, "That file is not a photo GST Saathi can open")
+    bill, raw, secs = await run_in_threadpool(billcheck.read_bill, MODEL, img)
+    return {"bill": bill, "seconds": round(secs, 1), "read_ok": bool(bill["lines"]),
+            "warnings": billcheck.bill_warnings(bill, _own_gstin())}
+
+
+def _own_gstin() -> str | None:
+    try:
+        return crm.business().get("gstin") or None
+    except HTTPException:
+        return None
+
+
+@app.post("/api/bills/check")
+async def bill_check(body: BillIn, request: Request):
+    """Check every line of a supplier's bill against the rate in force on the bill's date."""
+    if _rate_limited(request.client.host if request.client else "anon"):
+        raise HTTPException(429, "Too many requests in a minute. Please wait a moment.")
+    bill = body.model_dump()
+    bill["seller_gstin"] = billcheck.clean_gstin(bill["seller_gstin"])
+    bill["buyer_gstin"] = billcheck.clean_gstin(bill["buyer_gstin"])
+    for ln in bill["lines"]:
+        ln["hsn"] = "".join(ch for ch in (ln.get("hsn") or "") if ch.isdigit())[:8]
+    when = bill["date"]
+
+    def run():
+        return [billcheck.check_line(MODEL if MODEL.ready else None, ln, when) for ln in bill["lines"]]
+    results = await run_in_threadpool(run)
+    return {"bill": bill, "lines": results, "summary": billcheck.summary(results), "as_of": when,
+            "warnings": billcheck.bill_warnings(bill, _own_gstin()),
+            "credit_note": billcheck.credit_note_text(bill, results), "model": MODEL.ready}
 
 
 @app.get("/api/rates")

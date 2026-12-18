@@ -1,0 +1,73 @@
+{
+ "id": "bill_055",
+ "seller": "Annapurna Agencies",
+ "seller_town": "Ludhiana",
+ "seller_state": "03",
+ "seller_gstin": "03FCJJZ7882D1ZC",
+ "gstin_typo": false,
+ "buyer": "City Auto Spares",
+ "buyer_town": "Jorhat",
+ "buyer_state": "18",
+ "buyer_gstin": "18JGYYX6202Z1ZX",
+ "invoice_no": "GST/26-1148",
+ "date": "2026-11-24",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/353",
+   "description": "Metallised yarn",
+   "hsn": "5605",
+   "qty": 5,
+   "unit_price": 6947.35,
+   "taxable": 34736.75,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1736.84
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/158",
+   "description": "Handloom",
+   "hsn": "8446",
+   "qty": 25,
+   "unit_price": 118.26,
+   "taxable": 2956.5,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/353",
+   "description": "Zinc bars, rods, profiles and wire",
+   "hsn": "7904",
+   "qty": 1,
+   "unit_price": 44.99,
+   "taxable": 44.99,
+   "charged_rate": 0.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/454",
+   "description": "Fender, hood, wrapper, grill, side",
+   "hsn": "87089900",
+   "qty": 3,
+   "unit_price": 582.58,
+   "taxable": 1747.74,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 87.39
+  }
+ ],
+ "taxable": 39485.98,
+ "tax": 1824.23,
+ "total": 41310.21,
+ "layout": "thermal"
+}

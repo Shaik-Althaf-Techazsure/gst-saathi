@@ -1,0 +1,1369 @@
+{
+ "lines": 149,
+ "date": "2026-12-10",
+ "results": {
+  "as printed": {
+   "rate_right": 33,
+   "not_sure": 115,
+   "wrong": 1
+  },
+  "cleaned": {
+   "rate_right": 78,
+   "not_sure": 64,
+   "wrong": 7
+  },
+  "+ choose, adapter on": {
+   "rate_right": 136,
+   "not_sure": 5,
+   "wrong": 8
+  },
+  "+ choose, adapter off": {
+   "rate_right": 139,
+   "not_sure": 0,
+   "wrong": 10
+  }
+ },
+ "lines_detail": [
+  {
+   "entry_id": "9/2025/I/447",
+   "bill_name": "TRANSAXLE & PARTS FOR TRACTOR (1 NOS)",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/26",
+   "bill_name": "COAL TAR 20 LTR DRUM",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/220",
+   "bill_name": "COMPRESSED AIR 100 LTR",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/374",
+   "bill_name": "EMBROIDERY BADGES & MOTIFS",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/91",
+   "bill_name": "RESIDUAL LYE FROM WOOD PULP 50 LTR",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/439",
+   "bill_name": "WALKIE TALKIE 2-WAY DEFENCE USE",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/218",
+   "bill_name": "HEAVY WATER 1 LTR",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/168",
+   "bill_name": "TOILET TISSUE ROLL 2PLY 400SHT",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/301",
+   "bill_name": "STEEL WOOL SCOURING PADS 10 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/68",
+   "bill_name": "SORGHUM GRAIN LOOSE 50 KG",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/222",
+   "bill_name": "ROCK WOOL INSULATION ROLLS 10 MTR",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/87",
+   "bill_name": "PHOTO CHEMICALS PKT",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/266",
+   "bill_name": "SEMI-FINISHED IRON BARS 10MM",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/131",
+   "bill_name": "COMPOUNDED RUBBER SHEETS 5KG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/459",
+   "bill_name": "DISABLED CARRIAGE PARTS",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/111",
+   "bill_name": "ELECTRICITY UNITS",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/398",
+   "bill_name": "TURBO JET ENGINE 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/351",
+   "bill_name": "ZINC SCRAP",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/143",
+   "bill_name": "NAMKEEN MIXTURE 200G PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/573",
+   "bill_name": "MATERIAL TESTING MACHINE 1 NOS",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/56",
+   "bill_name": "PULSES FLOUR 1KG PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/404",
+   "bill_name": "AC UNIT 1.5 TON",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/144",
+   "bill_name": "DIABETIC FOODS 500G PKT",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/167",
+   "bill_name": "QUARTZITE BLOCKS RECTANGULAR SHAPE",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/349",
+   "bill_name": "ABSORBENT COTTON WOOL 100G PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/632",
+   "bill_name": "VACUUM FLASK 1 LTR",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/340",
+   "bill_name": "SEWING THREAD MANMADE 100M REEL",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": null,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/38",
+   "bill_name": "CINNAMON WHOLE 1KG",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/481",
+   "bill_name": "SPECTACLE FRAMES & PARTS NOS",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/247",
+   "bill_name": "TOOTH POWDER 100G PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/217",
+   "bill_name": "LIQ AMMONIA 50 LTR DRUM",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": null,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/32",
+   "bill_name": "PET COKE & BITUMEN RESIDUES 50KG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/397",
+   "bill_name": "HYD TURBINE 1 NOS",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/216",
+   "bill_name": "FALSE EYELASHES 1 PAIR",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/545",
+   "bill_name": "WRK TRUCK SELF PROPELLED 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/243",
+   "bill_name": "ENZYMATIC PREP PRETANNING 10 KG",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/252",
+   "bill_name": "SULPHONATED CASTOR OIL 5 LTR",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/112",
+   "bill_name": "COCOA HUSKS WASTE 5KG",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/65",
+   "bill_name": "INCENSE CONES 100 PCS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/2",
+   "bill_name": "LIVE COWS NOS",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/68",
+   "bill_name": "LUBRICANT PREP 5 LTR",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/158",
+   "bill_name": "GROUNDNUT OIL CAKE 50KG",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/419",
+   "bill_name": "ALUMINIUM UTENSILS 5 PCS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/48",
+   "bill_name": "FRESH CITRUS FRUIT MIXED 5 KG",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/30",
+   "bill_name": "LIQ PETROLEUM GAS 14.2 KG CYL",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/133",
+   "bill_name": "VULCANISED RUBBER CORD 5MTR",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/466",
+   "bill_name": "BRASS GATE VALVE 15MM 10 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/112",
+   "bill_name": "BIODIESEL 20 LTR DRUM",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": null,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/364",
+   "bill_name": "HAND SPANNERS & SOCKETS SET 10 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/145",
+   "bill_name": "LEATHER BRIEFCASE 1 PC",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/277",
+   "bill_name": "ALLOY STEEL BARS 12MM 100 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/198",
+   "bill_name": "ZIRCONIUM ORE CONCENTRATE 25KG",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/462",
+   "bill_name": "RUBBER PLASTIC MACHY NES",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/640",
+   "bill_name": "ALL DUTIABLE ARTICLES FOR PERSONAL USE",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/347",
+   "bill_name": "MANMADE STAPLE FIBRE YARN 10S 1KG",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/135",
+   "bill_name": "RUBBER TUBES W/FITTINGS 5 MTR",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/295",
+   "bill_name": "WOODEN STICKS FOR HANDLES 50 NOS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/124",
+   "bill_name": "PLASTIC CAPS 100 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/348",
+   "bill_name": "MM STAPLE FIBRE FABRIC 40 MTR",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/19",
+   "bill_name": "NATURAL HONEY 500GMS",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/275",
+   "bill_name": "SURGICAL GLOVES L SIZE 100 PCS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/334",
+   "bill_name": "COTTON FABRIC 40 MTR",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/23",
+   "bill_name": "DRIED ARECA NUTS 1 KG",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/65",
+   "bill_name": "OATS LOOSE 1 KG",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/445",
+   "bill_name": "CNC MILLING MACHINE 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/55",
+   "bill_name": "ARTISTS COLOUR TUBES 12 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/285",
+   "bill_name": "SHEEP LEATHER CRUST 15 SQFT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/510",
+   "bill_name": "ORIGINAL SCULPTURE 1 NOS",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/46",
+   "bill_name": "FRESH BANANAS 1 KG",
+   "gold": 0.0,
+   "as printed": 0.0,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/257",
+   "bill_name": "GLASS BEADS 5MM PKT",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/400",
+   "bill_name": "SUBMERSIBLE PUMP 1HP",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/239",
+   "bill_name": "LAB CERAMIC TROUGH 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/363",
+   "bill_name": "HAND TOOLS PLIERS CUTTERS 10 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/44",
+   "bill_name": "RYE GRAIN 1KG PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/368",
+   "bill_name": "HANDWOVEN TAPESTRY GOBELINS TYPE 1 PCS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/627",
+   "bill_name": "WRITING BOARD 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/III/6",
+   "bill_name": "HYBRID CAR >1200CC OR >4MTR",
+   "gold": 40.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 40.0,
+   "+ choose, adapter off": 40.0
+  },
+  {
+   "entry_id": "9/2025/I/93",
+   "bill_name": "HYDROGENATED VEGETABLE OIL 15 LTR",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/87",
+   "bill_name": "MEDICINAL PLANTS FRESH 1 KG",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/48",
+   "bill_name": "RICE 5KG PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/247",
+   "bill_name": "SAFETY GLASS TOUGHENED 10MM",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/435",
+   "bill_name": "SEWING MACHINE 1 NOS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/89",
+   "bill_name": "ACTIVATED CARBON 10 KG BAG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/433",
+   "bill_name": "STRAW BALER 1 NOS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/85",
+   "bill_name": "PHOTO FILM UNDEVELOPED 35MM ROLL",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/263",
+   "bill_name": "FERROUS SCRAP INGOTS 50 KG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/18",
+   "bill_name": "FRESH EGGS 30 NOS",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/98",
+   "bill_name": "BEESWAX REFINED 500G PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/32",
+   "bill_name": "FRESH CARROTS & BEETROOT 1 KG",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/357",
+   "bill_name": "COIR ROPE 10MM",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/III/79",
+   "bill_name": "SMOKING PIPES & HOLDERS",
+   "gold": 40.0,
+   "as printed": 40.0,
+   "cleaned": 40.0,
+   "+ choose, adapter on": 40.0,
+   "+ choose, adapter off": 40.0
+  },
+  {
+   "entry_id": "9/2025/II/176",
+   "bill_name": "CARBON PAPER 100 SHEETS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/403",
+   "bill_name": "CHINA CROCKERY SET 12 PCS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/90",
+   "bill_name": "TALL OIL REFINED 200 LTR DRUM",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": null,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/54",
+   "bill_name": "ROLLED OATS 500G PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/306",
+   "bill_name": "CEMENT COPPER PRECIPITATED 50KG BAG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/224",
+   "bill_name": "MENTHOL CRYSTALS 1 KG",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/134",
+   "bill_name": "VULC RUBBER SHEETS 2MM THK",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/94",
+   "bill_name": "WOOD TAR OIL 5 LTR DRUM",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/453",
+   "bill_name": "HYDRAULIC PARTS FOR TRACTOR",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/422",
+   "bill_name": "DAIRY MACHINERY & MILKING UNITS",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/200",
+   "bill_name": "PP WOVEN BAGS 50 KG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": null,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/597",
+   "bill_name": "PIANO KEYBOARD STRINGED INST",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/449",
+   "bill_name": "TRACTOR RADIATOR ASSY & COOLING SYS",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/115",
+   "bill_name": "COCOA POWDER UNSWEETENED 500G PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/477",
+   "bill_name": "STATIC CONVERTER RECTIFIER 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/423",
+   "bill_name": "WINE PRESS MACHINERY 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/358",
+   "bill_name": "HAND KNOTTED CARPET 6X4 FT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/500",
+   "bill_name": "FISHING HOOKS 10 NOS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/420",
+   "bill_name": "SPARE PARTS FOR MACHY 8425-8430",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/486",
+   "bill_name": "INTRAOCULAR LENS 1 NOS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/61",
+   "bill_name": "FRESH TURMERIC ROOT 1 KG",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/276",
+   "bill_name": "RUBBER BANDS 50G PKT",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/175",
+   "bill_name": "CORRUGATED PAPER ROLLS 10 MTR",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/80",
+   "bill_name": "LINSEED SEED 50 KG",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/440",
+   "bill_name": "CASTING MCHN & INGOT MOULDS 1 SET",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/42",
+   "bill_name": "NPK MIX FERTILIZER 50KG BAG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/179",
+   "bill_name": "FILTER BLOCKS PAPER PULP 5 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/124",
+   "bill_name": "TOASTED RUSK PKT 200G",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/160",
+   "bill_name": "HEARING AID PER NOS",
+   "gold": 0.0,
+   "as printed": 0.0,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/617",
+   "bill_name": "VIDEO GAME CONSOLE 1 NOS",
+   "gold": 18.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/9",
+   "bill_name": "OPC CEMENT 50KG BAG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/49",
+   "bill_name": "FRESH GRAPES 1 KG",
+   "gold": 0.0,
+   "as printed": 0.0,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/469",
+   "bill_name": "MECH SEAL ASSORTMENT PKT",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/618",
+   "bill_name": "FANCY PARTY ITEMS & JOKES",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/277",
+   "bill_name": "HARD RUBBER SCRAP",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/153",
+   "bill_name": "GLASS BANGLES 24 PCS",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/120",
+   "bill_name": "SELF ADHESIVE PLASTIC TAPE ROLL 50 MTR",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/233",
+   "bill_name": "AYURVEDIC MEDICINE BULK PACK",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/242",
+   "bill_name": "UNWORKED GLASS RODS 10 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/493",
+   "bill_name": "VIDEO RECORDER 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/37",
+   "bill_name": "PROV PRESERVED VEG 5KG PKT",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/169",
+   "bill_name": "UNCOATED KRAFT PAPER ROLL",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/289",
+   "bill_name": "COTTON SHOPPING BAGS 10 NOS",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/I/261",
+   "bill_name": "DOLOMITE RAMMING MIX 25KG BAG",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/5",
+   "bill_name": "LIVE FOWLS 5 NOS",
+   "gold": 0.0,
+   "as printed": 0.0,
+   "cleaned": 0.0,
+   "+ choose, adapter on": 0.0,
+   "+ choose, adapter off": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/23",
+   "bill_name": "COAL BRIQUETTES 50KG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/526",
+   "bill_name": "RAILWAY PASS COACHES NOS",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/201",
+   "bill_name": "FIBC BAGS 1000 KG CAP",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/497",
+   "bill_name": "TOYS TRIKE SCOOTER PEDAL CAR NOS",
+   "gold": 5.0,
+   "as printed": 5.0,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/578",
+   "bill_name": "STROBOSCOPE 1 NOS",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/I/160",
+   "bill_name": "ARGOL WINE LEES 5 KG",
+   "gold": 5.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/483",
+   "bill_name": "ELECTRIC HAIR CLIPPER 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/98",
+   "bill_name": "MURI CHIRA KHOI 5KG",
+   "gold": 0.0,
+   "as printed": null,
+   "cleaned": 5.0,
+   "+ choose, adapter on": 5.0,
+   "+ choose, adapter off": 5.0
+  },
+  {
+   "entry_id": "9/2025/II/390",
+   "bill_name": "CENTRAL HEATING BOILER 1 NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/288",
+   "bill_name": "STEEL DRUMS 200 LTR NOS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/295",
+   "bill_name": "NAILS & TACKS STEEL 1 KG",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": null,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/248",
+   "bill_name": "MULTI-WALLED GLASS INSULATING UNITS",
+   "gold": 18.0,
+   "as printed": 18.0,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  },
+  {
+   "entry_id": "9/2025/II/192",
+   "bill_name": "TRANSFER STICKERS 10 PCS",
+   "gold": 18.0,
+   "as printed": null,
+   "cleaned": 18.0,
+   "+ choose, adapter on": 18.0,
+   "+ choose, adapter off": 18.0
+  }
+ ]
+}

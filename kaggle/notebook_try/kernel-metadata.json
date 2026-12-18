@@ -1,0 +1,17 @@
+{
+ "id": "techazsure/gst-saathi-try-it-ask-and-check-a-bill",
+ "title": "GST Saathi: try it - ask and check a bill",
+ "code_file": "gst-saathi-try-it.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": false,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "enable_tpu": false,
+ "model_sources": [
+  "techazsure/gst-saathi/transformers/qwen3.5-2b-lora/9"
+ ]
+}

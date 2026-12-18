@@ -1,0 +1,60 @@
+{
+ "id": "bill_006",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Kanpur",
+ "seller_state": "09",
+ "seller_gstin": "09TJKBZ4109F1Z5",
+ "gstin_typo": false,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Rajkot",
+ "buyer_state": "24",
+ "buyer_gstin": "24KTKME7367G1ZG",
+ "invoice_no": "INV/26-1831",
+ "date": "2026-12-04",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/388",
+   "description": "Nuclear reactors",
+   "hsn": "8401",
+   "qty": 6,
+   "unit_price": 82.95,
+   "taxable": 497.7,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 89.59
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/140",
+   "description": "Silk waste",
+   "hsn": "5003",
+   "qty": 25,
+   "unit_price": 18.72,
+   "taxable": 468.0,
+   "charged_rate": 5.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 23.4
+  },
+  {
+   "entry_id": "9/2025/II/570",
+   "description": "Drawing, marking-out",
+   "hsn": "9017",
+   "qty": 2,
+   "unit_price": 2033.32,
+   "taxable": 4066.64,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 488.0
+  }
+ ],
+ "taxable": 5032.34,
+ "tax": 600.99,
+ "total": 5633.33,
+ "layout": "a4"
+}

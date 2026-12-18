@@ -1,0 +1,73 @@
+{
+ "id": "bill_037",
+ "seller": "Vinayaka Distributors",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27MLRLP8027A1ZT",
+ "gstin_typo": false,
+ "buyer": "Kumar & Sons",
+ "buyer_town": "Nashik",
+ "buyer_state": "27",
+ "buyer_gstin": "27MKWSG7732S1ZI",
+ "invoice_no": "INV/26-2157",
+ "date": "2026-11-13",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/33",
+   "description": "Coffee roasted",
+   "hsn": "0901",
+   "qty": 6,
+   "unit_price": 109.01,
+   "taxable": 654.06,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 32.7
+  },
+  {
+   "entry_id": "9/2025/I/443",
+   "description": "Following parts of tractors namely",
+   "hsn": "8708",
+   "qty": 10,
+   "unit_price": 1372.15,
+   "taxable": 13721.5,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 3842.02
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/105",
+   "description": "Aquatic feed including shrimp feed",
+   "hsn": "2301",
+   "qty": 5,
+   "unit_price": 1164.54,
+   "taxable": 5822.7,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/202",
+   "description": "Waterproof footwear with outer",
+   "hsn": "6401",
+   "qty": 12,
+   "unit_price": 45.92,
+   "taxable": 551.04,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 154.29
+  }
+ ],
+ "taxable": 20749.3,
+ "tax": 4029.01,
+ "total": 24778.31,
+ "layout": "thermal"
+}

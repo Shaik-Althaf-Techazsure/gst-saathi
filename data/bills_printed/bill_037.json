@@ -1,0 +1,73 @@
+{
+ "id": "bill_037",
+ "seller": "Mahalakshmi Traders",
+ "seller_town": "Jorhat",
+ "seller_state": "18",
+ "seller_gstin": "18VSLEQ1684C1ZK",
+ "gstin_typo": false,
+ "buyer": "Star Hardware",
+ "buyer_town": "Jorhat",
+ "buyer_state": "18",
+ "buyer_gstin": "18BARZQ9350B1ZR",
+ "invoice_no": "GST/25-701",
+ "date": "2026-11-30",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/143",
+   "description": "HARD RUBBER ARTICLES NOS",
+   "hsn": "4017",
+   "qty": 2,
+   "unit_price": 15.66,
+   "taxable": 31.32,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 5.64
+  },
+  {
+   "entry_id": "9/2025/I/376",
+   "description": "BUCKRAM FABRIC FOR HAT FOUNDATION 5 MTR",
+   "hsn": "",
+   "qty": 25,
+   "unit_price": 16.51,
+   "taxable": 412.75,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 20.64
+  },
+  {
+   "entry_id": "9/2025/I/339",
+   "description": "WOVEN FABRIC VEG FIBRE 10 MTR",
+   "hsn": "",
+   "qty": 4,
+   "unit_price": 20.66,
+   "taxable": 82.64,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 4.13
+  },
+  {
+   "entry_id": "9/2025/II/392",
+   "description": "ACETYLENE GAS GEN SET 1 NOS",
+   "hsn": "8405",
+   "qty": 2,
+   "unit_price": 237.47,
+   "taxable": 474.94,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 85.49
+  }
+ ],
+ "taxable": 1001.65,
+ "tax": 115.9,
+ "total": 1117.55,
+ "layout": "thermal"
+}

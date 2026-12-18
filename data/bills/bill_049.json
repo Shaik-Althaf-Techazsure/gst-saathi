@@ -1,0 +1,73 @@
+{
+ "id": "bill_049",
+ "seller": "Patel Brothers Trading Co.",
+ "seller_town": "Warangal",
+ "seller_state": "36",
+ "seller_gstin": "36DNZGG3275U1Z6",
+ "gstin_typo": false,
+ "buyer": "Kumar & Sons",
+ "buyer_town": "Warangal",
+ "buyer_state": "36",
+ "buyer_gstin": "36DBBFU5820W1Z8",
+ "invoice_no": "SB/26-1333",
+ "date": "2026-12-08",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/332",
+   "description": "Aluminium powders and flakes",
+   "hsn": "7603",
+   "qty": 10,
+   "unit_price": 621.59,
+   "taxable": 6215.9,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 1740.45
+  },
+  {
+   "entry_id": "9/2025/I/51",
+   "description": "Wheat flour, packed & labelled",
+   "hsn": "1101",
+   "qty": 3,
+   "unit_price": 2027.8,
+   "taxable": 6083.4,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 730.01
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/99",
+   "description": "Pappad",
+   "hsn": "1905",
+   "qty": 3,
+   "unit_price": 81.16,
+   "taxable": 243.48,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/133",
+   "description": "Fruit or nut juices and vegetable",
+   "hsn": "2009",
+   "qty": 2,
+   "unit_price": 2732.96,
+   "taxable": 5465.92,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 273.3
+  }
+ ],
+ "taxable": 18008.7,
+ "tax": 2743.76,
+ "total": 20752.46,
+ "layout": "thermal"
+}

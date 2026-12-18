@@ -46,6 +46,9 @@ ap.add_argument("--beams", type=int, default=1, help="English search queries per
 ap.add_argument("--max-new-tokens", type=int, default=110)
 ap.add_argument("--data", help="folder with the released test.csv and test_multilingual.csv")
 ap.add_argument("--out", help="output folder (default eval/v3)")
+ap.add_argument("--vision", action="store_true",
+                help="load the multimodal class (Qwen3_5ForConditionalGeneration, vision tower in bf16) as the app does "
+                     "with VISION=1; give the adapter with multimodal keys (multimodal_keys/ in the release)")
 ap.add_argument("--list-only", action="store_true", help="print the sampled questions and exit")
 ap.add_argument("--csv", help="evaluate these questions instead (columns prompt, entry_id, gst_rate, hsn), e.g. the messy set")
 a = ap.parse_args()
@@ -87,10 +90,19 @@ q = (BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16
      if a.four else BitsAndBytesConfig(load_in_8bit=True))
 tok = AutoTokenizer.from_pretrained(a.model)
 tok.padding_side = "left"
-model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16, device_map={"": 0}, quantization_config=q)
+if a.vision:
+    from transformers import Qwen3_5ForConditionalGeneration  # noqa: E402
+    if not a.four:
+        q = BitsAndBytesConfig(load_in_8bit=True, llm_int8_skip_modules=["visual", "lm_head"])
+    model = Qwen3_5ForConditionalGeneration.from_pretrained(a.model, dtype=torch.bfloat16, device_map={"": 0}, quantization_config=q)
+else:
+    model = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16, device_map={"": 0}, quantization_config=q)
 if a.adapter:
     from peft import PeftModel
     model = PeftModel.from_pretrained(model, a.adapter)
+    if not any(bool(p.detach().abs().sum() > 0) for name, p in model.named_parameters() if "lora_B" in name):
+        sys.exit("the adapter's weights did not load: its keys do not fit this model class "
+                 "(the text keys go with the default class, multimodal_keys/ with --vision)")
 model.eval()
 
 

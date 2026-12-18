@@ -1,0 +1,73 @@
+{
+ "id": "bill_038",
+ "seller": "Mahalakshmi Traders",
+ "seller_town": "Coimbatore",
+ "seller_state": "33",
+ "seller_gstin": "33DAPFS2171K1ZU",
+ "gstin_typo": false,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Coimbatore",
+ "buyer_state": "33",
+ "buyer_gstin": "33JNHER2367C1ZJ",
+ "invoice_no": "TI/25-2201",
+ "date": "2026-11-10",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/293",
+   "description": "IRON CHAIN & PARTS 5 MTR",
+   "hsn": "",
+   "qty": 12,
+   "unit_price": 17.78,
+   "taxable": 213.36,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 38.4
+  },
+  {
+   "entry_id": "9/2025/II/465",
+   "description": "MOULDING BOXES FOR METAL FOUNDRY",
+   "hsn": "8480",
+   "qty": 2,
+   "unit_price": 17.94,
+   "taxable": 35.88,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 6.46
+  },
+  {
+   "entry_id": "9/2025/I/373",
+   "description": "ZARI KASAB SALMA MIX 100G",
+   "hsn": "5809",
+   "qty": 6,
+   "unit_price": 270.97,
+   "taxable": 1625.82,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 195.1
+  },
+  {
+   "entry_id": "9/2025/I/26",
+   "description": "DRIED DATES FIGS MANGOES 1 KG",
+   "hsn": "",
+   "qty": 10,
+   "unit_price": 106.54,
+   "taxable": 1065.4,
+   "charged_rate": 0.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 2940.46,
+ "tax": 239.96,
+ "total": 3180.42,
+ "layout": "plain"
+}

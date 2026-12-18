@@ -1,0 +1,60 @@
+{
+ "id": "bill_007",
+ "seller": "Royal Traders",
+ "seller_town": "Coimbatore",
+ "seller_state": "33",
+ "seller_gstin": "33QUKMJ7632V1ZH",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Coimbatore",
+ "buyer_state": "33",
+ "buyer_gstin": "33DNLYV7431C1ZD",
+ "invoice_no": "GST/25-2152",
+ "date": "2026-11-10",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/81",
+   "description": "RAPE SEEDS SEED QUALITY 50 KG",
+   "hsn": "1205",
+   "qty": 4,
+   "unit_price": 2070.71,
+   "taxable": 8282.84,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/I/240",
+   "description": "POTASH FERTILIZER 50KG BAG",
+   "hsn": "3104",
+   "qty": 4,
+   "unit_price": 5388.13,
+   "taxable": 21552.52,
+   "charged_rate": 40.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 8621.01
+  },
+  {
+   "entry_id": "9/2025/I/155",
+   "description": "RICE BRAN 50KG BAG",
+   "hsn": "2302",
+   "qty": 12,
+   "unit_price": 43.13,
+   "taxable": 517.56,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 25.88
+  }
+ ],
+ "taxable": 30352.92,
+ "tax": 8646.89,
+ "total": 38999.81,
+ "layout": "thermal"
+}

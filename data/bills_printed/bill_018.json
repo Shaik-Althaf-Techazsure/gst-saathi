@@ -1,0 +1,60 @@
+{
+ "id": "bill_018",
+ "seller": "Ganesh Wholesale Mart",
+ "seller_town": "Jodhpur",
+ "seller_state": "08",
+ "seller_gstin": "08PDSCC3851M1ZF",
+ "gstin_typo": false,
+ "buyer": "Green Leaf Mart",
+ "buyer_town": "Thrissur",
+ "buyer_state": "32",
+ "buyer_gstin": "32LTBRH1498X1ZJ",
+ "invoice_no": "SB/25-2576",
+ "date": "2026-11-14",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/143",
+   "description": "HARD RUBBER ARTICLES NOS",
+   "hsn": "4017",
+   "qty": 1,
+   "unit_price": 802.5,
+   "taxable": 802.5,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 144.45
+  },
+  {
+   "entry_id": "9/2025/II/285",
+   "description": "MS PIPE FITTINGS ASSORTED PKT",
+   "hsn": "7307",
+   "qty": 20,
+   "unit_price": 972.27,
+   "taxable": 19445.4,
+   "charged_rate": 0.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/623",
+   "description": "PAINT BRUSHES 2 INCH 12 PCS",
+   "hsn": "9603",
+   "qty": 10,
+   "unit_price": 936.46,
+   "taxable": 9364.6,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1685.63
+  }
+ ],
+ "taxable": 29612.5,
+ "tax": 1830.08,
+ "total": 31442.58,
+ "layout": "a4"
+}

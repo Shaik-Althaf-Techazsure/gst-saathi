@@ -1,0 +1,60 @@
+{
+ "id": "bill_045",
+ "seller": "Noor General Suppliers",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27RBSLB1852Y1ZE",
+ "gstin_typo": false,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Nashik",
+ "buyer_state": "27",
+ "buyer_gstin": "27CXNHK2433K1ZM",
+ "invoice_no": "SB/26-1189",
+ "date": "2026-12-04",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/279",
+   "description": "STEEL SHEET PILING 6MTR",
+   "hsn": "7301",
+   "qty": 10,
+   "unit_price": 1352.39,
+   "taxable": 13523.9,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 2434.3
+  },
+  {
+   "entry_id": "9/2025/II/465",
+   "description": "MOULDING BOXES FOR METAL FOUNDRY",
+   "hsn": "8480",
+   "qty": 4,
+   "unit_price": 134.29,
+   "taxable": 537.16,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 96.69
+  },
+  {
+   "entry_id": "9/2025/II/630",
+   "description": "CIGARETTE LIGHTER 10 PCS",
+   "hsn": "",
+   "qty": 10,
+   "unit_price": 2457.63,
+   "taxable": 24576.3,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 2949.16
+  }
+ ],
+ "taxable": 38637.36,
+ "tax": 5480.15,
+ "total": 44117.51,
+ "layout": "a4"
+}

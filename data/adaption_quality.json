@@ -13,6 +13,20 @@
    "input": 100
   }
  },
+ "messy_src_id": {
+  "id": "ea3364a7-5dc4-4b46-97ac-19dd2917e3bf",
+  "grade_before": "D",
+  "grade_after": "C",
+  "score_before": 3.0,
+  "score_after": 6.2,
+  "percentile_after": 8.4,
+  "improvement_percent": 106.7,
+  "completion_gain_pct": 200,
+  "prompt_gain_pct": 8.5,
+  "rows_scored": {
+   "input": 100
+  }
+ },
  "messy_id": {
   "id": "c386aedc-7744-40e9-a4bb-15499c6c20b3",
   "grade_before": "D",
@@ -27,6 +41,20 @@
    "input": 100
   }
  },
+ "messy_train_src_id": {
+  "id": "71ad7375-9138-4a50-81d3-4c12038c4ffa",
+  "grade_before": "D",
+  "grade_after": "C",
+  "score_before": 3.0,
+  "score_after": 6.6,
+  "percentile_after": 8.4,
+  "improvement_percent": 120.0,
+  "completion_gain_pct": 72.8,
+  "prompt_gain_pct": 6.7,
+  "rows_scored": {
+   "input": 100
+  }
+ },
  "messy_train_id": {
   "id": "a11273a5-ccb3-4eb5-bb15-2cfb6a20706c",
   "grade_before": "D",
@@ -37,6 +65,118 @@
   "improvement_percent": 120.0,
   "completion_gain_pct": 72.8,
   "prompt_gain_pct": 6.7,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "messy_native_src_id": {
+  "id": "20a11806-cc54-4504-90ee-efe509083af4",
+  "grade_before": "D",
+  "grade_after": "D",
+  "score_before": 4.0,
+  "score_after": 4.5,
+  "percentile_after": 7.7,
+  "improvement_percent": 12.5,
+  "completion_gain_pct": 24.7,
+  "prompt_gain_pct": 7.9,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "messy_native_id": {
+  "id": "a2376ef7-d5a3-4456-ab75-1ba7cedc383c",
+  "grade_before": "D",
+  "grade_after": "D",
+  "score_before": 4.0,
+  "score_after": 4.5,
+  "percentile_after": 7.7,
+  "improvement_percent": 12.5,
+  "completion_gain_pct": 24.7,
+  "prompt_gain_pct": 7.9,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "bill_names_src_id": {
+  "id": "59084f90-47a7-4337-a636-5be67cde04e7",
+  "grade_before": "D",
+  "grade_after": "B",
+  "score_before": 3.0,
+  "score_after": 7.7,
+  "percentile_after": 17.8,
+  "improvement_percent": 156.7,
+  "completion_gain_pct": 192.6,
+  "prompt_gain_pct": 123.1,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "bill_names_id": {
+  "id": "7fed458e-2290-419f-9911-afcd0297b894",
+  "grade_before": "D",
+  "grade_after": "B",
+  "score_before": 3.0,
+  "score_after": 7.7,
+  "percentile_after": 17.8,
+  "improvement_percent": 156.7,
+  "completion_gain_pct": 192.6,
+  "prompt_gain_pct": 123.1,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "bill_names_dev_src_id": {
+  "id": "b14b1fd3-0308-4621-bade-c21d8f2a10ec",
+  "grade_before": "D",
+  "grade_after": "B",
+  "score_before": 3.0,
+  "score_after": 8.0,
+  "percentile_after": 17.8,
+  "improvement_percent": 166.7,
+  "completion_gain_pct": 194.6,
+  "prompt_gain_pct": 120.1,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "bill_names_dev_id": {
+  "id": "9f7b451f-121f-4eed-9d63-43c1629b062f",
+  "grade_before": "D",
+  "grade_after": "B",
+  "score_before": 3.0,
+  "score_after": 8.0,
+  "percentile_after": 17.8,
+  "improvement_percent": 166.7,
+  "completion_gain_pct": 194.6,
+  "prompt_gain_pct": 120.1,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "bill_names_train_src_id": {
+  "id": "3d16ef48-d08a-4a4f-934d-e36651217604",
+  "grade_before": "D",
+  "grade_after": "B",
+  "score_before": 3.0,
+  "score_after": 8.0,
+  "percentile_after": 17.8,
+  "improvement_percent": 166.7,
+  "completion_gain_pct": 224.4,
+  "prompt_gain_pct": 125.4,
+  "rows_scored": {
+   "input": 100
+  }
+ },
+ "bill_names_train_id": {
+  "id": "a77d6773-ac47-4cfb-b829-c151896689df",
+  "grade_before": "D",
+  "grade_after": "B",
+  "score_before": 3.0,
+  "score_after": 8.0,
+  "percentile_after": 17.8,
+  "improvement_percent": 166.7,
+  "completion_gain_pct": 224.4,
+  "prompt_gain_pct": 125.4,
   "rows_scored": {
    "input": 100
   }

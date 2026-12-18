@@ -1,0 +1,60 @@
+{
+ "id": "bill_026",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Asansol",
+ "seller_state": "19",
+ "seller_gstin": "19MFUHB2338E1ZL",
+ "gstin_typo": false,
+ "buyer": "Fresh Basket",
+ "buyer_town": "",
+ "buyer_state": "19",
+ "buyer_gstin": "19QBSYC3453W1ZO",
+ "invoice_no": "GST/26-183",
+ "date": "2026-11-28",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/271",
+   "description": "Tyre for tractors",
+   "hsn": "40117000",
+   "qty": 20,
+   "unit_price": 80.47,
+   "taxable": 1609.4,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 193.13
+  },
+  {
+   "entry_id": "9/2025/II/279",
+   "description": "Sheet piling of iron or steel",
+   "hsn": "7301",
+   "qty": 1,
+   "unit_price": 96.19,
+   "taxable": 96.19,
+   "charged_rate": 0.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/560",
+   "description": "Photographic cameras",
+   "hsn": "9006",
+   "qty": 4,
+   "unit_price": 1480.62,
+   "taxable": 5922.48,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1066.05
+  }
+ ],
+ "taxable": 7628.07,
+ "tax": 1259.18,
+ "total": 8887.25,
+ "layout": "plain"
+}

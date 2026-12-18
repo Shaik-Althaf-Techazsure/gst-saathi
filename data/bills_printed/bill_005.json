@@ -1,0 +1,73 @@
+{
+ "id": "bill_005",
+ "seller": "Noor General Suppliers",
+ "seller_town": "Ludhiana",
+ "seller_state": "03",
+ "seller_gstin": "03PWDAQ9495R1ZC",
+ "gstin_typo": true,
+ "buyer": "Metro Electricals",
+ "buyer_town": "",
+ "buyer_state": "03",
+ "buyer_gstin": "03NNNRN6167L1Z0",
+ "invoice_no": "INV/25-744",
+ "date": "2026-11-09",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/443",
+   "description": "TRACTOR WHEEL RIM & AXLE PARTS",
+   "hsn": "8708",
+   "qty": 2,
+   "unit_price": 45.99,
+   "taxable": 91.98,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 4.6
+  },
+  {
+   "entry_id": "03/2026/EXEMPT/87A",
+   "description": "ISOBGOL SEEDS 500 GMS",
+   "hsn": "12119013",
+   "qty": 3,
+   "unit_price": 1048.74,
+   "taxable": 3146.22,
+   "charged_rate": 12.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 377.55
+  },
+  {
+   "entry_id": "9/2025/II/202",
+   "description": "GUMBOOTS PAIR",
+   "hsn": "",
+   "qty": 2,
+   "unit_price": 1156.27,
+   "taxable": 2312.54,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 416.26
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/155",
+   "description": "HAND TOOLS FOR AGRI 10 NOS",
+   "hsn": "",
+   "qty": 2,
+   "unit_price": 2132.28,
+   "taxable": 4264.56,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  }
+ ],
+ "taxable": 9815.3,
+ "tax": 798.41,
+ "total": 10613.71,
+ "layout": "plain"
+}

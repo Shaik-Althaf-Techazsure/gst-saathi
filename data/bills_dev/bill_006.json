@@ -1,0 +1,60 @@
+{
+ "id": "bill_006",
+ "seller": "Vinayaka Distributors",
+ "seller_town": "Cuttack",
+ "seller_state": "21",
+ "seller_gstin": "21KFJXJ1166V1Z9",
+ "gstin_typo": false,
+ "buyer": "Ambika Stores",
+ "buyer_town": "Kanpur",
+ "buyer_state": "09",
+ "buyer_gstin": "09KGZMD3609M1ZN",
+ "invoice_no": "GST/25-2953",
+ "date": "2026-12-05",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/69",
+   "description": "Tamarind seeds meant for any use",
+   "hsn": "1209",
+   "qty": 20,
+   "unit_price": 733.46,
+   "taxable": 14669.2,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 733.46
+  },
+  {
+   "entry_id": "9/2025/I/8",
+   "description": "Cheese",
+   "hsn": "0406",
+   "qty": 10,
+   "unit_price": 1062.11,
+   "taxable": 10621.1,
+   "charged_rate": 18.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 1911.8
+  },
+  {
+   "entry_id": "9/2025/I/513",
+   "description": "Antiques of an age exceeding one",
+   "hsn": "",
+   "qty": 4,
+   "unit_price": 620.98,
+   "taxable": 2483.92,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 124.2
+  }
+ ],
+ "taxable": 27774.22,
+ "tax": 2769.46,
+ "total": 30543.68,
+ "layout": "a4"
+}

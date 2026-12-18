@@ -1,0 +1,60 @@
+{
+ "id": "bill_058",
+ "seller": "Om Sakthi Agencies",
+ "seller_town": "Nashik",
+ "seller_state": "27",
+ "seller_gstin": "27TVQWX5228T1ZR",
+ "gstin_typo": true,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Warangal",
+ "buyer_state": "36",
+ "buyer_gstin": "36BFNRD7817U1ZD",
+ "invoice_no": "TI/25-2719",
+ "date": "2026-11-14",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/254",
+   "description": "Gelatin sheets",
+   "hsn": "3503",
+   "qty": 10,
+   "unit_price": 2546.47,
+   "taxable": 25464.7,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 7130.12
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/31",
+   "description": "Lettuce and chicory, fresh",
+   "hsn": "0705",
+   "qty": 5,
+   "unit_price": 2446.81,
+   "taxable": 12234.05,
+   "charged_rate": 28.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 3425.53
+  },
+  {
+   "entry_id": "9/2025/II/244",
+   "description": "Drawn glass and blown glass",
+   "hsn": "7004",
+   "qty": 6,
+   "unit_price": 49.92,
+   "taxable": 299.52,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 83.87
+  }
+ ],
+ "taxable": 37998.27,
+ "tax": 10639.52,
+ "total": 48637.79,
+ "layout": "thermal"
+}

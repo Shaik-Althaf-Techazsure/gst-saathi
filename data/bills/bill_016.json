@@ -1,0 +1,60 @@
+{
+ "id": "bill_016",
+ "seller": "Sai Ram Enterprises",
+ "seller_town": "Cuttack",
+ "seller_state": "21",
+ "seller_gstin": "21KENWW1082R1Z5",
+ "gstin_typo": false,
+ "buyer": "Metro Electricals",
+ "buyer_town": "Cuttack",
+ "buyer_state": "21",
+ "buyer_gstin": "21DDHLQ2118N1ZP",
+ "invoice_no": "TI/26-1918",
+ "date": "2026-12-07",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/66",
+   "description": "Sunflower seeds (not for sowing)",
+   "hsn": "1206",
+   "qty": 6,
+   "unit_price": 4724.66,
+   "taxable": 28347.96,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1417.4
+  },
+  {
+   "entry_id": "9/2025/II/357",
+   "description": "Tin waste and scrap",
+   "hsn": "8002",
+   "qty": 6,
+   "unit_price": 6885.35,
+   "taxable": 41312.1,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 7436.18
+  },
+  {
+   "entry_id": "9/2025/I/422",
+   "description": "Aircraft engines",
+   "hsn": "84071000",
+   "qty": 5,
+   "unit_price": 97.36,
+   "taxable": 486.8,
+   "charged_rate": 28.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 136.3
+  }
+ ],
+ "taxable": 70146.86,
+ "tax": 8989.88,
+ "total": 79136.74,
+ "layout": "thermal"
+}

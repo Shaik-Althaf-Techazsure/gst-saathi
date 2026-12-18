@@ -1,0 +1,60 @@
+{
+ "id": "bill_007",
+ "seller": "Vinayaka Distributors",
+ "seller_town": "Warangal",
+ "seller_state": "36",
+ "seller_gstin": "36QUMCC2439S1ZL",
+ "gstin_typo": true,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Ludhiana",
+ "buyer_state": "03",
+ "buyer_gstin": "03XHFLP9294U1ZT",
+ "invoice_no": "TI/26-2791",
+ "date": "2026-11-10",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/482",
+   "description": "Electro-mechanical domestic",
+   "hsn": "8509",
+   "qty": 5,
+   "unit_price": 2086.56,
+   "taxable": 10432.8,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 1877.9
+  },
+  {
+   "entry_id": "9/2025/I/180",
+   "description": "Granite crude or roughly trimmed",
+   "hsn": "25161100",
+   "qty": 25,
+   "unit_price": 43.72,
+   "taxable": 1093.0,
+   "charged_rate": 12.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 131.16
+  },
+  {
+   "entry_id": "9/2025/II/480",
+   "description": "Electric accumulators",
+   "hsn": "8507",
+   "qty": 4,
+   "unit_price": 47.25,
+   "taxable": 189.0,
+   "charged_rate": 28.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 52.92
+  }
+ ],
+ "taxable": 11714.8,
+ "tax": 2061.98,
+ "total": 13776.78,
+ "layout": "thermal"
+}

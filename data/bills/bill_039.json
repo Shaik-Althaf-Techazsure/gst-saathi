@@ -1,0 +1,73 @@
+{
+ "id": "bill_039",
+ "seller": "Annapurna Agencies",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29JFSFK4364D1ZG",
+ "gstin_typo": false,
+ "buyer": "Nandini Provision Store",
+ "buyer_town": "Hubballi",
+ "buyer_state": "29",
+ "buyer_gstin": "29GGLUC9385G1ZG",
+ "invoice_no": "INV/26-2949",
+ "date": "2026-12-01",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/567",
+   "description": "Direction finding compasses",
+   "hsn": "9014",
+   "qty": 2,
+   "unit_price": 1065.52,
+   "taxable": 2131.04,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 383.59
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/74",
+   "description": "Potato flour, loose",
+   "hsn": "",
+   "qty": 20,
+   "unit_price": 241.66,
+   "taxable": 4833.2,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/279",
+   "description": "Sheet piling of iron or steel",
+   "hsn": "7301",
+   "qty": 12,
+   "unit_price": 40.58,
+   "taxable": 486.96,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 87.65
+  },
+  {
+   "entry_id": "9/2025/I/205",
+   "description": "Coke and semi coke of coal",
+   "hsn": "2704",
+   "qty": 1,
+   "unit_price": 16.8,
+   "taxable": 16.8,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.84
+  }
+ ],
+ "taxable": 7468.0,
+ "tax": 472.08,
+ "total": 7940.08,
+ "layout": "a4"
+}

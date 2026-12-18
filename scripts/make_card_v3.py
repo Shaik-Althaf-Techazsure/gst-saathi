@@ -20,10 +20,10 @@ _env = __import__("os").environ
 REL = _env.get("REL", "v3")            # training version of the released adapter: v3, v31 or v4
 RT = _env.get("RT", "v31_8bit" if REL == "v31" else "v3_8bit")   # its eval tag (as the app runs it)
 BT = _env.get("BT", "base_v3pipe_8bit")                           # base model, same pipeline and search
-VN = {"v31": "v3.1", "v4": "v4", "v5": "v5", "v6": "v6"}.get(REL, "v3")
+VN = {"v31": "v3.1", "v4": "v4", "v5": "v5", "v6": "v6", "v7": "v7"}.get(REL, "v3")
 PRV = _env.get("PRV")                  # previous release's eval tag, shown next to the new one (v3f_8bit, v5_8bit)
 PVN = "v5" if (PRV or "").startswith("v5") else "v3"   # its name
-for v in ("v31", "v4", "v5", "v6"):
+for v in ("v31", "v4", "v5", "v6", "v7"):
     if (ROOT / f"data/run_result_{v}.json").exists():
         runs[v] = json.loads((ROOT / f"data/run_result_{v}.json").read_text())
 run4 = json.loads((ROOT / "data/run_result_v3_4b.json").read_text()) if (ROOT / "data/run_result_v3_4b.json").exists() else None
@@ -116,7 +116,8 @@ v3en = sc(R[RT], False) or {}
 prev = nat[PRV] if PRV else v3
 v3en_prev = (sc(R[PRV], False) if PRV else None) or v3en
 WHY_PREV = {"v5": "The extra training questions in\n  the 12 languages, translated with Adaption, mostly improve the English search query the model writes.",
-            "v6": "v6 adds WhatsApp-style training\n  questions written by Adaptive Data; its larger gain is on WhatsApp-style questions (below)."}.get(REL, "")
+            "v6": "v6 adds WhatsApp-style training\n  questions written by Adaptive Data; its larger gain is on WhatsApp-style questions (below).",
+            "v7": "v7 adds training questions about\n  bill lines, item names written the way suppliers print them; on this set it fixes 10 of v5's answers and breaks 16,\n  and it is ahead on the other three sets and on the bills (below)."}.get(REL, "")
 V5_BULLET = (f"""- **{VN} vs {PVN}, the previous release: {p(prev['rate'])} → {p(v3['rate'])} correct rates, HSN heading
   {p(prev['hsn'])} → {p(v3['hsn'])}, right entry found {p(prev['found'])} → {p(v3['found'])}.** {WHY_PREV}
 """ if PRV else "")
@@ -144,7 +145,7 @@ V31_TRIED = (f"""
 Tried and not released: **v3.1** generated every native-script answer from the table with per-language templates
 (rate line and note in the user's script). Answers in the user's script rose from {p((hist or v3)['script'])} to {p(v31['script'])}, but
 correct rates fell to {p(v31['rate'])} (English {p(v31en['rate'])}), so v3 {"stayed" if PRV else "stays"} the released model (predictions in `eval/v3/v31_8bit.jsonl`).
-AutoScientist run `{state.get('run_v31_id')}`.""" if REL in ("v3", "v5", "v6") and v31 else "")
+AutoScientist run `{state.get('run_v31_id')}`.""" if REL in ("v3", "v5", "v6", "v7") and v31 else "")
 SEARCH_NOTE = ("""
 The app's search also tolerates spelling variants of Indian product names (agarwati / agarbatti, nadavaram /
 nadaswaram, shankarjang / sankarjang): a word the table does not contain is matched to the closest table words
@@ -154,11 +155,21 @@ the model).
 """ if RT != "v3_8bit" else "")
 SHOTS = ("""![A Tamil question about retreaded tractor tyres: verified 5% from Notification 02/2026, with the rate line in Tamil](screenshots/ask_tamil.png)
 
-| Invoice audit after a rate change | Compliance dashboard |
+""" + ("""| Check a supplier's bill from a photo | Invoice audit after a rate change |
+|---|---|
+| ![A supplier bill read from a photo, each line checked against the rate in force](screenshots/bills.png) | ![Invoice audit](screenshots/invoices_6.png) |
+
+""" if (ROOT / "docs/screenshots/bills.png").exists() else """| Invoice audit after a rate change | Compliance dashboard |
 |---|---|
 | ![Invoice audit](screenshots/invoices_6.png) | ![Dashboard](screenshots/dashboard.png) |
 
-""" if (ROOT / "docs/screenshots/ask_tamil.png").exists() else "")
+""") if (ROOT / "docs/screenshots/ask_tamil.png").exists() else "")
+NEW_V7 = ("""**New in v7:** a **Check a bill** page (photo → every line checked against the rate in force on the bill's date →
+credit-note request), with a new 120-bill benchmark, and training questions about bill lines whose item names
+Adaptive Data wrote the way suppliers print them. On those names v7 finds the rate in force on 94.0% of lines
+(v5: 87.6%); details and the release rule under *Results*.
+
+""" if REL == "v7" else "")
 APP = """### What the app does with it
 
 The model runs inside a GST workspace for small traders ([code](""" + GITHUB + """)), on a 4 GB laptop GPU:
@@ -166,6 +177,8 @@ The model runs inside a GST workspace for small traders ([code](""" + GITHUB + "
 - **Ask Saathi** in 13 languages, typed or spoken. Every rate is checked against the official entry before it
   is shown. A **Wrong?** button lets the user pick the right entry; each report becomes training rows in this
   model's format, ready to send back to Adaptive Data and AutoScientist (`scripts/feedback_to_adaption.py`).
+- **Check a bill** from a photo: the same model reads the supplier's bill, every line is checked against the
+  rate in force on the bill's date, and the credit-note request is drafted (results below).
 - **Item import** from Tally or Excel: each product is matched to its entry and flagged when it carries a rate
   that is no longer in force.
 - **Invoices** taxed at the rate in force on the invoice date, with an audit that catches over- and
@@ -190,15 +203,15 @@ Tried and not released: **v4** added 11,999 more training questions in the 12 la
 Adaption's translate (120 credits), and cut v3's English answer rows from 5,084 to 2,000 to keep training time.
 On the 12-language test it found the right entry {p(v4n['found'])} of the time (v3: {p((hist or prev)['found'])}), got {p(v4n['rate'])} of
 rates (v3: {p((hist or prev)['rate'])}) and {p(v4n['hsn'])} of HSN headings (v3: {p((hist or prev)['hsn'])}); on English it fell to {p(v4e['rate'])}
-(v3: {p((hist_en or v3en_prev)['rate'])}). Over all 511 questions the two tied, so v3 stayed released{"; v5 then kept every English row" if REL in ("v5", "v6") else "; the next run keeps every English row"}.
-Predictions in `eval/v3/v4_8bit.jsonl`, AutoScientist run `{state.get('run_v4_id')}`.""" if REL in ("v3", "v5", "v6") and v4n else "")
+(v3: {p((hist_en or v3en_prev)['rate'])}). Over all 511 questions the two tied, so v3 stayed released{"; v5 then kept every English row" if REL in ("v5", "v6", "v7") else "; the next run keeps every English row"}.
+Predictions in `eval/v3/v4_8bit.jsonl`, AutoScientist run `{state.get('run_v4_id')}`.""" if REL in ("v3", "v5", "v6", "v7") and v4n else "")
 _v6m = load("v6_messy_8bit") if REL == "v6" else None
 
 
 def _v6_tried():
     """v6 against v5 on every held-out set, from the prediction files."""
     pairs = [("v5_8bit", "v6_8bit"), ("v5_messy_8bit", "v6_messy_8bit"), ("v5_messynat_8bit", "v6_messynat_8bit")]
-    if REL != "v5" or not all((EV / f"{t}.jsonl").exists() for pr in pairs for t in pr):
+    if REL not in ("v5", "v7") or not all((EV / f"{t}.jsonl").exists() for pr in pairs for t in pr):
         return ""
     from math import comb
     fix = brk = 0
@@ -220,11 +233,43 @@ rewrite was answered from its official entry (AutoScientist run `{state.get('run
 {p(runs['v6']['best_win_rate'])}). On the held-out sets it got 12 Indian scripts {R6('native')}, English
 {R6('english')}, WhatsApp-style in Hinglish {R6('v5_messy_8bit')} and WhatsApp-style in Indian scripts
 {R6('v5_messynat_8bit')}. Over all {total} questions v6 fixes {fix} of v5's answers and breaks {brk} (sign test
-p = {pv:.2f}): no clear difference, and weaker on the Indian-script WhatsApp-style questions, so v5 stays released.
+p = {pv:.2f}): no clear difference, and weaker on the Indian-script WhatsApp-style questions, so v5 {"stays" if REL == "v5" else "stayed"} released.
 Predictions in `eval/v3/v6_*.jsonl`, data in `train_v6.csv`."""
 
 
 V6_TRIED = _v6_tried()
+
+
+def _v7_why():
+    """The release rule, stated before v7's results, and how v7 met it against v5."""
+    if REL != "v7":
+        return ""
+    from math import comb
+    fix = brk = total = 0
+    for sfx in ("_8bit", "_messy_8bit", "_messynat_8bit"):
+        m = load("v5" + sfx).merge(load("v7" + sfx), on=["q", "lang"], suffixes=("_5", "_7"))
+        fix += int((~m.rate_ok_5 & m.rate_ok_7).sum()); brk += int((m.rate_ok_5 & ~m.rate_ok_7).sum()); total += len(m)
+    n, k = fix + brk, min(fix, brk)
+    pv = min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+    b = {}
+    for t in ("v5", "v7"):
+        law = ff = nl = 0
+        for sfx in ("", "_printed"):
+            rows = [json.loads(x) for x in (ROOT / f"eval/bills/{t}{sfx}/lines.jsonl").read_text().splitlines() if x.strip()]
+            nl += len(rows); law += sum(r["law_ok"] for r in rows)
+            ff += sum(r["verdict"] in ("over", "under") and r["gold_verdict"] == "ok" for r in rows)
+        b[t] = (law, ff, nl)
+    return f"""
+
+**Why v7 replaced v5.** The rule was written down before v7's results: v7 is released only if, over all {total}
+held-out text questions, it fixes at least as many of v5's answers as it breaks, and on the 120 test bills it finds
+the rate in force more often without more false flags. Text: v7 fixes {fix} and breaks {brk} (sign test p = {pv:.2f}, so
+on text the two are level). Bills: the rate in force on {b['v7'][0]} of {b['v7'][2]} lines against {b['v5'][0]}, with {b['v7'][1]} false
+flags against {b['v5'][1]}. The gain is on item names as suppliers print them (below). AutoScientist run
+`{state.get('run_v7_id')}`, win rate {p(runs['v7']['best_win_rate'])}."""
+
+
+V7_WHY = _v7_why()
 V6_MESSY = (f"""
 
 v6 was trained on WhatsApp-style questions that Adaptive Data wrote for other goods (none of the test entries).
@@ -282,6 +327,7 @@ Indian script, or when it added any number the original did not have or kept onl
 LINKS = """
 **Try and check it:** [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi) (every benchmark answer
 next to the base model and two large models, plus the official table, in your browser) ·
+[try it on a free Kaggle GPU: ask, and check a bill](https://www.kaggle.com/code/techazsure/gst-saathi-try-it-ask-and-check-a-bill) ·
 [rerun the benchmark on Kaggle GPUs](https://www.kaggle.com/code/techazsure/gst-saathi-reproduce-the-benchmark) ·
 [app and code](""" + GITHUB + """) · [dataset](https://huggingface.co/datasets/""" + DATA_REPO + """)
 """
@@ -289,7 +335,10 @@ _qf = ROOT / "data/adaption_quality.json"
 _q = json.loads(_qf.read_text()) if _qf.exists() else {}
 _qrows = [(label, _q[k]) for label, k in (("Seed questions → Adaptive Data (v1/v2 training)", "seed_id"),
                                           ("English test questions → WhatsApp-style test set", "messy_id"),
-                                          ("English training questions → WhatsApp-style training rows (v6)", "messy_train_id"))
+                                          ("English training questions → WhatsApp-style training rows (v6)", "messy_train_id"),
+                                          ("Indian-script test questions → WhatsApp-style in the same script", "messy_native_id"),
+                                          ("Official descriptions → item names as suppliers print them (bill test set)", "bill_names_id"),
+                                          ("Official descriptions → supplier item names (v7 training, 879 entries)", "bill_names_train_id"))
           if k in _q]
 QUALITY = ("""
 ### Adaption's own grade of the data it adapted
@@ -303,6 +352,112 @@ Adaption grades its Adaptive Data jobs on a sample of 100 rows, before and after
 The score rates the rows as a whole, the rewritten answers included. GST Saathi keeps only the rewritten
 questions and regenerates each answer from the official entry, because a rate has to come from the notification.
 """ if _qrows else "")
+def _bill(tag):
+    f = ROOT / "eval/bills" / tag / "summary.json"
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+_BS = REL if REL in ("v5", "v7") else "v5"   # the released adapter's bill runs
+_B = {t: _bill(t) for t in ("v5", "v7", "base", "table", "v5_oracle", "v7_oracle", "base_oracle", "table_oracle",
+                            "v5_printed", "v7_printed", "base_printed", "table_printed")}
+_bp = lambda x: "–" if x is None else f"{x:.1f}%"  # noqa: E731
+
+
+def _inr(x):
+    s = f"{x:,.0f}".replace(",", "")
+    head, tail = s[:-3], s[-3:]
+    return "₹" + (",".join([head[max(0, i - 2):i] for i in range(len(head), 0, -2)][::-1]) + "," if head else "") + tail
+
+
+def _flags(tag):
+    """(right when a verdict is given %, flags that are real, flags) from eval/bills/TAG/lines.jsonl."""
+    f = ROOT / "eval/bills" / tag / "lines.jsonl"
+    if not f.exists():
+        return None, 0, 0
+    rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+    given = [x for x in rows if x["verdict"] not in ("unknown", "missed")]
+    fl = [x for x in rows if x["verdict"] in ("over", "under")]
+    return (100 * sum(x["verdict"] == x["gold_verdict"] for x in given) / len(given) if given else None,
+            sum(x["gold_verdict"] != "ok" for x in fl), len(fl))
+
+
+def _brow(label, b, tag):
+    if not b:
+        return ""
+    v = b["verdicts"]
+    rg, real, nf = _flags(tag)
+    return (f"| {label} | {_bp(b['lookup']['law_rate_right'])} | {_bp(v['line_verdict_right'])} | {_bp(rg)} | "
+            f"{_bp(v['wrong_rates_caught'])} | {real} of {nf} | {_bp(v['unknown'])} |\n")
+
+
+_rows = "".join(_brow(f"{set_}: {who}", _B[t], t) for set_, sfx in (("Official names", ""), ("Supplier-printed names", "_printed"),
+                                                                    ("Official names, lines typed in", "_oracle"))
+                for who, t in ((f"**GST Saathi {VN}**", _BS + sfx),) + ((("GST Saathi v5 (previous release)", "v5" + sfx),) if _BS != "v5" else ())
+                + (("base Qwen3.5-2B, same pipeline", "base" + sfx), ("keyword search, no model", "table" + sfx)))
+_orc = [(who, _B[t]) for who, t in (("GST Saathi", _BS + "_oracle"), ("the base model", "base_oracle"), ("keyword search", "table_oracle")) if _B[t]]
+_v5, _v5p = _B[_BS], _B[_BS + "_printed"]
+
+
+def _excess(tag):
+    """(excess found on lines really overcharged, capped; real excess; excess claimed on lines wrongly flagged)."""
+    f = ROOT / "eval/bills" / tag / "lines.jsonl"
+    rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()] if f.exists() else []
+    ov = lambda r: max(r["difference"] or 0, 0)  # noqa: E731
+    return (sum(min(ov(r), r["gold_over"]) for r in rows if r["verdict"] == "over" and r["gold_verdict"] == "over"),
+            sum(r["gold_over"] for r in rows if r["gold_verdict"] == "over"),
+            sum(ov(r) for r in rows if r["verdict"] == "over" and r["gold_verdict"] != "over"))
+
+
+_xs = [a + b for a, b in zip(_excess(_BS), _excess(_BS + "_printed"))]
+
+
+def _frac(key):
+    """'a/b' summed over both bill sets of the released adapter."""
+    parts = [tuple(map(int, b["gstin"][key].split("/"))) for b in (_v5, _v5p) if b]
+    return f"{sum(x for x, _ in parts)}/{sum(y for _, y in parts)}"
+BILLS = ("""
+## Results: checking supplier bills from a photo
+
+The app's **Check a bill** page takes a photo of a supplier's bill. The same Qwen3.5-2B reads it with its own vision
+encoder (the adapter is switched off for reading: it was trained on text, and with it on the model stops following
+the reading format), the person corrects anything misread, and every line goes through this adapter's pipeline and is
+compared with the rate in force **on the bill's date**. Wrong rates come back with the rupees over- or undercharged
+and a credit-note request for the supplier; a seller GSTIN that fails its check digit is flagged.
+
+Benchmark (new, in the dataset): {nb} synthetic bills made by `scripts/make_bills.py`, {nl} lines, every item a
+held-out test entry; {nw} lines charged a wrong rate (the abolished 12% or 28% slab, the rate before a 2026 change,
+or another slab); three layouts (printed A4 invoice, thermal receipt, billing-app table), rotated, blurred and
+JPEG-compressed like phone photos; fictional sellers. In the second set the items carry the names suppliers print
+("CONDENSED MILK 400G TIN", "SS WIRE 1MM 5KG COIL"), written by **Adaptive Data** from the official descriptions
+(`scripts/bill_names.py`) and read by hand against them (4 of 138 dropped: the product had changed).
+Each line is asked about without its pack size and in normal case; when this adapter's answer matches no official
+entry, the same model picks one of the three closest entries or none, and the app marks that line for a second look.
+These steps were chosen on bills and Adaptive Data item names made from entries **outside** the test set (149
+supplier-style names, measured with v5: rates in force right 33 as printed, 78 cleaned up, 136 with the pick; see
+`eval/README.md`).
+All systems below check the same readings; a line counts as found when the reading has it.
+
+| 60 bills each, 4 GB laptop GPU | Rate in force found | Line verdict right | Right when it gives one | Wrong rates caught | Flags that are real | Not sure |
+|---|---|---|---|---|---|---|
+{rows}
+
+{bullets}""".format(
+    nb=sum(b["bills"] for b in (_v5, _v5p) if b), nl=sum(b["lines"] for b in (_v5, _v5p) if b),
+    nw=sum(b["wrong_lines"] for b in (_v5, _v5p) if b), rows=_rows.rstrip("\n"),
+    bullets="".join(x for x in (
+        f"- Reading: {_bp(_v5['read']['rate_read'])} of the lines read carry the right GST %, {_bp(_v5['read']['hsn_read'])} the right HSN; "
+        f"the seller GSTIN is read exactly on {_bp(_v5['read']['seller_gstin_exact'])} of bills, the date on {_bp(_v5['read']['date_exact'])}; "
+        f"about {_v5['read']['seconds_per_bill']:.0f} s a bill.\n" if _v5 else "",
+
+        f"- Seller GSTIN typos caught on both sets: {_frac('typos_caught')} (false flags {_frac('false_flags')}); "
+        f"excess GST found on the overcharged lines of both sets {_inr(_xs[0])} of {_inr(_xs[1])} (claimed on lines wrongly "
+        f"called overcharged: {_inr(_xs[2])}).\n" if _v5 else "",
+        "- *Flags that are real*: of the lines a system calls over- or undercharged, how many are; each wrong flag would "
+        "be a wrong complaint to the supplier. *Not sure*: no entry matched and the model picked none of the three "
+        "closest; the app shows those entries with their rates for the person to choose.\n"
+        "- Lines charged an abolished slab (12% or 28%) are wrong whatever the item, so every system catches most of them; "
+        "the differences are in **false alarms** (a right rate flagged as wrong, which would send the supplier a wrong "
+        "complaint) and in finding the **rate in force**, which sets the amount of the credit note.\n")))) if _v5 else ""
 SEARCH_TRIED = ("""
 ### Search changes tried and kept off
 
@@ -317,13 +472,21 @@ V5_NOTE = ("""   **v5:** v3's data plus the 11,999 more training questions in th
    for v4 (1,000 more questions, each into all 12 languages). Each became a `rewrite` row, and 150 per language
    also a `grounded` row; Adaption's translated answer was kept when its rate, HSN and notification numbers still
    matched the table, otherwise the table's answer was used. Unlike v4, every one of v3's English rows was kept.
-""" if REL in ("v5", "v6") else "")
+""" if REL in ("v5", "v6", "v7") else "")
 _nb = len(pd.read_csv(ROOT / "data/processed/train_messy.csv")) if (ROOT / "data/processed/train_messy.csv").exists() else 0
 V6_NOTE = (f"""   **v6:** v5's data plus WhatsApp-style questions. Adaptive Data rewrote 2,000 English training questions (goods
    outside the test set) the way shopkeepers type, with the same Blueprint as the WhatsApp-style test; {_nb:,} kept
    the product. Each became a `grounded` row (up to two phrasings per question) whose answer is generated from the
    official entry: {len(train) - (len(pd.read_csv(ROOT / "data/processed/final_train_v5.csv")) if REL == "v6" else 0):,} new rows.
 """ if REL == "v6" else "")
+_b7 = pd.read_csv(ROOT / "data/processed/final_train_v7.csv") if REL == "v7" else None
+V7_NOTE = (f"""   **v7:** v5's data plus {len(_b7) - len(pd.read_csv(ROOT / "data/processed/final_train_v5.csv")):,} bill-line rows. Adaptive Data rewrote the official descriptions of 879
+   entries outside the test set (and outside the 150 used to tune the bill check) the way suppliers print them on
+   bills; 863 kept the product (`bill_item_names_train.csv`). Each name became the question the bill check asks
+   (cleaned up, with the HSN; some also without the HSN or as printed) and a `grounded` row with the 8 entries the
+   app's search finds, the right one always among them, answered from the official entry. About 8% leave the right
+   entry out and teach the answer "none of the entries matches".
+""" if REL == "v7" else "")
 V31_NOTE = ("""   **v3.1:** every answer to a question in an Indian script is generated from the table, like the English
    ones: the rate split and the closing note in the question's script (one template per language, translated
    with Gemma 4 31B hosted by Adaption and checked to be entirely in that language's Unicode block), and the HSN
@@ -358,7 +521,8 @@ seaweed fertilisers and psyllium seeds on **1 Nov 2026**. General models answer 
 half of the current rates wrong, even at 31B or 397B parameters (below). GST Saathi answers from the official
 entries instead, and was adapted for that with [Adaption](https://adaptionlabs.ai)'s Adaptive Data and
 AutoScientist.
-{LINKS}
+
+{NEW_V7}{LINKS}
 {SHOTS}{APP}## What v3 fixes
 
 The official rate table is in English. A question typed or spoken in Devanagari, Tamil, Bengali or any other
@@ -403,8 +567,8 @@ On English and Hinglish, {VN} gets {p(v3en['rate'])} of rates right ({EN_DIFF} v
 HSN appear in the answer, over test items that have an HSN code. Every prediction is in `eval/`.
 
 AutoScientist win rate vs the base model on its own held-out evaluation: {VN} **{p(runs[REL]['best_win_rate'])}**
-({"v5 " + p(runs['v5']['best_win_rate']) + ", " if REL == "v6" else ""}{"v3 " + p(runs['v3']['best_win_rate']) + ", " if REL in ("v31", "v5", "v6") else ""}v2 {p(runs['v2']['best_win_rate'])}, v1 {p(runs['v1']['best_win_rate'])}).{V31_TRIED}{V4_TRIED}{V6_TRIED}{f"{chr(10)}{chr(10)}A Qwen3.5-4B run on the v3 data had a win rate of only {p(run4['best_win_rate'])} against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released." if run4 and run4.get('best_win_rate') else ""}
-{MESSY}{MESSY_NAT}{QUALITY}{SEARCH_TRIED}
+({"v5 " + p(runs['v5']['best_win_rate']) + ", " if REL in ("v6", "v7") else ""}{"v3 " + p(runs['v3']['best_win_rate']) + ", " if REL in ("v31", "v5", "v6", "v7") else ""}v2 {p(runs['v2']['best_win_rate'])}, v1 {p(runs['v1']['best_win_rate'])}).{V7_WHY}{V31_TRIED}{V4_TRIED}{V6_TRIED}{f"{chr(10)}{chr(10)}A Qwen3.5-4B run on the v3 data had a win rate of only {p(run4['best_win_rate'])} against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released." if run4 and run4.get('best_win_rate') else ""}
+{MESSY}{MESSY_NAT}{BILLS}{QUALITY}{SEARCH_TRIED}
 ## How it was built
 
 1. **Ground truth.** The goods rate schedules of Notification 9/2025 and the exemptions of Notification
@@ -425,7 +589,7 @@ AutoScientist win rate vs the base model on its own held-out evaluation: {VN} **
    shuffled so the model reads them instead of trusting rank 1; 4% with no matching entry, where the answer
    says so) + question → the verified answer in the question's language.
    {len(train):,} rows ({", ".join(f"{k} {v:,}" for k, v in tasks.items())}; {lang_txt}).
-{V31_NOTE}{V4_NOTE}{V5_NOTE}{V6_NOTE}{"6. **Visualize** was used to inspect the data (screenshots in `visualize/`)." + chr(10) if has_vis else ""}{7 if has_vis else 6}. **AutoScientist** trained the LoRA on Qwen/Qwen3.5-2B (instruction SFT, r=16, 2 epochs, lr 2e-4).
+{V31_NOTE}{V4_NOTE}{V5_NOTE}{V6_NOTE}{V7_NOTE}{"6. **Visualize** was used to inspect the data (screenshots in `visualize/`)." + chr(10) if has_vis else ""}{7 if has_vis else 6}. **AutoScientist** trained the LoRA on Qwen/Qwen3.5-2B (instruction SFT, r=16, 2 epochs, lr 2e-4).
    Run id: `{state.get(f'run_{REL}_id', 'n/a')}`.
 {f"   The same data on Qwen3.5-4B: run `{state.get('run_v3_4b_id')}`." + chr(10) if run4 else ""}
 ## Use
@@ -456,7 +620,7 @@ print(tok.decode(out[0][enc["input_ids"].shape[1]:], skip_special_tokens=True)) 
 
 The adapter at the repo root is for `AutoModelForCausalLM` (text-only Qwen3.5); `multimodal_keys/` holds
 AutoScientist's original adapter for `Qwen3_5ForConditionalGeneration`. Runs in bf16 or 8-bit (about 3 GB of
-GPU memory). {"Earlier releases: **v5** on the `v5` branch, **v3** on the `v3` branch and **v2** on the `v2` branch of this repo." if REL == "v6" else "Earlier releases: **v3** on the `v3` branch and **v2** on the `v2` branch of this repo." if REL == "v5" else "**v2** is kept on the `v2` branch of this repo."}
+GPU memory). {"Earlier releases: **v5** on the `v5` branch, **v3** on the `v3` branch and **v2** on the `v2` branch of this repo." if REL in ("v6", "v7") else "Earlier releases: **v3** on the `v3` branch and **v2** on the `v2` branch of this repo." if REL == "v5" else "**v2** is kept on the `v2` branch of this repo."}
 
 ## Limitations
 
@@ -474,6 +638,18 @@ Ministry of Finance, Government of India.
 """
 (out / "README.md").write_text(card)
 
+BILL_FILES = ("- `bills/` and `bills_printed/`: the bill-check benchmark, 60 photographed supplier bills each (`bill_NNN.jpg`) "
+              "with their answer keys (`bill_NNN.json`: seller and buyer GSTIN, date, IGST or CGST+SGST, and every line with its "
+              "`entry_id`, HSN, taxable value, the GST % charged, the rate in force and whether it is wrong). Every item is a "
+              "held-out test entry; fictional sellers; made by `scripts/make_bills.py`. `bills_printed/` uses the item names "
+              "in `bill_item_names.csv`. `bills_dev/`: 21 bills from entries outside the test set, used only to choose "
+              "the reading prompt.\n"
+              "- `bill_item_names.csv`: item names as suppliers print them, written by Adaptive Data from the official "
+              "descriptions and read by hand (`entry_id`, `short_name`, `bill_name`). `bill_item_names_dev.csv`: the same "
+              "for 150 entries outside the test set (149 kept, not reviewed), used only to choose how the bill check asks "
+              "about a line. `bill_item_names_train.csv`: the same for 879 more entries outside the test set (863 kept, "
+              "not reviewed), the source of v7's bill-line training rows (`train_v7.csv`).\n"
+              if (ROOT / "data/bills_printed").exists() else "")
 data_card = f"""---
 license: cc-by-4.0
 language: [en, hi, bn, mr, te, ta, gu, kn, ml, pa, or, as, ur]
@@ -493,7 +669,7 @@ size_categories: [10K<n<100K]
 - `test_messy.csv`: {_nm} of the English test questions rewritten by Adaption's Adaptive Data the way shopkeepers
   type them on WhatsApp (romanized Hinglish, typos, shorthand): `prompt`, `original_question`, `entry_id`, gold
   `gst_rate` and `hsn`.
-{"- `test_messy_native.csv`: " + str(int(_mnl.sum())) + " of the Indian-script questions the benchmark scores, rewritten by Adaptive Data the way people type on WhatsApp in their own script: `prompt`, `original_question`, `lang`, `entry_id`, gold `gst_rate` and `hsn`." + chr(10) if MESSY_NAT else ""}{"- `train_" + REL + ".csv`: " + f"{len(train):,}" + " " + REL + " training rows (the released model; same columns as `train_v3.csv`)." + chr(10) if REL in ("v5", "v6") else ""}{"- `train_v5.csv`: the v5 training rows." + chr(10) if REL == "v6" else ""}{"- `train_v6.csv`: v6 training rows (v5 + WhatsApp-style questions written by Adaptive Data; tried and not released, see the model card)." + chr(10) if REL == "v5" and V6_TRIED else ""}- `train_v3.csv`: {len(train3):,} v3 training rows (`task` = `rewrite` or `grounded`, `lang`).{chr(10) + "- `answer_templates.json`: the rate-split and note templates in 12 languages used to generate the native-script answers." if REL == "v31" else ""}
+{"- `test_messy_native.csv`: " + str(int(_mnl.sum())) + " of the Indian-script questions the benchmark scores, rewritten by Adaptive Data the way people type on WhatsApp in their own script: `prompt`, `original_question`, `lang`, `entry_id`, gold `gst_rate` and `hsn`." + chr(10) if MESSY_NAT else ""}{"- `train_" + REL + ".csv`: " + f"{len(train):,}" + " " + REL + " training rows (the released model; same columns as `train_v3.csv`)." + chr(10) if REL in ("v5", "v6", "v7") else ""}{"- `train_v5.csv`: the v5 training rows." + chr(10) if REL in ("v6", "v7") else ""}{"- `train_v6.csv`: v6 training rows (v5 + WhatsApp-style questions written by Adaptive Data; tried and not released, see the model card)." + chr(10) if REL in ("v5", "v7") and V6_TRIED else ""}{BILL_FILES}- `train_v3.csv`: {len(train3):,} v3 training rows (`task` = `rewrite` or `grounded`, `lang`).{chr(10) + "- `answer_templates.json`: the rate-split and note templates in 12 languages used to generate the native-script answers." if REL == "v31" else ""}
 - `train.csv`: the v2 training rows (`src` = `seed` or `adaption`).
 
 Model: [{MODEL_REPO}](https://huggingface.co/{MODEL_REPO}) · Every benchmark answer: [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi) · Code: {GITHUB}. Not tax advice.

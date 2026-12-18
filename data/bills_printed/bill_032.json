@@ -1,0 +1,73 @@
+{
+ "id": "bill_032",
+ "seller": "Patel Brothers Trading Co.",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29VHDCX8476X1ZQ",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "",
+ "buyer_state": "29",
+ "buyer_gstin": "29KPCYG5351S1ZJ",
+ "invoice_no": "SB/25-271",
+ "date": "2026-11-09",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/102",
+   "description": "PRASADAM PKT",
+   "hsn": "2106",
+   "qty": 4,
+   "unit_price": 2043.11,
+   "taxable": 8172.44,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/623",
+   "description": "PAINT BRUSHES 2 INCH 12 PCS",
+   "hsn": "9603",
+   "qty": 5,
+   "unit_price": 563.59,
+   "taxable": 2817.95,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 338.15
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/105",
+   "description": "CATTLE FEED PKT 25KG",
+   "hsn": "2301",
+   "qty": 20,
+   "unit_price": 43.12,
+   "taxable": 862.4,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/480",
+   "description": "ELECTRIC ACCUMULATOR 12V 7AH",
+   "hsn": "",
+   "qty": 3,
+   "unit_price": 20.23,
+   "taxable": 60.69,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 10.92
+  }
+ ],
+ "taxable": 11913.48,
+ "tax": 349.07,
+ "total": 12262.55,
+ "layout": "plain"
+}

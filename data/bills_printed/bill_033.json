@@ -1,0 +1,60 @@
+{
+ "id": "bill_033",
+ "seller": "Vinayaka Distributors",
+ "seller_town": "Rajkot",
+ "seller_state": "24",
+ "seller_gstin": "24EGVVD3463B1Z6",
+ "gstin_typo": false,
+ "buyer": "Lakshmi Retail",
+ "buyer_town": "Rajkot",
+ "buyer_state": "24",
+ "buyer_gstin": "24QLUCV6501P1ZJ",
+ "invoice_no": "GST/26-2338",
+ "date": "2026-11-22",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "9/2025/II/161",
+   "description": "WOODEN PHOTO FRAMES 8X10 INCH",
+   "hsn": "4414",
+   "qty": 4,
+   "unit_price": 519.63,
+   "taxable": 2078.52,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 374.13
+  },
+  {
+   "entry_id": "9/2025/II/405",
+   "description": "FURNACE BURNER 1 NOS",
+   "hsn": "8416",
+   "qty": 2,
+   "unit_price": 2236.84,
+   "taxable": 4473.68,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 536.84
+  },
+  {
+   "entry_id": "9/2025/II/543",
+   "description": "MOTOR VEHICLE BODIES & CABS",
+   "hsn": "8707",
+   "qty": 1,
+   "unit_price": 21.28,
+   "taxable": 21.28,
+   "charged_rate": 5.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 1.06
+  }
+ ],
+ "taxable": 6573.48,
+ "tax": 912.03,
+ "total": 7485.51,
+ "layout": "a4"
+}

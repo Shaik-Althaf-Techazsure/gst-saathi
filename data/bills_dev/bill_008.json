@@ -1,0 +1,60 @@
+{
+ "id": "bill_008",
+ "seller": "Om Sakthi Agencies",
+ "seller_town": "Hubballi",
+ "seller_state": "29",
+ "seller_gstin": "29ZFJZD1575W1Z9",
+ "gstin_typo": false,
+ "buyer": "Arun Kirana Store",
+ "buyer_town": "Cuttack",
+ "buyer_state": "21",
+ "buyer_gstin": "21JRNEK8935G1ZZ",
+ "invoice_no": "TI/26-1133",
+ "date": "2026-11-30",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/154",
+   "description": "Bangles of lac/shellac",
+   "hsn": "7117",
+   "qty": 5,
+   "unit_price": 22.48,
+   "taxable": 112.4,
+   "charged_rate": 5.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 5.62
+  },
+  {
+   "entry_id": "9/2025/I/252",
+   "description": "Sulphonated castor oil, fish oil",
+   "hsn": "3402",
+   "qty": 2,
+   "unit_price": 110.64,
+   "taxable": 221.28,
+   "charged_rate": 18.0,
+   "correct_rate": 5.0,
+   "wrong": true,
+   "kind": "wrong slab",
+   "tax": 39.83
+  },
+  {
+   "entry_id": "9/2025/II/271",
+   "description": "Stainless steel in ingots",
+   "hsn": "7218",
+   "qty": 20,
+   "unit_price": 41.45,
+   "taxable": 829.0,
+   "charged_rate": 12.0,
+   "correct_rate": 18.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 99.48
+  }
+ ],
+ "taxable": 1162.68,
+ "tax": 144.93,
+ "total": 1307.61,
+ "layout": "plain"
+}

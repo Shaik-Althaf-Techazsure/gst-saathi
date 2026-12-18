@@ -1,0 +1,73 @@
+{
+ "id": "bill_027",
+ "seller": "Annapurna Agencies",
+ "seller_town": "Ludhiana",
+ "seller_state": "03",
+ "seller_gstin": "03SELUQ4210J1ZV",
+ "gstin_typo": false,
+ "buyer": "Ambika Stores",
+ "buyer_town": "Ludhiana",
+ "buyer_state": "03",
+ "buyer_gstin": "03ZCEJD8457Y1ZF",
+ "invoice_no": "SB/26-1187",
+ "date": "2026-11-06",
+ "inter_state": false,
+ "lines": [
+  {
+   "entry_id": "10/2025/EXEMPT/81",
+   "description": "Rape seeds for sowing",
+   "hsn": "1205",
+   "qty": 25,
+   "unit_price": 115.4,
+   "taxable": 2885.0,
+   "charged_rate": 12.0,
+   "correct_rate": 0.0,
+   "wrong": true,
+   "kind": "abolished slab",
+   "tax": 346.2
+  },
+  {
+   "entry_id": "9/2025/I/259",
+   "description": "Photo film, exposed & developed",
+   "hsn": "3706",
+   "qty": 6,
+   "unit_price": 1459.54,
+   "taxable": 8757.24,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 437.86
+  },
+  {
+   "entry_id": "10/2025/EXEMPT/123",
+   "description": "Wood charcoal",
+   "hsn": "4402",
+   "qty": 6,
+   "unit_price": 440.11,
+   "taxable": 2640.66,
+   "charged_rate": 0.0,
+   "correct_rate": 0.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 0.0
+  },
+  {
+   "entry_id": "9/2025/II/582",
+   "description": "Parts and accessories",
+   "hsn": "9033",
+   "qty": 2,
+   "unit_price": 140.05,
+   "taxable": 280.1,
+   "charged_rate": 18.0,
+   "correct_rate": 18.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 50.42
+  }
+ ],
+ "taxable": 14563.0,
+ "tax": 834.48,
+ "total": 15397.48,
+ "layout": "a4"
+}

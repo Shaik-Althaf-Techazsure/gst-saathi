@@ -1,0 +1,73 @@
+{
+ "id": "bill_005",
+ "seller": "Shree Krishna Enterprises",
+ "seller_town": "Thrissur",
+ "seller_state": "32",
+ "seller_gstin": "32BXAWH8709B1ZL",
+ "gstin_typo": false,
+ "buyer": "City Auto Spares",
+ "buyer_town": "Jorhat",
+ "buyer_state": "18",
+ "buyer_gstin": "18XSEZN6897H1ZU",
+ "invoice_no": "TI/26-923",
+ "date": "2026-11-17",
+ "inter_state": true,
+ "lines": [
+  {
+   "entry_id": "9/2025/I/431",
+   "description": "Sprinklers",
+   "hsn": "8424",
+   "qty": 4,
+   "unit_price": 288.49,
+   "taxable": 1153.96,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 57.7
+  },
+  {
+   "entry_id": "19/2025/III/15",
+   "description": "Tobacco refuse",
+   "hsn": "",
+   "qty": 3,
+   "unit_price": 307.83,
+   "taxable": 923.49,
+   "charged_rate": 28.0,
+   "correct_rate": 40.0,
+   "wrong": true,
+   "kind": "rate before the 2026 change",
+   "tax": 258.58
+  },
+  {
+   "entry_id": "9/2025/I/66",
+   "description": "Sunflower seeds (not for sowing)",
+   "hsn": "",
+   "qty": 50,
+   "unit_price": 103.84,
+   "taxable": 5192.0,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 259.6
+  },
+  {
+   "entry_id": "02/2026/I/272A",
+   "description": "Retreaded tractor tyres",
+   "hsn": "4012",
+   "qty": 20,
+   "unit_price": 238.33,
+   "taxable": 4766.6,
+   "charged_rate": 5.0,
+   "correct_rate": 5.0,
+   "wrong": false,
+   "kind": "",
+   "tax": 238.33
+  }
+ ],
+ "taxable": 12036.05,
+ "tax": 814.21,
+ "total": 12850.26,
+ "layout": "plain"
+}
