@@ -98,6 +98,11 @@ line goes through `check_line` (the line as a question, `verify`, the rate in fo
   charged the right rate that were called wrong (a wrong complaint to the supplier).
 - *Not sure*: no official entry could be confirmed for the line; the app shows it for the person to look up.
 
+The app answers questions and checks bill lines with the same multimodal load (`VISION=1`) it uses to read photos,
+while the text benchmark above loads the text-only class. Run with the multimodal load on the 211 English questions
+(`eval/v3/v7_vision_8bit.jsonl`), v7 gives the same answer text on 206 and the right rate on 211 (text load: 210),
+so the text results hold for the bill check.
+
 `--read-from TAG` reuses another run's readings, so every system checks the same readings; `--oracle` uses the
 answer key's lines (no reading); `--check table` checks with keyword search alone (the search's top entry, no
 model). Each run writes `reads.jsonl` (the model's raw reading), `lines.jsonl` (every line with its answer and

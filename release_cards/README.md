@@ -36,9 +36,9 @@ next to the base model and two large models, plus the official table, in your br
 
 ![A Tamil question about retreaded tractor tyres: verified 5% from Notification 02/2026, with the rate line in Tamil](screenshots/ask_tamil.png)
 
-| Invoice audit after a rate change | Compliance dashboard |
+| Check a supplier's bill from a photo | Invoice audit after a rate change |
 |---|---|
-| ![Invoice audit](screenshots/invoices_6.png) | ![Dashboard](screenshots/dashboard.png) |
+| ![A supplier bill read from a photo, each line checked against the rate in force](screenshots/bills.png) | ![Invoice audit](screenshots/invoices_6.png) |
 
 ### What the app does with it
 

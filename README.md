@@ -139,6 +139,8 @@ on the `v5` branch of the model repository.
 
 ## What's in the app
 
+![Check a bill: a supplier bill read from a photo, three lines overcharged against the rate in force, ₹1,757 to recover by credit note](docs/screenshots/bills.png)
+
 | Invoice audit after a rate change | Compliance dashboard |
 |---|---|
 | ![Rate audit on an invoice that charged 18% after the tyre rate fell to 5%](docs/screenshots/invoices_6.png) | ![Dashboard with sales, GST collected and the compliance center](docs/screenshots/dashboard.png) |

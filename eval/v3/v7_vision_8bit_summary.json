@@ -1,0 +1,24 @@
+{
+ "tag": "v7_vision_8bit",
+ "setup": "v3pipe",
+ "model": "models/Qwen3.5-2B",
+ "adapter": "models/adapter_v7",
+ "quant": "8bit",
+ "native": null,
+ "english": {
+  "n": 211,
+  "rate": 100.0,
+  "hsn": 98.9,
+  "retrieved": 100.0
+ },
+ "messy": null,
+ "by_lang": {
+  "en": {
+   "n": 211,
+   "rate": 100.0,
+   "hsn": 98.9,
+   "retrieved": 100.0
+  }
+ },
+ "seconds": 814
+}
