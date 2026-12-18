@@ -12,6 +12,6 @@
  "kernel_sources": [],
  "enable_tpu": false,
  "model_sources": [
-  "techazsure/gst-saathi/transformers/qwen3.5-2b-lora/9"
+  "techazsure/gst-saathi/transformers/qwen3.5-2b-lora/10"
  ]
 }

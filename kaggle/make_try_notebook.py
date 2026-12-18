@@ -43,8 +43,9 @@ This notebook runs the app's own code from the [GitHub repository]({REPO}) with 
 
 1. **Ask**: questions in Hindi, Tamil, Bengali, Hinglish and English.
 2. **Check a bill**: three demo bills (fictional sellers), photo to credit-note request.
-3. **The bill benchmark**: 60 bills photographed like phone pictures (267 lines from held-out test entries,
-   96 charged a wrong rate), scored line by line. Takes under an hour.
+3. **The bill benchmark**: 60 bills photographed like phone pictures, with item names written the way suppliers
+   print them by Adaption's Adaptive Data (267 lines from held-out test entries, 78 charged a wrong rate), scored
+   line by line. Takes under an hour.
 
 To check your own bill: add the photo to this notebook as a dataset input and set `MY_BILL` in the last cell.
 """)
@@ -141,14 +142,14 @@ for k in ("a4", "thermal", "plain"):
 """)
 
 md("""
-## 3. The bill benchmark (60 bills)
+## 3. The bill benchmark (60 bills, item names as suppliers print them)
 
 [`scripts/eval_bills.py`](https://github.com/Shaik-Althaf-Techazsure/gst-saathi/blob/main/scripts/eval_bills.py) on
 `data/bills` (made by `scripts/make_bills.py`: every line is a held-out test entry; wrong rates are the abolished 12%
 and 28% slabs, rates from before a 2026 change, or another slab; 5 seller GSTINs carry a typo; three layouts, rotated,
-blurred and JPEG-compressed like phone photos). The answer key is each bill's JSON. `data/bills_printed` is a second
-set of 60 with the item names suppliers print, written by Adaption's Adaptive Data; pass `--bills data/bills_printed`
-to run it.
+blurred and JPEG-compressed like phone photos). The answer key is each bill's JSON. This runs `data/bills_printed`,
+where the item names are the ones suppliers print ("CONDENSED MILK 400G TIN"), written by Adaption's Adaptive Data;
+drop `--bills data/bills_printed` to run the set with the official names.
 Then the same readings are checked by keyword search alone, without the model, as the baseline.
 """)
 
@@ -156,14 +157,15 @@ code("""
 del MODEL; import gc, torch; gc.collect(); torch.cuda.empty_cache()
 OUT = REPO / "eval/bills"
 t0 = time.time()
-for tag, extra in (("kaggle_saathi", []), ("kaggle_table", ["--read-from", "kaggle_saathi", "--check", "table", "--no-load"])):
+B = ["--bills", "data/bills_printed"]
+for tag, extra in (("kaggle_saathi", B), ("kaggle_table", B + ["--read-from", "kaggle_saathi", "--check", "table", "--no-load"])):
     p = subprocess.run([sys.executable, "-I", "scripts/eval_bills.py", tag, *extra], capture_output=True, text=True)
     print(tag, "exit", p.returncode, f"{(time.time() - t0) / 60:.0f} min"); print(p.stdout[-600:] if p.returncode == 0 else p.stderr[-3000:])
 """)
 
 code("""
 import pandas as pd
-card = json.loads((REPO / "eval/bills/v7/summary.json").read_text())
+card = json.loads((REPO / "eval/bills/v7_printed/summary.json").read_text())
 got = {t: json.loads((OUT / t / "summary.json").read_text()) for t in ("kaggle_saathi", "kaggle_table")}
 rows = {"GST Saathi (adapted), this run": got["kaggle_saathi"], "Keyword search, same readings": got["kaggle_table"],
         "GST Saathi, model card (4 GB laptop GPU)": card}

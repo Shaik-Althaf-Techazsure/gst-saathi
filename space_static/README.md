@@ -7,7 +7,7 @@ sdk: static
 app_file: index.html
 pinned: true
 license: apache-2.0
-short_description: Every benchmark answer, 120 checked bills, the GST rate table
+short_description: Every benchmark answer, 120 checked bills, GST rates
 ---
 
 # GST Saathi · results explorer
