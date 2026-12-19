@@ -265,5 +265,12 @@ In that run the Ask section searches "Ghee" for the Hindi question (5%, right en
 the Tamil one (5%); the Bengali bicycle question lands on bicycle pumps (18%, wrong: bicycles are 5%), which the
 notebook shows by naming the entry each answer relied on.
 
+Third run (notebook version 3, the search of 19 Dec, `SEARCH_RANK=v2`), same 60 bills, 267 lines: rate in force found
+97.4% (laptop 97.0%), line verdict right 95.9% (95.1%), wrong rates caught 97.4% (96.2%), 8 false flags (7), not sure
+on 1 line (4), GSTIN typos caught 6/6 with 0 of 54 false flags (1 of 54). Keyword search on the same readings: 92.1%
+(92.1%) and 18 false flags (19). In the Ask section the cement question now answers from the Portland cement entry and
+the Tamil question from "Retreaded tractor tyres"; the Bengali bicycle question still lands on bicycle pumps (18%,
+wrong: bicycles are 5%).
+
 Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english] [--csv FILE]` and
 `scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.
