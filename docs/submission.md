@@ -11,7 +11,7 @@ India overhauled GST on 22 Sep 2025 and keeps changing rates (tobacco 1 Feb 2026
 
 GST Saathi adapts Qwen3.5-2B with Adaption. We parsed the official notifications into a 1,541-entry rate table and built every answer from it. Adaptive Data wrote WhatsApp-style questions and the item names suppliers print on bills, translate turned 14,000 questions into 12 Indian languages, and AutoScientist trained the LoRA.
 
-Held-out results (v7): English/Hinglish 99.5% correct rates (base model alone 37.0%). New 12-language benchmark: 88.7% (base model, same pipeline 81.0%; Gemma 4 31B 42.7%, Qwen 3.5 397B 45.0%). WhatsApp-style: 96.1% in Hinglish, 90.6% in Indian scripts.
+Held-out results (v7): English/Hinglish 99.5% correct rates (base model alone 37.0%). New 12-language benchmark: 88.7% (base model, same pipeline 81.0%; answering alone, Gemma 4 31B 42.7%, Qwen 3.5 397B 45.0%). WhatsApp-style: 96.1% in Hinglish, 90.6% in Indian scripts.
 
 New: Check a bill. Photograph a supplier's bill; the same 2B model reads it and checks every line against the rate in force on the bill date. On 120 test bills it finds that rate for 94.0% of lines (keyword search 88.2%), 171 of its 189 flags are real (keyword search 170 of 215), and it drafts the credit-note request.
 
