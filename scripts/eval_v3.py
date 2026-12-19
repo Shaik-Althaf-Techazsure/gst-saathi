@@ -22,6 +22,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import os  # noqa: E402
+# The published tables use the ranking of their day; scripts/eval_search_rank.py measures the app's current one (v2).
+os.environ.setdefault("SEARCH_RANK", "v1")
 from app.model import parse_hsn, parse_rate  # noqa: E402
 from app.rag import REWRITE_V3, SYSTEM_RAG, format_entries, non_latin, prompt_v3, search_multi, search_v3  # noqa: E402
 from app.rates import table  # noqa: E402

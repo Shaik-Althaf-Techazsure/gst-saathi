@@ -1,0 +1,59 @@
+{
+ "tag": "table_rank2_printed",
+ "adapter": null,
+ "oracle": false,
+ "read_from": "v7_printed",
+ "search_rank": "v2",
+ "reused_from": null,
+ "check": "table",
+ "bills": 60,
+ "lines": 267,
+ "wrong_lines": 78,
+ "read": {
+  "lines_found": 100.0,
+  "extra_lines": 0,
+  "rate_read": 98.1,
+  "hsn_read": 93.3,
+  "taxable_read": 98.9,
+  "seller_gstin_exact": 98.3,
+  "date_exact": 100.0,
+  "invoice_no_exact": 88.3,
+  "tax_type": 100.0,
+  "seconds_per_bill": 32.4
+ },
+ "lookup": {
+  "law_rate_right": 92.1,
+  "official_entry_right": 88.0
+ },
+ "verdicts": {
+  "line_verdict_right": 91.0,
+  "wrong_rates_caught": 93.6,
+  "false_alarms": 10.1,
+  "unknown": 0.0,
+  "bills_with_a_wrong_rate_caught": 91.8,
+  "clean_bills_passed": 81.8,
+  "overcharge_gold": 124053.98,
+  "overcharge_found": 121402.79,
+  "seconds_per_line": 0.0
+ },
+ "gstin": {
+  "typos_caught": "6/6",
+  "false_flags": "1/54"
+ },
+ "other_warnings": 0,
+ "by_layout": {
+  "a4": {
+   "lines_found": 100.0,
+   "line_verdict_right": 92.4
+  },
+  "plain": {
+   "lines_found": 100.0,
+   "line_verdict_right": 91.1
+  },
+  "thermal": {
+   "lines_found": 100.0,
+   "line_verdict_right": 89.4
+  }
+ },
+ "minutes": 0.0
+}

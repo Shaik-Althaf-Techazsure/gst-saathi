@@ -46,7 +46,7 @@ export async function render(view, {ctx}) {
         <div>${icon('shield', 'inline')} <b>Checks each item</b> against the official rate notifications, on the bill's own date, and shows which entry it relied on.</div>
         <div>${icon('alert', 'inline')} <b>Flags</b> rates from the abolished 12% and 28% slabs, rates changed in 2026, a seller GSTIN that fails its check digit, and IGST charged on a sale within your state.</div>
         <div>${icon('send', 'inline')} <b>Drafts the message</b> asking the supplier for a credit note. You send it yourself.</div>
-        <div class="muted">On 120 test bills photographed like phone pictures, it finds the rate in force for 94% of lines: see the bill-check results in the model card.</div>
+        <div class="muted">On 120 test bills photographed like phone pictures, it finds the rate in force for 96% of lines: see the bill-check results in the model card.</div>
       </div></div>
     </div>
     <div id="review"></div><div id="result"></div>`;

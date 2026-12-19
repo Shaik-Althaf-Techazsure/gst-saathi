@@ -56,12 +56,43 @@ def translit_key(w: str) -> str:
     return re.sub(r"[aeiou]$", "", w)  # final vowel (dholak/dholki)
 
 
+def singular(w: str) -> str:
+    """Plural -> singular, so "bicycle" finds "Bicycles"."""
+    if len(w) > 4 and w.endswith("ies"):
+        return w[:-3] + "y"
+    if len(w) > 4 and re.search(r"(ch|sh|x|ss)es$", w):
+        return w[:-2]
+    if len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")):
+        return w[:-1]
+    return w
+
+
+# A phrase names its last word: "Bicycles pumps" are pumps, "Portland cement" is cement. The name ends where a
+# qualifier starts ("Articles of cement": articles).
+QUALIFIER = re.compile(r"\b(?:of|for|with|in|on|used|whether|not|including|having|containing|from|put|suitable|designed|"
+                       r"excluding|such|made|as|by|to|which|that|under|than)\b")
+GENERIC = set("article part accessory good product preparation material kind similar like other apparatu machine "
+              "machinery equipment thereof item set pc no kg box unit".split())
+HEAD_BONUS = 1.5  # chosen on training item names (scripts/search_rank_dev.py), confirmed on the dev names
+
+
+def head_words(description: str) -> set[str]:
+    """The things an entry names: the last word of each phrase, singular, without catch-all words."""
+    d = re.sub(r"\[[^\]]*\]|\bexplanation\b.*", " ", description.lower(), flags=re.S).split("other than")[0]
+    out = set()
+    for phrase in re.split(r"[,;:().]|\band\b|\bor\b", d):
+        ws = [singular(w) for w in TOK.findall(QUALIFIER.split(phrase)[0]) if not w.isdigit()]
+        if ws and len(ws[-1]) > 2 and ws[-1] not in GENERIC:
+            out.add(ws[-1])
+    return out
+
+
 def fmt_rate(r: float) -> str:
     return "Nil" if r == 0 else f"{r:g}%"
 
 
 class RateTable:
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, rank: str | None = None):
         t = pd.read_csv(path, dtype=str).fillna("")
         for c in ("gst_rate", "cgst_rate", "sgst_rate", "igst_rate"):
             t[c] = t[c].astype(float)
@@ -70,10 +101,19 @@ class RateTable:
         t["effective_label"] = t.effective_from.map(DATES).fillna(t.effective_from)
         t["changed"] = t.change_note.str.contains(r"Moved|Exempted|carved", case=False, regex=True)
         self.t = t.reset_index(drop=True)
-        self.docs = [toks(f"{r.description} {r.hsn}") for r in self.t.itertuples()]
+        # SEARCH_RANK=v1 is the ranking every result before 19 Dec 2026 used: exact words, no bonus for the thing named
+        self.v1 = (rank or os.getenv("SEARCH_RANK", "v2")) == "v1"
+        self.norm = (lambda w: w) if self.v1 else singular
+        self.docs = [[self.norm(w) for w in toks(f"{r.description} {r.hsn}")] for r in self.t.itertuples()]
+        self.heads = [set() if self.v1 else head_words(x) for x in self.t.description]
         self.df = Counter(w for d in self.docs for w in set(d))
         self.n = len(self.docs)
         self.avg = sum(map(len, self.docs)) / self.n
+        self.words = [{w for w in d if not w.isdigit()} for d in self.docs]
+        self.index: dict[str, list[tuple[int, int]]] = {}  # word -> (entry, count)
+        for i, d in enumerate(self.docs):
+            for w, c in Counter(d).items():
+                self.index.setdefault(w, []).append((i, c))
         self.keys: dict[str, list[str]] = {}
         for w in self.df:
             if w.isalpha() and len(w) >= 4:
@@ -111,31 +151,27 @@ class RateTable:
 
     # ---- search ----
     def scores(self, q: str) -> list[float]:
-        qt = toks(q)
+        qt = [self.norm(w) for w in toks(q)]
         extra = [(t, wt) for w in qt for t, wt in self.fuzzy(w)]  # spelling variants of unknown words
+        out = [0.0] * self.n
+        for w, wt in [(w, 1.0) for w in qt] + extra:
+            idf = math.log(1 + (self.n - self.df[w] + 0.5) / (self.df[w] + 0.5))
+            for i, c in self.index.get(w, ()):
+                out[i] += wt * idf * c * 2.2 / (c + 1.2 * (0.25 + 0.75 * len(self.docs[i]) / self.avg))
         qset = set(qt) | {t for t, _ in extra}
-        digits = re.findall(r"\d{4,8}", q.replace(" ", "")) if re.search(r"\d{4}", q) else []
-        out = []
-        for i, d in enumerate(self.docs):
-            tf = Counter(d)
-            s = 0.0
-            for w in qt:
-                if w in tf:
-                    idf = math.log(1 + (self.n - self.df[w] + 0.5) / (self.df[w] + 0.5))
-                    s += idf * tf[w] * 2.2 / (tf[w] + 1.2 * (0.25 + 0.75 * len(d) / self.avg))
-            for w, wt in extra:
-                if w in tf:
-                    idf = math.log(1 + (self.n - self.df[w] + 0.5) / (self.df[w] + 0.5))
-                    s += wt * idf * tf[w] * 2.2 / (tf[w] + 1.2 * (0.25 + 0.75 * len(d) / self.avg))
+        asked = set(qt)
+        for i in {i for w in qset for i, _ in self.index.get(w, ())}:
             # short, specific entries fully named by the question beat long catch-all entries
-            words = {w for w in d if not w.isdigit()}
-            if 0 < len(words) <= 12:
-                s += 3 * len(words & qset) / len(words)
-            hd = self.t.hsn_digits.iat[i]
-            for dg in digits:
-                if dg[:4] and dg[:4] in hd:
-                    s += 6 + (2 if dg in hd else 0)
-            out.append(s)
+            if 0 < len(self.words[i]) <= 12:
+                out[i] += 3 * len(self.words[i] & qset) / len(self.words[i])
+            # an entry that names the thing asked about beats one that only mentions it (bicycles, bicycle pumps)
+            if self.heads[i] & asked:
+                out[i] += HEAD_BONUS
+        digits = re.findall(r"\d{4,8}", q.replace(" ", "")) if re.search(r"\d{4}", q) else []
+        for dg in digits:
+            for i, hd in enumerate(self.t.hsn_digits):
+                if dg[:4] in hd:
+                    out[i] += 6 + (2 if dg in hd else 0)
         return out
 
     def search(self, q: str, k: int = 5) -> list[dict]:

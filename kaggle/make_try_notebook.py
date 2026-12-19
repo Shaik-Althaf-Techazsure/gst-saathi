@@ -163,16 +163,17 @@ OUT = REPO / "eval/bills"
 t0 = time.time()
 B = ["--bills", "data/bills_printed"]
 for tag, extra in (("kaggle_saathi", B), ("kaggle_table", B + ["--read-from", "kaggle_saathi", "--check", "table", "--no-load"])):
-    p = subprocess.run([sys.executable, "-I", "scripts/eval_bills.py", tag, *extra], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", "scripts/eval_bills.py", tag, *extra], capture_output=True, text=True,
+                       env=dict(os.environ, SEARCH_RANK="v2"))  # the search the app uses
     print(tag, "exit", p.returncode, f"{(time.time() - t0) / 60:.0f} min"); print(p.stdout[-600:] if p.returncode == 0 else p.stderr[-3000:])
 """)
 
 code("""
 import pandas as pd
-card = json.loads((REPO / "eval/bills/v7_printed/summary.json").read_text())
+card = json.loads((REPO / "eval/bills/v7_rank2_printed/summary.json").read_text())
 got = {t: json.loads((OUT / t / "summary.json").read_text()) for t in ("kaggle_saathi", "kaggle_table")}
 rows = {"GST Saathi (adapted), this run": got["kaggle_saathi"], "Keyword search, same readings": got["kaggle_table"],
-        "GST Saathi, model card (4 GB laptop GPU)": card}
+        "GST Saathi, same run on a 4 GB laptop GPU": card}
 pd.DataFrame({name: {"lines read %": s["read"]["lines_found"], "rate read right %": s["read"]["rate_read"],
                      "law rate right %": s["lookup"]["law_rate_right"], "line verdict right %": s["verdicts"]["line_verdict_right"],
                      "wrong rates caught %": s["verdicts"]["wrong_rates_caught"], "false alarms %": s["verdicts"]["false_alarms"],

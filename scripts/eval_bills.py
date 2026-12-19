@@ -29,10 +29,14 @@ ap.add_argument("--oracle", action="store_true", help="use the answer key's line
 ap.add_argument("--read-from", help="reuse the readings of an earlier run (its tag)")
 ap.add_argument("--check", choices=["model", "table"], default="model",
                 help="model: the adapted model's pipeline per line (default); table: keyword search, no model")
+ap.add_argument("--reuse", help="with SEARCH_RANK=v2: copy a line's check from this earlier v1 run when both rankings give "
+                "the model the same five entries (same prompt, same answer); every other line is checked")
 ap.add_argument("--no-load", action="store_true", help="do not load a model (only with --oracle/--read-from and --check table)")
 a = ap.parse_args()
 
 os.environ.setdefault("VISION", "1")
+# The published tables use the ranking of their day. SEARCH_RANK=v2 is what the app uses since 19 Dec 2026.
+os.environ.setdefault("SEARCH_RANK", "v1")
 os.environ.setdefault("LOAD_8BIT", "1")
 os.environ.setdefault("MODEL_ID", str(ROOT / "models/Qwen3.5-2B"))
 os.environ.setdefault("ADAPTER_ID", str(ROOT / "models/adapter_v5"))
@@ -42,7 +46,7 @@ if os.environ.get("ADAPTER_ID", "") == "":
 
 from app import billcheck as bc, crm  # noqa: E402
 from app.model import Model  # noqa: E402
-from app.rates import table  # noqa: E402
+from app.rates import RateTable, table  # noqa: E402
 
 T = table()
 OUT = ROOT / "eval/bills" / a.tag
@@ -69,6 +73,21 @@ def gold_bill(b):
             "lines": [{"description": ln["description"], "hsn": ln["hsn"], "qty": ln["qty"], "taxable": ln["taxable"],
                        "tax": ln["tax"], "rate": ln["charged_rate"], "rate_note": None} for ln in b["lines"]],
             "total": b["total"]}
+
+
+saved = {}
+if a.reuse:
+    if T.v1:
+        sys.exit("--reuse needs SEARCH_RANK=v2")
+    T1 = RateTable(ROOT / "data/processed/rate_table.csv", "v1")
+    for r in map(json.loads, (ROOT / "eval/bills" / a.reuse / "lines.jsonl").open()):
+        saved.setdefault(r["bill"], []).append(r)
+
+
+def same_entries(line):
+    """Both rankings give the same five entries in the same order, for the question with and without the HSN code."""
+    qs = {bc.line_question(line["description"], h) for h in (line.get("hsn"), None)}
+    return all([h["entry_id"] for h in T.search(q, 5)] == [h["entry_id"] for h in T1.search(q, 5)] for q in qs)
 
 
 def sim(x, y):
@@ -109,10 +128,15 @@ for k, b in enumerate(bills):
     warns = bc.bill_warnings(bill)
     m = match(b["lines"], bill["lines"])
     t1 = time.time()
+    copy = {i: saved[b["id"]][i] for i, j in m.items()
+            if a.reuse and saved[b["id"]][i]["read_desc"] == bill["lines"][j]["description"] and same_entries(bill["lines"][j])}
     checked = {j: bc.check_line(model if a.check == "model" else None, bill["lines"][j], bill["date"] or b["date"])
-               for j in m.values()}
+               for i, j in m.items() if i not in copy}
     check_secs = time.time() - t1
     for i, ln in enumerate(b["lines"]):
+        if i in copy:
+            rows.append(copy[i])
+            continue
         e = T.get(ln["entry_id"])
         law, _ = crm.rate_on(e, b["date"])
         gv = verdict(ln["charged_rate"], law)
@@ -179,6 +203,7 @@ gold_over = sum(r["gold_over"] for r in wrong)
 found_over = sum(r["difference"] or 0 for r in wrong if r["verdict"] == "over" and r["gold_verdict"] == "over")
 summary = {
     "tag": a.tag, "adapter": model.adapter_id if model.ready else None, "oracle": a.oracle, "read_from": a.read_from,
+    "search_rank": "v1" if T.v1 else "v2", "reused_from": a.reuse,
     "check": a.check, "bills": len(bills), "lines": len(rows), "wrong_lines": len(wrong),
     "read": {"lines_found": pct(len(read), len(rows)), "extra_lines": sum(b["extra_lines"] for b in bill_rows),
              "rate_read": pct(sum(r["rate_read_ok"] for r in read), len(read)),
