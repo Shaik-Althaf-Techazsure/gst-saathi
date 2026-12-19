@@ -45,7 +45,8 @@ This notebook runs the app's own code from the [GitHub repository]({REPO}) with 
 2. **Check a bill**: three demo bills (fictional sellers), photo to credit-note request.
 3. **The bill benchmark**: 60 bills photographed like phone pictures, with item names written the way suppliers
    print them by Adaption's Adaptive Data (267 lines from held-out test entries, 78 charged a wrong rate), scored
-   line by line. Takes under an hour.
+   line by line. About two and a half hours on a T4 (the vision encoder runs in bf16, which the T4 emulates; 32
+   minutes on the 4 GB laptop GPU the model card reports).
 
 To check your own bill: add the photo to this notebook as a dataset input and set `MY_BILL` in the last cell.
 """)
@@ -87,6 +88,9 @@ md("""
 
 For a question in an Indian script, the model first writes a short English search query; the app searches the
 official table with it, the model answers from the entries found, and the answer is verified against the table.
+"Verified" means the rate matches the official entry the answer relied on; each line names that entry, so a match to
+the wrong product (a bicycle pump for a bicycle, say) is visible. On the 300-question benchmark the rate is right 88.7%
+of the time, so check the entry.
 """)
 
 code("""
@@ -96,7 +100,7 @@ def ask(q):
     e = v.get("verified_entry") or v.get("suggested_entry")
     print(f"Q: {q}" + (f"\\n   (searched: {query})" if query else ""))
     print("   " + ground_answer(answer, v.get("verified_entry")).replace("\\n", "\\n   "))
-    print(f"   -> {v['status']}" + (f": official entry {e['entry_id']}, {e['rate_label']}" if e else "") + f"  [{secs:.1f} s]\\n")
+    print(f"   -> {v['status']}" + (f": official entry {e['entry_id']} ({e['description'][:70]}), {e['rate_label']}" if e else "") + f"  [{secs:.1f} s]\\n")
 
 for q in ["घी पर अब कितना जीएसटी है?",                       # Hindi: ghee
           "டிராக்டர் டயர் மறுசீரமைப்புக்கு ஜிஎஸ்டி எவ்வளவு?",   # Tamil: retreaded tractor tyres

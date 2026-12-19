@@ -259,3 +259,17 @@ def test_totals_block_is_not_read_as_items():
     raw = "ITEMS:\nCOW GHEE 1 LTR | 0405 | 4 | 600.00 | 2,400.00 | 5% | 120.00\nTAXABLE | - | - | - | 2,400.00 | - | -\n" \
           "CGST @ 2.5% | - | - | - | - | - | 60.00\nSGST | 60.00\nTOTAL | - | - | - | 2,520.00 | - | -"
     assert [l["description"] for l in bc.normalise(bc.parse_reply(raw))["lines"]] == ["COW GHEE 1 LTR"]
+
+
+def test_rewrite_returns_the_whole_query_with_one_beam(monkeypatch):
+    """_chat returns a str for one beam; rewrite once iterated it and searched on the first letter only."""
+    from app.model import Model
+    m = Model.__new__(Model)
+    m.pipeline = "v3"
+    monkeypatch.delenv("REWRITE_BEAMS", raising=False)
+    monkeypatch.setattr(m, "_chat", lambda msgs, n, n_best=0, **kw: "Ghee\nsomething else", raising=False)
+    assert m.rewrite("घी पर अब कितना जीएसटी है?") == ["Ghee"]
+    monkeypatch.setattr(m, "_chat", lambda msgs, n, n_best=0, **kw: ["Ghee", "Clarified butter", "Ghee"], raising=False)
+    monkeypatch.setenv("REWRITE_BEAMS", "3")
+    assert m.rewrite("घी पर अब कितना जीएसटी है?") == ["Ghee", "Clarified butter"]
+    assert m.rewrite("GST on ghee?") == []

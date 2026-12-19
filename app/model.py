@@ -180,6 +180,8 @@ class Model:
             return []
         n = max(1, int(os.getenv("REWRITE_BEAMS", "1")))
         outs = self._chat([{"role": "user", "content": REWRITE_V3.format(q=question)}], 24, n_best=n)
+        if isinstance(outs, str):  # one beam: _chat returns the text itself, not a list (iterating it gave letters)
+            outs = [outs]
         return [q for q in dict.fromkeys(o.split("\n")[0].strip() for o in outs) if q]
 
     def generate(self, question: str, max_new_tokens: int = int(os.getenv("MAX_NEW_TOKENS", "200")),

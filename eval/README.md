@@ -218,5 +218,10 @@ same search and prompts, and gives the right HSN code almost twice as often. The
 card (90.7%) is within a point of the full set (90.0%). In English the base model already gets the rate from the
 entries in its prompt (99.5% vs 99.1%, one question apart) but cites the right HSN code half as often.
 
+Bill check on Kaggle's T4 ([try-it notebook](https://www.kaggle.com/code/techazsure/gst-saathi-try-it-ask-and-check-a-bill),
+model version 10 = v7, the 60 bills with supplier-printed names): rate in force found 94.4% (laptop 94.0%), line
+verdict right 93.3% (92.5%), wrong rates caught 96.2% (96.2%), not sure 2.2% (3.7%), GSTIN typos caught 6/6 with
+0 of 54 false flags (1 of 54); reading takes 113 s a bill on the T4 against 32 s on the laptop GPU.
+
 Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english] [--csv FILE]` and
 `scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.
