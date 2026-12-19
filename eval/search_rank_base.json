@@ -1,0 +1,61 @@
+{
+ "name": "base",
+ "control_same": "48/48",
+ "reanswered": 529,
+ "sets": {
+  "base_v3pipe_f_8bit": {
+   "n": 300,
+   "rate": [
+    81.0,
+    81.3
+   ],
+   "hsn": [
+    45.9,
+    45.9
+   ],
+   "retrieved": [
+    70.3,
+    72.3
+   ],
+   "fixes": 14,
+   "breaks": 13
+  },
+  "base_messy_8bit": {
+   "n": 205,
+   "rate": [
+    94.1,
+    96.1
+   ],
+   "hsn": [
+    67.2,
+    75.6
+   ],
+   "retrieved": [
+    97.1,
+    98.5
+   ],
+   "fixes": 4,
+   "breaks": 0
+  },
+  "base_messynat_8bit": {
+   "n": 266,
+   "rate": [
+    80.1,
+    80.1
+   ],
+   "hsn": [
+    45.6,
+    49.1
+   ],
+   "retrieved": [
+    67.3,
+    69.9
+   ],
+   "fixes": 8,
+   "breaks": 8
+  }
+ },
+ "fixes": 26,
+ "breaks": 21,
+ "p": 0.56
+}

@@ -188,6 +188,29 @@ Supplier-printed names, read: GST Saathi not sure on 10 lines; the right entry i
 Official item names, read: 0 lines matched by GST Saathi's pick among the three closest entries; rate in force right on 0, line verdict right on 0
 Supplier-printed names (Adaptive Data), read: 5 lines matched by GST Saathi's pick among the three closest entries; rate in force right on 4, line verdict right on 4
 
+<!-- search update: scripts/search_rank_report.py -->
+### Search update, 19 Dec 2026 (same model, better ranking)
+
+The tables above use the earlier search, for every system. Since 19 Dec the app ranks an entry that names the thing asked about ("Portland cement") above one that only mentions it ("Articles of asbestos-cement"), and matches singular with plural. Tuned on training item names only; on 149 separate dev names as suppliers print them, the right entry comes first for 75.8% (was 69.1%) and is among the five the model sees for 91.9% (was 87.2%). The rule for using it, set before any test result: fix at least as many text answers as it breaks, and on the 120 test bills find the rate in force at least as often with no more false flags.
+
+| 120 test bills, 534 lines | Rate in force found | Line verdict right | Wrong rates caught | False flags | Not sure |
+|---|---|---|---|---|---|
+| **GST Saathi v7** | 94.0% → 95.9% | 93.8% → 95.3% | 97.1% → 97.1% | 18 → 17 | 12 → 4 |
+| Base Qwen3.5-2B, same pipeline | 92.7% → 94.8% | 92.7% → 94.6% | 96.0% → 97.1% | 32 → 24 | 0 → 0 |
+| Keyword search, no model | 88.2% → 90.8% | 89.5% → 91.6% | 93.7% → 95.4% | 45 → 37 | 0 → 0 |
+
+Better search helps every system, so this is a gain for the app, not evidence for the adapted model: v7 stays ahead of the base model, but by less (false flags 17 against 24, before 18 against 32; rate in force 95.9% against 94.8%, before 94.0% against 92.7%).
+
+| Text questions, rate right | Questions | GST Saathi v7 | Base, same pipeline |
+|---|---|---|---|
+| 12 Indian scripts | 300 | 88.7% → 89.0% | 81.0% → 81.3% |
+| English / Hinglish | 211 | 99.5% → 100.0% | not rerun |
+| WhatsApp-style, Hinglish | 205 | 96.1% → 97.1% | 94.1% → 96.1% |
+| WhatsApp-style, Indian scripts | 266 | 90.6% → 91.7% | 80.1% → 80.1% |
+
+Over the 982 text questions the new search fixes 15 of v7's answers and breaks 8 (sign test p = 0.21: a small gain that could be chance). The gain is clearest on bills, where names are short. It is not all gains: "Fennel, cumin seeds" is now matched to the wrong entry, and bicycle pumps still rank above bicycles: asked in English the app now answers 5% from the right entry, asked in Bengali it still answers 18% from the pumps. `SEARCH_RANK=v1` restores the earlier search; the benchmark scripts use it by default, so every table above still reproduces.
+<!-- /search update -->
+
 ## Rerun on Kaggle
 
 [`kaggle/notebook`](../kaggle/notebook) reruns the base model and the released adapter on the 300 + 211

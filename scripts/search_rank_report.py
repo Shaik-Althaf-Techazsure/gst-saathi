@@ -36,7 +36,7 @@ def section(level="###"):
     d = {(x["ranking"], x["bonus"]): x for x in dev if x["set"] == "dev: supplier name"}
     o, n = d[("v1", None)], d[("v2", 1.5)]
     out = [f"{level} Search update, 19 Dec 2026 (same model, better ranking)", "",
-           "The tables above use the search each model was first measured with. The app now ranks an entry that names the thing asked "
+           "The tables above use the earlier search, for every system. Since 19 Dec the app ranks an entry that names the thing asked "
            "about (\"Portland cement\") above one that only mentions it (\"Articles of asbestos-cement\"), and matches singular with plural. "
            f"Tuned on training item names only; on {n['n']} separate dev names as suppliers print them, the right entry comes first for "
            f"{n['first']}% (was {o['first']}%) and is among the five the model sees for {n['in_five']}% (was {o['in_five']}%). "
@@ -49,6 +49,11 @@ def section(level="###"):
         if a and b:
             out.append(f"| {lab} | {pc(a['law'], a['n'])} → {pc(b['law'], b['n'])} | {pc(a['verdict'], a['n'])} → {pc(b['verdict'], b['n'])} | "
                        f"{pc(a['caught'], a['wrong'])} → {pc(b['caught'], b['wrong'])} | {a['false']} → {b['false']} | {a['unknown']} → {b['unknown']} |")
+    if runs[1][2]:
+        (_, va, vb), (_, ba, bb), _ = runs
+        out += ["", "Better search helps every system, so this is a gain for the app, not evidence for the adapted model: v7 stays ahead of the "
+                f"base model, but by less (false flags {vb['false']} against {bb['false']}, before {va['false']} against {ba['false']}; rate in force "
+                f"{pc(vb['law'], vb['n'])} against {pc(bb['law'], bb['n'])}, before {pc(va['law'], va['n'])} against {pc(ba['law'], ba['n'])})."]
     base = text("base")
     names = (("v7_8bit", "base_v3pipe_f_8bit", "12 Indian scripts"), ("v7_8bit_english", None, "English / Hinglish"),
              ("v7_messy_8bit", "base_messy_8bit", "WhatsApp-style, Hinglish"), ("v7_messynat_8bit", "base_messynat_8bit", "WhatsApp-style, Indian scripts"))
@@ -59,7 +64,8 @@ def section(level="###"):
     total = sum(s["n"] for s in v["sets"].values())
     out += ["", f"Over the {total} text questions the new search fixes {v['fixes']} of v7's answers and breaks {v['breaks']} (sign test p = {v['p']:.2f}: "
             "a small gain that could be chance). The gain is clearest on bills, where names are short. It is not all gains: \"Fennel, cumin seeds\" "
-            "is now matched to the wrong entry, and \"bicycles\" still finds bicycle pumps first, with the right entry third. "
+            "is now matched to the wrong entry, and bicycle pumps still rank above bicycles: asked in English the app now answers 5% from the "
+            "right entry, asked in Bengali it still answers 18% from the pumps. "
             "`SEARCH_RANK=v1` restores the earlier search; the benchmark scripts use it by default, so every table above still reproduces."]
     return "\n".join(out)
 

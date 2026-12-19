@@ -474,6 +474,12 @@ All systems below check the same readings; a line counts as found when the readi
         "- Lines charged an abolished slab (12% or 28%) are wrong whatever the item, so every system catches most of them; "
         "the differences are in **false alarms** (a right rate flagged as wrong, which would send the supplier a wrong "
         "complaint) and in finding the **rate in force**, which sets the amount of the credit note.\n")))) if _v5 else ""
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "scripts"))
+from search_rank_report import section as _rank_section  # noqa: E402
+_rk = _rank_section("###") if REL == "v7" else ""
+RANK_UPDATE = _rk + "\n\n" if _rk else ""
+
 SEARCH_TRIED = ("""
 ### Search changes tried and kept off
 
@@ -584,7 +590,7 @@ HSN appear in the answer, over test items that have an HSN code. Every predictio
 
 AutoScientist win rate vs the base model on its own held-out evaluation: {VN} **{p(runs[REL]['best_win_rate'])}**
 ({"v5 " + p(runs['v5']['best_win_rate']) + ", " if REL in ("v6", "v7") else ""}{"v3 " + p(runs['v3']['best_win_rate']) + ", " if REL in ("v31", "v5", "v6", "v7") else ""}v2 {p(runs['v2']['best_win_rate'])}, v1 {p(runs['v1']['best_win_rate'])}).{V7_WHY}{V31_TRIED}{V4_TRIED}{V6_TRIED}{f"{chr(10)}{chr(10)}A Qwen3.5-4B run on the v3 data had a win rate of only {p(run4['best_win_rate'])} against its own (stronger) base model, and the 4B model does not fit the 4 GB laptop GPU the app targets, so it is not released." if run4 and run4.get('best_win_rate') else ""}
-{MESSY}{MESSY_NAT}{BILLS}{QUALITY}{SEARCH_TRIED}
+{MESSY}{MESSY_NAT}{BILLS}{RANK_UPDATE}{QUALITY}{SEARCH_TRIED}
 ## How it was built
 
 1. **Ground truth.** The goods rate schedules of Notification 9/2025 and the exemptions of Notification

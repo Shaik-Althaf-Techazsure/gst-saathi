@@ -123,6 +123,29 @@ lines, the seller GSTIN exactly on 98.3% of bills, about 31 s a bill on a 4 GB l
 the lines a system calls over- or undercharged, how many are (each wrong flag would be a wrong complaint to the
 supplier). Every reading, line and verdict is in `eval/bills/` and in the [results explorer](https://huggingface.co/spaces/TechAZsure/gst-saathi).
 
+<!-- search update: scripts/search_rank_report.py -->
+### Search update, 19 Dec 2026 (same model, better ranking)
+
+The tables above use the earlier search, for every system. Since 19 Dec the app ranks an entry that names the thing asked about ("Portland cement") above one that only mentions it ("Articles of asbestos-cement"), and matches singular with plural. Tuned on training item names only; on 149 separate dev names as suppliers print them, the right entry comes first for 75.8% (was 69.1%) and is among the five the model sees for 91.9% (was 87.2%). The rule for using it, set before any test result: fix at least as many text answers as it breaks, and on the 120 test bills find the rate in force at least as often with no more false flags.
+
+| 120 test bills, 534 lines | Rate in force found | Line verdict right | Wrong rates caught | False flags | Not sure |
+|---|---|---|---|---|---|
+| **GST Saathi v7** | 94.0% → 95.9% | 93.8% → 95.3% | 97.1% → 97.1% | 18 → 17 | 12 → 4 |
+| Base Qwen3.5-2B, same pipeline | 92.7% → 94.8% | 92.7% → 94.6% | 96.0% → 97.1% | 32 → 24 | 0 → 0 |
+| Keyword search, no model | 88.2% → 90.8% | 89.5% → 91.6% | 93.7% → 95.4% | 45 → 37 | 0 → 0 |
+
+Better search helps every system, so this is a gain for the app, not evidence for the adapted model: v7 stays ahead of the base model, but by less (false flags 17 against 24, before 18 against 32; rate in force 95.9% against 94.8%, before 94.0% against 92.7%).
+
+| Text questions, rate right | Questions | GST Saathi v7 | Base, same pipeline |
+|---|---|---|---|
+| 12 Indian scripts | 300 | 88.7% → 89.0% | 81.0% → 81.3% |
+| English / Hinglish | 211 | 99.5% → 100.0% | not rerun |
+| WhatsApp-style, Hinglish | 205 | 96.1% → 97.1% | 94.1% → 96.1% |
+| WhatsApp-style, Indian scripts | 266 | 90.6% → 91.7% | 80.1% → 80.1% |
+
+Over the 982 text questions the new search fixes 15 of v7's answers and breaks 8 (sign test p = 0.21: a small gain that could be chance). The gain is clearest on bills, where names are short. It is not all gains: "Fennel, cumin seeds" is now matched to the wrong entry, and bicycle pumps still rank above bicycles: asked in English the app now answers 5% from the right entry, asked in Bengali it still answers 18% from the pumps. `SEARCH_RANK=v1` restores the earlier search; the benchmark scripts use it by default, so every table above still reproduces.
+<!-- /search update -->
+
 **Tried: v6.** v6 added 1,973 WhatsApp-style training rows written by Adaptive Data for goods outside the test
 set. Against v5 it got 91.3% vs 90.7% (12 Indian scripts), 99.5% vs 98.6% (English), 97.1% vs
 94.6% (WhatsApp-style Hinglish) and 87.2% vs 88.7% (WhatsApp-style in Indian scripts): over all four sets it fixes
@@ -269,6 +292,9 @@ the goods as an English search query first, then answer from the entries found, 
     for 879 entries outside the test set, 9 credits), `scripts/build_v7.py` (v5 + 1,457 bill-line `grounded` rows,
     26,291 rows), AutoScientist run `4e9c2291-f6a7-4f33-a079-c4f345903b40`; `scripts/compare_runs.py v5 v7` and
     `scripts/bill_report.py` for the release rule.
+16. **Search ranking v2** (no retraining): `scripts/search_rank_dev.py` (chosen on training and dev item names),
+    `scripts/eval_search_rank.py` (text) and `SEARCH_RANK=v2 scripts/eval_bills.py` (bills). To rebuild the training
+    files of steps 1-15 exactly, set `SEARCH_RANK=v1`.
 
 ## Limits
 
