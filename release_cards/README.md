@@ -145,7 +145,7 @@ held-out text questions, it fixes at least as many of v5's answers as it breaks,
 the rate in force more often without more false flags. Text: v7 fixes 28 and breaks 24 (sign test p = 0.68, so
 on text the two are level). Bills: the rate in force on 502 of 534 lines against 489, with 18 false
 flags against 18. The gain is on item names as suppliers print them (below). AutoScientist run
-`4e9c2291-f6a7-4f33-a079-c4f345903b40`, win rate 74.6%.
+`4e9c2291-f6a7-4f33-a079-c4f345903b40`, win rate 74.6%. On every test question (3,211, the full-benchmark Kaggle notebook) v7 is right on 2,901 (90.3%) and v5 on 2,918 (90.9%): on text the two are within a point.
 
 Tried and not released: **v3.1** generated every native-script answer from the table with per-language templates
 (rate line and note in the user's script). Answers in the user's script rose from 32.7% to 43.0%, but

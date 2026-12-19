@@ -240,6 +240,22 @@ Predictions in `eval/v3/v6_*.jsonl`, data in `train_v6.csv`."""
 V6_TRIED = _v6_tried()
 
 
+def _full_note():
+    """Every test question on Kaggle's T4 (full-benchmark notebook): v7 against v5, when both runs are saved."""
+    def tot(d):
+        try:
+            a, m, n = (json.loads((ROOT / d / f"kaggle_adapted{x}_summary.json").read_text()) for x in ("", "_messy", "_messynat"))
+        except FileNotFoundError:
+            return None
+        parts = [a["native"], a["english"], m["messy"], n["native"]]
+        return sum(x["rate"] * x["n"] / 100 for x in parts), sum(x["n"] for x in parts)
+    t7, t5 = tot("eval/kaggle_full_v7"), tot("eval/kaggle_full")
+    if not (t7 and t5):
+        return ""
+    return (f" On every test question ({t7[1]:,}, the full-benchmark Kaggle notebook) v7 is right on {round(t7[0]):,} "
+            f"({100 * t7[0] / t7[1]:.1f}%) and v5 on {round(t5[0]):,} ({100 * t5[0] / t5[1]:.1f}%): on text the two are within a point.")
+
+
 def _v7_why():
     """The release rule, stated before v7's results, and how v7 met it against v5."""
     if REL != "v7":
@@ -266,7 +282,7 @@ held-out text questions, it fixes at least as many of v5's answers as it breaks,
 the rate in force more often without more false flags. Text: v7 fixes {fix} and breaks {brk} (sign test p = {pv:.2f}, so
 on text the two are level). Bills: the rate in force on {b['v7'][0]} of {b['v7'][2]} lines against {b['v5'][0]}, with {b['v7'][1]} false
 flags against {b['v5'][1]}. The gain is on item names as suppliers print them (below). AutoScientist run
-`{state.get('run_v7_id')}`, win rate {p(runs['v7']['best_win_rate'])}."""
+`{state.get('run_v7_id')}`, win rate {p(runs['v7']['best_win_rate'])}.{_full_note()}"""
 
 
 V7_WHY = _v7_why()

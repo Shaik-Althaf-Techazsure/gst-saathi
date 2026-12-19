@@ -205,7 +205,20 @@ question: all 2,529 in Indian scripts, the 211 English ones and both WhatsApp-st
 8-bit kernels and batching differ between GPUs, so single questions can flip; the totals agree within about
 2 points.
 
-Every test question (full-benchmark notebook, model version 9 = v5; summaries in [`kaggle_full/`](kaggle_full)):
+Every test question, v7 (full-benchmark notebook version 2, model version 10; summaries in [`kaggle_full_v7/`](kaggle_full_v7)):
+
+| Set (Kaggle T4, v7) | Questions | Adapted: rate | HSN | right entry found | Base, same pipeline: rate | HSN |
+|---|---|---|---|---|---|---|
+| 12 Indian scripts, every question | 2,529 | **89.2%** | 83.0% | 85.3% | 77.6% | 45.9% |
+| English / Hinglish | 211 | 99.5% | 98.4% | 100% | 99.5% | 53.0% |
+| WhatsApp-style, Hinglish | 205 | **96.1%** | 97.2% | 97.1% | 94.1% | 75.0% |
+| WhatsApp-style, Indian scripts | 266 | **89.5%** | 78.9% | 80.5% | 81.6% | 45.6% |
+
+Over all 3,211 questions v7 is right on 2,901 (90.3%) and v5 on 2,918 (90.9%): on text the two are within a
+point (v7 lower on the 2,529 Indian-script questions, higher on WhatsApp-style Hinglish). v7 was released for the bill
+check (above), not for text.
+
+Every test question, v5 (full-benchmark notebook, model version 9 = v5; summaries in [`kaggle_full/`](kaggle_full)):
 
 | Set (Kaggle T4, v5) | Questions | Adapted: rate | HSN | right entry found | Base, same pipeline: rate | HSN |
 |---|---|---|---|---|---|---|
