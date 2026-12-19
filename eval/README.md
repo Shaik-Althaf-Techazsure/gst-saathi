@@ -197,6 +197,7 @@ question: all 2,529 in Indian scripts, the 211 English ones and both WhatsApp-st
 
 | Run on Kaggle T4 | 12 Indian scripts: rate | HSN | right entry found | English/Hinglish: rate | Laptop (card) |
 |---|---|---|---|---|---|
+| v7 (model version 10, notebook version 4) | 88.7% | 80.3% | 83.3% | 100.0% | 88.7% / 99.5% |
 | v5 (model version 8, notebook version 3) | 91.0% | 82.6% | 84.3% | 98.6% | 90.7% / 98.6% |
 | v3 (model version 7, notebook version 2) | 86.7% | – | 79.0% | 99.5% | 88.7% / 99.1% |
 | Base Qwen3.5-2B, same pipeline | 80.7% | 45.2% | 69.7% | 99.1% | 81.0% / – |
