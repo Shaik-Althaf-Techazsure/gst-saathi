@@ -233,9 +233,14 @@ card (90.7%) is within a point of the full set (90.0%). In English the base mode
 entries in its prompt (99.5% vs 99.1%, one question apart) but cites the right HSN code half as often.
 
 Bill check on Kaggle's T4 ([try-it notebook](https://www.kaggle.com/code/techazsure/gst-saathi-try-it-ask-and-check-a-bill),
-model version 10 = v7, the 60 bills with supplier-printed names): rate in force found 94.4% (laptop 94.0%), line
-verdict right 93.3% (92.5%), wrong rates caught 96.2% (96.2%), not sure 2.2% (3.7%), GSTIN typos caught 6/6 with
-0 of 54 false flags (1 of 54); reading takes 113 s a bill on the T4 against 32 s on the laptop GPU.
+model version 10 = v7, the 60 bills with supplier-printed names), two runs: rate in force found 94.4% and 93.6%
+(laptop 94.0%), line verdict right 93.3% and 92.1% (92.5%), wrong rates caught 96.2% both times (96.2%), false alarms
+5.3% and 5.8% (4.8%), GSTIN typos caught 6/6 with 0 of 54 false flags (1 of 54); reading takes 113 s a bill on the T4
+against 32 s on the laptop GPU. The second run (notebook version 2) came after the Indian-script search fix, which no
+bill line goes through (none is written in an Indian script): the two runs differ by GPU run-to-run variation alone.
+In that run the Ask section searches "Ghee" for the Hindi question (5%, right entry) and "Tractor tyre re-working" for
+the Tamil one (5%); the Bengali bicycle question lands on bicycle pumps (18%, wrong: bicycles are 5%), which the
+notebook shows by naming the entry each answer relied on.
 
 Commands: `scripts/eval_v3.py {app_v2|v3pipe} MODEL [ADAPTER] --tag TAG [--english] [--csv FILE]` and
 `scripts/eval_frontier.py MODEL`. `script_ok` = the rate line and closing note are in the question's script.
